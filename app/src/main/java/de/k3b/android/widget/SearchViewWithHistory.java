@@ -20,6 +20,7 @@
 
 package de.k3b.android.widget;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Rect;
@@ -307,7 +308,13 @@ public class SearchViewWithHistory extends FrameLayout implements Filter.FilterL
         mBackBtn.setImageDrawable(drawable);
     }
 
+    @SuppressLint("SoonBlockedPrivateApi")
     public void setCursorDrawable(int drawable) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            // android 14+ blocks reflective access to hidden TextView fields.
+            // the field is not accessible any more, so skip the styling silently.
+            return;
+        }
         try {
             // https://github.com/android/platform_frameworks_base/blob/kitkat-release/core/java/android/widget/TextView.java#L562-564
             Field f = TextView.class.getDeclaredField("mCursorDrawableRes");

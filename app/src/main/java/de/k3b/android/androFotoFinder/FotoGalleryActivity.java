@@ -41,6 +41,7 @@ import de.k3b.android.androFotoFinder.queries.FotoViewerParameter;
 import de.k3b.android.androFotoFinder.queries.Queryable;
 import de.k3b.android.util.GarbageCollector;
 import de.k3b.android.util.IntentUtil;
+import de.k3b.android.util.StorageAccess;
 import de.k3b.android.widget.AboutDialogPreference;
 import de.k3b.android.widget.BaseQueryActivity;
 import de.k3b.database.QueryParameter;
@@ -88,11 +89,18 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         IntentUtil.startActivity(debugContext, context, requestCode, intent);
     }
 
+    /** true while the user still has to grant storage access. */
+    private boolean mStorageAccessMissing = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Global.debugMemory(mDebugPrefix, "onCreate");
         super.onCreate(savedInstanceState);
         final Intent intent = getIntent();
+
+        // android 6+ needs runtime permissions and android 11+ needs "All files access".
+        // Without this the gallery stays empty on android 10 and newer.
+        mStorageAccessMissing = StorageAccess.requestIfNeeded(this);
 
         if (BuildConfig.DEBUG) {
             // not implemented yet
@@ -139,6 +147,22 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         super.onResume();
         if (mGalleryGui instanceof GalleryCursorFragment) {
             this.mSelectedItems = ((GalleryCursorFragment) mGalleryGui).getSelectedItems();
+        }
+        // the user may come back from the "All files access" system screen
+        if (mStorageAccessMissing && StorageAccess.isGranted(this)) {
+            mStorageAccessMissing = false;
+            reloadGui("storage-access-granted");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == StorageAccess.REQUEST_RUNTIME) {
+            if (StorageAccess.isGranted(this)) {
+                mStorageAccessMissing = false;
+                reloadGui("storage-permission-granted");
+            }
         }
     }
 

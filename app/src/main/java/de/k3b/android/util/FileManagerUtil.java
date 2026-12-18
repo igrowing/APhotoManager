@@ -25,6 +25,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsProvider;
 
@@ -49,7 +50,14 @@ public class FileManagerUtil {
             // DocumentsContract.EXTRA_INITIAL_URI="android.provider.extra.INITIAL_URI" since api 26
             startIntent.putExtra("android.provider.extra.INITIAL_URI", pathUri);
             startIntent.putExtra("org.openintents.extra.ABSOLUTE_PATH", pathUri);
-            startIntent.setDataAndType(pathUri, "resource/folder");
+
+            // android 7+ : a file:// uri must not be the intent data any more
+            // (FileUriExposedException). It is still fine as an extra.
+            if (Build.VERSION.SDK_INT < 24) {
+                startIntent.setDataAndType(pathUri, "resource/folder");
+            } else {
+                startIntent.setType("resource/folder");
+            }
 
             // https://github.com/SimpleMobileTools/Simple-File-Manager/issues/84 https://github.com/SimpleMobileTools/Simple-File-Manager/commit/0187fb3c036df14f4444a23477d145e4cb591978
             //         public static final String MIME_TYPE_DIR = "vnd.android.document/directory";
@@ -57,7 +65,11 @@ public class FileManagerUtil {
                 return startIntent;
             }
 
-            startIntent.setDataAndType(pathUri, DocumentsContract.Document.MIME_TYPE_DIR);
+            if (Build.VERSION.SDK_INT < 24) {
+                startIntent.setDataAndType(pathUri, DocumentsContract.Document.MIME_TYPE_DIR);
+            } else {
+                startIntent.setType(DocumentsContract.Document.MIME_TYPE_DIR);
+            }
 
             if (isInstalled(context, startIntent)) {
                 return startIntent;

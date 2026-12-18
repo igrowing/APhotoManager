@@ -21,7 +21,7 @@ package de.k3b.android.androFotoFinder.media;
 import android.content.Context;
 
 import org.junit.Test;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 
 import de.k3b.media.PhotoPropertiesFormatter;
 
@@ -33,7 +33,7 @@ public class AndroidLabelGeneratorTest {
     @Test
     public void shouldHaveCompleteTranslations() {
         Context mockedContext = mock(Context.class);
-        when(mockedContext.getString(Matchers.anyInt())).thenReturn("res" );
+        when(mockedContext.getString(ArgumentMatchers.anyInt())).thenReturn("res" );
 
         AndroidLabelGenerator sut = new AndroidLabelGenerator(mockedContext, "\n");
 

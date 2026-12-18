@@ -31,7 +31,7 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -510,8 +510,10 @@ public class DirectoryPickerFragment extends DialogFragment
         if (dir != null) {
             File file = FileUtils.tryGetCanonicalFile(dir.getAbsolute());
             Intent sendIntent = new Intent();
-            IntentUtil.setDataAndTypeAndNormalize(sendIntent, Uri.fromFile(file), "text/plain");
+            // android 7+ : file:// uris cannot leave the app any more
+            IntentUtil.setDataAndTypeAndNormalize(sendIntent, IntentUtil.getSharableUri(mContext, file), "text/plain");
             sendIntent.setAction(Intent.ACTION_EDIT);
+            sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             mContext.startActivity(sendIntent);
             return true;
         }

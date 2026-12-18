@@ -18,7 +18,7 @@
  */
 package de.k3b.android.util;
 
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.view.ActionMode;
 import android.view.Menu;
 import android.view.MenuItem;

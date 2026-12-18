@@ -24,8 +24,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
-import android.support.annotation.NonNull;
-import android.support.v4.view.PagerAdapter;
+import androidx.annotation.NonNull;
+import androidx.viewpager.widget.PagerAdapter;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -54,7 +54,7 @@ import de.k3b.android.util.ResourceUtils;
 import de.k3b.media.PhotoPropertiesBulkUpdateService;
 
 /**
- * Adapter for android.support.v4.view.ViewPager that allows swiping next/previous image.<br>
+ * Adapter for androidx.viewpager.widget.ViewPager that allows swiping next/previous image.<br>
  *
  * Translates between position in ViewPager and content page content with image
  * Created by k3b on 04.07.2015.

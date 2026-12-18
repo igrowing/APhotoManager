@@ -20,7 +20,6 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="de.k3b.android.androFotoFinder"
     android:installLocation="auto">
 
     <supports-screens
@@ -33,7 +32,22 @@
         android:required="false" />
 
     <!-- to read fotos from gallery in android-4.4 -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- android 13+ granular media access (replaces READ_EXTERNAL_STORAGE) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- android 14+: user can grant access to a subset of photos only -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+
+    <!--
+      APhotoManager manages photos as real files (rename/move/copy/delete/backup/exif),
+      which is only possible on android 11+ with "All files access".
+      The permission is requested at runtime, see de.k3b.android.util.StorageAccess.
+    -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!--
      permission INTERNET and WRITE_EXTERNAL_STORAGE required by MapTileDownloader
@@ -48,7 +62,8 @@
     asset folder.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
     <!--
          permission ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE
         osmdroid can find out if internet is available and if it is wlan or cellphone-network to decide
@@ -71,15 +86,59 @@
          see http://stackoverflow.com/questions/37223379/google-play-game-service-adds-an-unwanted-permission-in-my-app-phone-status-and
     -->
 
+    <!--
+      android 11+ package visibility: the app looks up other apps that can
+      view/edit/share photos and open folders ("open in file manager").
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="resource/folder" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="vnd.android.document/directory" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.EDIT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+
     <application
         android:name=".AndroFotoFinderApp"
         android:allowBackup="false"
         android:icon="@drawable/foto_gallery"
         android:label="@string/app_name"
         android:largeHeap="true"
+        android:requestLegacyExternalStorage="true"
+        android:preserveLegacyExternalStorage="true"
         android:theme="@style/AppTheme.Light"
         >
+        <!--
+          Since android 7 sending file:// uris to other apps throws FileUriExposedException.
+          Sharing/editing photos and query files goes through androidx FileProvider instead.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <activity android:name=".FotoGalleryActivity"
+            android:exported="true"
             android:icon="@drawable/foto_gallery"
             android:label="@string/app_name">
             <intent-filter>
@@ -139,6 +198,7 @@
 
         <!-- mime image/* for SEND(_TO)/(RE)VIEW for file -->
         <activity android:name=".imagedetail.ImageDetailActivityViewPager"
+            android:exported="true"
             android:ellipsize="middle"
             android:icon="@drawable/foto_gallery"
             android:label="@string/app_image_viewer_title">
@@ -200,6 +260,7 @@
 
         </activity>
         <activity android:name=".GalleryFilterActivity"
+            android:exported="true"
             android:icon="@drawable/album"
             android:label="@string/filter_menu_title" >
             <intent-filter
@@ -219,6 +280,7 @@
 
         </activity>
         <activity android:name=".PhotoPropertiesEditActivity"
+            android:exported="true"
             android:icon="@drawable/exif_edit"
             android:label="@string/exif_menu_title">
         <!-- ImageDetail edit schema=file with mime=image/* -->
@@ -236,6 +298,7 @@
         </activity>
 
         <activity android:name=".PhotoAutoprocessingEditActivity"
+            android:exported="true"
             android:icon="@drawable/rule" android:label="@string/photo_autoprocessing_edit_menu_title">
             <!-- ImageDetail edit schema=file with mime=image/* -->
 
@@ -252,10 +315,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:exported="false"
             android:name=".backup.BackupProgressActivity"
             android:icon="@drawable/rule"
             android:label="@string/backup_title"></activity>
         <activity android:name=".backup.BackupActivity"
+            android:exported="true"
             android:icon="@drawable/rule"
             android:label="@string/backup_title">
             <!-- ImageDetail edit schema=file with mime=image/* -->
@@ -275,9 +340,11 @@
         </activity>
 
         <activity android:name=".locationmap.GeoEditActivity"
+            android:exported="true"
             android:icon="@drawable/ic_geo_edit"
             android:label="@string/geo_edit_menu_title" />
         <activity android:name=".locationmap.MapGeoPickerActivity"
+            android:exported="true"
             android:icon="@drawable/ic_foto_map"
             android:label="@string/app_map_title">
             <intent-filter>
@@ -454,8 +521,10 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsActivity"
+            android:exported="true"
             android:label="Settings" />
         <activity android:name=".media.PhotoPropertiesMediaDBCsvImportActivity"
+            android:exported="true"
             android:label="@string/scanner_menu_title">
             <intent-filter
                 android:icon="@drawable/foto_gallery"

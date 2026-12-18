@@ -25,29 +25,42 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.database.DatabaseErrorHandler;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
 
 public class DatabaseContext extends ContextWrapper {
     private static final String DEBUG_CONTEXT = "DatabaseContext";
 
+    /** null: ask the platform. non-null: simulated "All files access" state (unit tests). */
+    private final Boolean allFilesAccessOverride;
+
     public DatabaseContext(final Context base) {
+        this(base, null);
+    }
+
+    /**
+     * @param allFilesAccessOverride for unit tests only; null means ask the platform.
+     *                               {@link android.os.Environment#isExternalStorageManager()}
+     *                               cannot be emulated on a plain JVM.
+     */
+    DatabaseContext(final Context base, final Boolean allFilesAccessOverride) {
         super(base);
+        this.allFilesAccessOverride = allFilesAccessOverride;
     }
 
     @Override
     public File getDatabasePath(final String name) {
-        final File sdcard = Environment.getExternalStorageDirectory();
-        String dbfile = sdcard.getAbsolutePath() + File.separator + "databases"
-                + File.separator + name;
-        if (!dbfile.endsWith(".db")) {
-            dbfile += ".db";
-        }
-
-        final File result = new File(dbfile);
-
-        if (!result.getParentFile().exists()) {
-            result.getParentFile().mkdirs();
+        File result = getSharedStorageDatabasePath(name);
+        if (result == null) {
+            // android 11+ without "All files access": shared storage is not writable yet.
+            // Fall back to the app private database directory so that the app can start
+            // and show its "grant storage access" dialog instead of crashing.
+            result = super.getDatabasePath(name);
+            final File parent = result.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
         }
 
         if (Log.isLoggable(DatabaseContext.DEBUG_CONTEXT, Log.INFO)) {
@@ -55,6 +68,35 @@ public class DatabaseContext extends ContextWrapper {
                     + ") = " + result.getAbsolutePath());
         }
 
+        return result;
+    }
+
+    /** @return the database file on shared storage or null if shared storage is not writable. */
+    private File getSharedStorageDatabasePath(final String name) {
+        // #155 android-10+ : MANAGE_EXTERNAL_STORAGE is required to write there
+        if (hasAllFilesAccess() == false) {
+            return null;
+        }
+
+        final File sdcard = Environment.getExternalStorageDirectory();
+        if (sdcard == null) return null;
+
+        String dbfile = sdcard.getAbsolutePath() + File.separator + "databases"
+                + File.separator + name;
+        if (!dbfile.endsWith(".db")) {
+            dbfile += ".db";
+        }
+
+        final File result = new File(dbfile);
+        final File parent = result.getParentFile();
+        if (parent != null) {
+            if (!parent.exists() && !parent.mkdirs()) {
+                return null;
+            }
+            if (!parent.canWrite()) {
+                return null;
+            }
+        }
         return result;
     }
 
@@ -77,5 +119,12 @@ public class DatabaseContext extends ContextWrapper {
     @Override
     public SQLiteDatabase openOrCreateDatabase(String name, int mode, SQLiteDatabase.CursorFactory factory, DatabaseErrorHandler errorHandler) {
         return openOrCreateDatabase(name,mode, factory);
+    }
+
+    /** true if this app may write anywhere on shared storage (android 11+ only). */
+    private boolean hasAllFilesAccess() {
+        if (Build.VERSION.SDK_INT < 30) return true;
+        if (allFilesAccessOverride != null) return allFilesAccessOverride;
+        return StorageAccess.isAllFilesAccessGranted();
     }
 }

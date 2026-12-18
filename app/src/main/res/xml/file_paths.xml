@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paths that may be shared with other apps through androidx FileProvider.
+  APhotoManager manages photos anywhere on shared storage, so the whole
+  external storage root and the filesystem root are exposed (read/write is
+  still granted per-uri by the sending intent only).
+-->
+<paths>
+    <external-path name="external_storage" path="." />
+    <root-path name="filesystem_root" path="." />
+</paths>

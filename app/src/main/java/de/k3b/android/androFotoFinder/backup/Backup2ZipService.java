@@ -21,7 +21,7 @@ package de.k3b.android.androFotoFinder.backup;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Log;
 
 import java.io.File;

@@ -20,6 +20,8 @@
 package de.k3b.android.androFotoFinder;
 
 import android.content.Context;
+import android.os.Environment;
+import android.os.Build;
 import android.graphics.Bitmap;
 import android.util.Log;
 import android.widget.ImageView;
@@ -74,12 +76,19 @@ public class ThumbNailUtils {
         // config.diskCache(new LimitedAgeDiskCache(Global.thumbCacheRoot, 60 * 60 * 24)); // lifetime 1 day
         // config.diskCache(new UnlimitedDiskCache(Global.thumbCacheRoot));
 
+        // android 11+ : the default cache root on shared storage is only writable with
+        // "All files access". Until that is granted use the app private cache instead.
+        File cacheRoot = Global.thumbCacheRoot;
+        if ((cacheRoot == null) || ((Build.VERSION.SDK_INT >= 30) && !Environment.isExternalStorageManager())) {
+            cacheRoot = new File(context.getCacheDir(), "thumbCache");
+        }
+
         try {
             // #83: limit size of cache. default factory has no parameter for cache-dir so do it manually.
-            config.diskCache(new LruDiskCache(Global.thumbCacheRoot, null, fileNameGenerator, MAX_CACHE_SIZE_50MB, MAX_FILE_COUNT));
+            config.diskCache(new LruDiskCache(cacheRoot, null, fileNameGenerator, MAX_CACHE_SIZE_50MB, MAX_FILE_COUNT));
         } catch (IOException e) {
             // does not obey the config limits diskCacheSize/diskCacheFileCount
-            config.diskCache(new UnlimitedDiskCache(Global.thumbCacheRoot));
+            config.diskCache(new UnlimitedDiskCache(cacheRoot));
         }
 
         // #83 this should make the cache-items smaller but it makes gallery scrolling much slower on my android-4.4.

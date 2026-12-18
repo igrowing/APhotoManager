@@ -161,8 +161,10 @@ public abstract class ImageContextController {
         Global.reportDir.mkdirs();
         saveToFile(file, loadFromFile());
         Intent sendIntent = new Intent();
-        IntentUtil.setDataAndTypeAndNormalize(sendIntent, Uri.fromFile(file), "text/plain");
+        // android 7+ : file:// uris cannot leave the app any more
+        IntentUtil.setDataAndTypeAndNormalize(sendIntent, IntentUtil.getSharableUri(mContext, file), "text/plain");
         sendIntent.setAction(Intent.ACTION_EDIT);
+        sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         mContext.startActivity(sendIntent);
         return true;
     }

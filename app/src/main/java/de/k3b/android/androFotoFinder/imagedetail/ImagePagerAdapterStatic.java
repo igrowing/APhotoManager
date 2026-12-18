@@ -21,7 +21,7 @@ package de.k3b.android.androFotoFinder.imagedetail;
 
 import android.content.Context;
 import android.net.Uri;
-import android.support.v4.view.PagerAdapter;
+import androidx.viewpager.widget.PagerAdapter;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,7 +33,7 @@ import de.k3b.io.FileUtils;
 import de.k3b.media.PhotoPropertiesBulkUpdateService;
 
 /**
- * Adapter for android.support.v4.view.ViewPager for exactly one fixed image uri
+ * Adapter for androidx.viewpager.widget.ViewPager for exactly one fixed image uri
  */
 public class ImagePagerAdapterStatic extends PagerAdapter {
     private final Uri imageUri;

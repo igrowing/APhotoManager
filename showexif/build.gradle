@@ -3,26 +3,28 @@ apply plugin: 'java'
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':fotolib2')
-    implementation 'org.slf4j:slf4j-api:1.7.7@jar'
-    implementation 'org.slf4j:slf4j-simple:1.7.7'
+    implementation 'org.slf4j:slf4j-api:1.7.36@jar'
+    implementation 'org.slf4j:slf4j-simple:1.7.36'
 }
 
-sourceCompatibility = "1.7"
-targetCompatibility = "1.7"
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
-task fatJar(type: Jar, dependsOn: classes) {
+tasks.register('fatJar', Jar) {
+    dependsOn classes
     manifest.attributes['Implementation-Title'] = 'shoexif'
     manifest.attributes['Implementation-Version'] = '1.0'
     manifest.attributes(
-            // 'Class-Path': configurations.compile.collect { it.getName() }.join(' '),
             'Main-Class': 'de.k3b.ShowExif'
     )
-    classifier = 'jar-with-dependencies'
-    from { configurations.compile.collect { it.isDirectory() ? it : zipTree(it) } }
+    archiveClassifier = 'jar-with-dependencies'
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     exclude 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.SF'
     with jar
 }
 
 artifacts {
-    archives fatJar
+    add('default', tasks.named('fatJar'))
 }

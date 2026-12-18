@@ -7,7 +7,7 @@
 // of the Adobe license agreement accompanying it.
 // =================================================================================================
 
-package com.adobe.xmp.demo;
+package com.adobe.internal.xmp.demo;
 
 /**
  * Constants for the XMPCoreCoverage example.

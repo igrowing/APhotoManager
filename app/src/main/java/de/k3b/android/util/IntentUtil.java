@@ -26,7 +26,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -149,6 +150,31 @@ public class IntentUtil implements Common {
     }
 
     /**
+     * Returns a uri that may be handed to another app.
+     * <p>
+     * Since android 7 (api 24) passing a {@code file://} uri to another app throws
+     * {@link android.os.FileUriExposedException}. A content uri from the
+     * {@code androidx.core.content.FileProvider} declared in AndroidManifest.xml is used
+     * instead. The receiving intent must carry FLAG_GRANT_READ_URI_PERMISSION.
+     *
+     * @param context used to resolve the file provider authority
+     * @param file    file on shared storage
+     * @return content uri (api 24+) or file uri (older android / if the provider refuses)
+     */
+    public static Uri getSharableUri(Context context, File file) {
+        if (file == null) return null;
+        if (Build.VERSION.SDK_INT >= 24) {
+            try {
+                return FileProvider.getUriForFile(context,
+                        context.getPackageName() + ".fileprovider", file);
+            } catch (Exception ex) {
+                Log.w(Global.LOG_CONTEXT, "getSharableUri(" + file + ") " + ex.getMessage());
+            }
+        }
+        return Uri.fromFile(file);
+    }
+
+    /**
      * Helper to Execute parent.startActivity(ForResult)()
      *
      * @param debugContext
@@ -180,7 +206,7 @@ public class IntentUtil implements Common {
         }
         if (currentFilePath != null) {
             File file = new File(currentFilePath);
-            final Uri uri = Uri.fromFile(file);
+            final Uri uri = getSharableUri(parentActivity, file);
             outIntent.setDataAndType(uri, IntentUtil.getMime(currentFilePath));
         } else if (currentUri != null) {
             outIntent.setData(Uri.parse(currentUri));
@@ -188,7 +214,7 @@ public class IntentUtil implements Common {
 
         if (extraPath != null) {
             File file = new File(extraPath);
-            final Uri uri = Uri.fromFile(file);
+            final Uri uri = getSharableUri(parentActivity, file);
             outIntent.setType(IntentUtil.getMime(extraPath));
             outIntent.putExtra(EXTRA_STREAM, uri);
         }
