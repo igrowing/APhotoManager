@@ -90,7 +90,9 @@ public class IntentUtil implements Common {
     @Nullable
     public static Uri getUri(Intent intent) {
         Uri uri = (intent == null) ? null : intent.getData();
-        Bundle extras = (uri != null) ? null : intent.getExtras();
+        // (intent == null) must be checked here: the original code dereferenced a null
+        // intent whenever it had no data uri
+        Bundle extras = ((intent == null) || (uri != null)) ? null : intent.getExtras();
         Object stream = (extras == null) ? null : extras.get(EXTRA_STREAM);
         if (stream != null) {
             uri = Uri.parse(stream.toString());

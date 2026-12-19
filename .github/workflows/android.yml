@@ -1,0 +1,113 @@
+name: Android CI
+
+# every commit on every branch, plus pull requests and manual runs
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Robolectric downloads the android-all jars it needs at test time
+      - name: Cache Robolectric jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-4.14.1
+
+      - name: Run unit tests
+        run: |
+          ./gradlew :app:testDebugUnitTest :fotolib2:test \
+            --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/**
+            fotolib2/build/reports/tests/**
+            app/build/test-results/**
+            fotolib2/build/test-results/**
+          retention-days: 14
+          if-no-files-found: warn
+
+  build-apk:
+    name: Build APK (per ABI)
+    # only build when the tests are green
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # splits.abi in app/build.gradle: one apk for armeabi-v7a, one for arm64-v8a
+      - name: Assemble debug APKs
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Show APK details
+        run: |
+          set -e
+          for apk in app/build/outputs/apk/debug/*.apk; do
+            echo "::group::$apk"
+            ls -l "$apk"
+            ${ANDROID_HOME}/build-tools/35.0.0/aapt2 dump badging "$apk" \
+              | grep -E "^package:|^sdkVersion|^targetSdkVersion|^native-code" || true
+            echo "::endgroup::"
+          done
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: APhotoManager-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/output-metadata.json
+          retention-days: 30
+          if-no-files-found: error

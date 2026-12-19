@@ -6,6 +6,18 @@ android {
 
     namespace 'de.k3b.android.androFotoFinder'
 
+    // one apk per cpu architecture, for the architectures phones actually use.
+    // (the app itself is pure java today, so this is about not shipping dead weight
+    // and staying correct if a native dependency is ever added)
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a'
+            universalApk false
+        }
+    }
+
     defaultConfig {
         // fdroid-release 'de.k3b.android.androFotoFinder'
         // main-develop-branch 'de.k3b.android.androFotoFinder.dev'

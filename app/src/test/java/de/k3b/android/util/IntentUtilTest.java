@@ -73,6 +73,41 @@ public class IntentUtilTest {
         assertFalse(IntentUtil.isFileUri((String) null));
     }
 
+    // ---------------------------------------------------------------- intent payloads
+
+    @Test
+    public void getUriUsesIntentData() {
+        android.content.Intent intent = new android.content.Intent();
+        intent.setData(Uri.parse("file:///storage/emulated/0/DCIM/a.jpg"));
+
+        assertEquals(Uri.parse("file:///storage/emulated/0/DCIM/a.jpg"), IntentUtil.getUri(intent));
+    }
+
+    @Test
+    public void getUriFallsBackToExtraStream() {
+        // android.content.Intent.ACTION_SEND puts the file in EXTRA_STREAM
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+        intent.putExtra(android.content.Intent.EXTRA_STREAM,
+                Uri.parse("content://media/external/images/media/42"));
+
+        assertEquals(Uri.parse("content://media/external/images/media/42"),
+                IntentUtil.getUri(intent));
+    }
+
+    @Test
+    public void getUriOfNullIntentIsNull() {
+        assertNull(IntentUtil.getUri(null));
+    }
+
+    @Test
+    public void getUriPrefersDataOverExtraStream() {
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+        intent.setData(Uri.parse("file:///data.jpg"));
+        intent.putExtra(android.content.Intent.EXTRA_STREAM, Uri.parse("file:///stream.jpg"));
+
+        assertEquals(Uri.parse("file:///data.jpg"), IntentUtil.getUri(intent));
+    }
+
     // ---------------------------------------------------------------- outgoing uris
 
     @Test

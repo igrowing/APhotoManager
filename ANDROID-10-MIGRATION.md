@@ -112,6 +112,11 @@ Without *All files access* the app can only read what the MediaStore shows and c
 rename, move, copy, delete or write EXIF/XMP — that is an Android platform restriction,
 not an app bug.
 
+## Bugs found by the new tests
+
+* `IntentUtil.getUri(null)` threw a `NullPointerException` (it dereferenced the intent
+  after the null check had already been skipped). Fixed.
+
 ## Tests
 
 The app module had two unit-test classes that never ran (one of them still used the
@@ -123,12 +128,13 @@ for the modernization code:
 | `StorageAccessLogicTest` | The whole permission matrix (API 23/29/30/33/34/35 x runtime permission x all-files access) as pure JUnit, no emulator needed. |
 | `StorageAccessTest` | Robolectric, per API level: which permissions are requested on 21/23/28/29/30/32/33/34/35, and that `isGranted` is false until they are actually granted. |
 | `DatabaseContextTest` | Robolectric: shared storage on API 29, shared storage with all-files access on 30/34, private fallback without it, and the `.db` suffix handling. |
-| `IntentUtilTest` | Robolectric: file vs content uri detection for incoming intents, and that outgoing share uris become `content://` through the FileProvider. |
+| `IntentUtilTest` | Robolectric: file vs content uri detection for incoming intents, `ACTION_SEND` EXTRA_STREAM handling, and that outgoing share uris become `content://` through the FileProvider. |
+| `ManifestTest` | Robolectric: the merged manifest really declares MANAGE_EXTERNAL_STORAGE and the granular media permissions, that READ/WRITE_EXTERNAL_STORAGE are capped at api 32/29, targetSdk 34 / minSdk 21, and that the FileProvider is registered. |
 | `TagSqlQueryParserTests` | pre-existing: query string parsing (15 tests, now actually executed). |
 | `AndroidLabelGeneratorTest` | pre-existing: every `FieldID` has a label (fixed for Mockito 4). |
 
 ```bash
-./gradlew :app:testDebugUnitTest     # 59 tests
+./gradlew :app:testDebugUnitTest     # 75 tests
 ./gradlew :fotolib2:test             # fotolib2 test suite
 ```
 
@@ -145,15 +151,38 @@ manually:
 1. **`unit-tests`** - JDK 17, Android SDK 35, `./gradlew :app:testDebugUnitTest :fotolib2:test`.
    Test reports are uploaded as an artifact even when the job fails.
 2. **`build-apk`** - `needs: unit-tests`, so it only runs when the tests are green.
-   Builds `:app:assembleDebug` and uploads `app-debug.apk` as the
+   Builds `:app:assembleDebug` and uploads every per-ABI APK as the
    `APhotoManager-debug-apk` artifact (30 day retention).
 
-The debug APK is signed with the standard debug key, so it can be installed directly
+The debug APKs are signed with the standard debug key, so they can be installed directly
 from the workflow run page.
+
+## Packaging: one APK per ABI
+
+`app/build.gradle` has
+
+```groovy
+splits {
+    abi {
+        enable true
+        reset()
+        include 'armeabi-v7a', 'arm64-v8a'   // the only ABIs phones actually use
+        universalApk false
+    }
+}
+```
+
+so a build produces `app-armeabi-v7a-debug.apk` and `app-arm64-v8a-debug.apk`
+(x86/x86_64, which only matter for emulators, are not built).
+
+Note: the app is currently **pure Java and ships no native libraries**, so those two APKs
+are byte-identical (same md5). The split is still correct and future-proof - it starts
+paying off the moment a native dependency is added - but it does not make the download
+smaller today.
 
 ## Known limitations / not done
 
-* **No on-device runtime testing.** The APKs build, the 59 app unit tests and the
+* **No on-device runtime testing.** The APKs build, the 75 app unit tests and the
   fotolib2 tests pass, and lint is clean, but the sandbox has no emulator, so the app
   was never executed on a real device. First launch on a phone is the real smoke test.
 * `AsyncTask` (116 uses), `android.preference` (21), `ClipboardManager` (5) and
