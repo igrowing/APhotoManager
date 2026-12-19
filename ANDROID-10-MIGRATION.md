@@ -186,6 +186,13 @@ release APKs, verifies the signature with `apksigner`, and publishes them as a G
 page shows on the right hand side; the "Packages" tab only accepts npm, Maven/Gradle,
 NuGet, RubyGems and container images, so an APK cannot be published there.
 
+### Which APK to install
+
+`arm64-v8a` covers essentially every phone sold since ~2015, `armeabi-v7a` is for older
+32 bit devices. Both are signed with the same key, so each one installs over the other.
+The debug variant uses the `.debug` application id, so a debug build and a release build
+sit side by side instead of replacing each other.
+
 ## Packaging: one APK per ABI
 
 `app/build.gradle` has
