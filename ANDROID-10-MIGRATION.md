@@ -112,6 +112,19 @@ Without *All files access* the app can only read what the MediaStore shows and c
 rename, move, copy, delete or write EXIF/XMP — that is an Android platform restriction,
 not an app bug.
 
+## Debugging "the gallery is empty" on a real phone
+
+`MediaStoreQuerySimulationTest` runs the app's real query stack (gallery, folder picker,
+map markers) against a fake MediaStore backed by real SQLite, with the photos registered
+the way the media scanner would register them. A green run means the queries and the
+GROUP BY hack still work, so an empty gallery on a device is an *access* problem, not a
+query problem.
+
+When a query is rejected the app used to fail silently: `createCursorForQuery` dereferenced
+the null cursor in its own `finally` block, so the original exception was replaced by a
+`NullPointerException` and "Loading folder ... failed" came with no reason at all. Now the
+reason is logged as a warning and shown in the toast.
+
 ## Bugs found by the new tests
 
 * `IntentUtil.getUri(null)` threw a `NullPointerException` (it dereferenced the intent

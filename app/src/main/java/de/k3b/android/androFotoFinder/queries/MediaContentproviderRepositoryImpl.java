@@ -80,9 +80,18 @@ public class MediaContentproviderRepositoryImpl {
                 StringBuilder message = StringUtils.appendMessage(out_debugMessage, excpetion,
                         dbgContext, MODUL_NAME +
                                 ".createCursorForQuery:\n",
+                        // query is null whenever the provider rejected the request: reading
+                        // its count here used to throw a NullPointerException from the finally
+                        // block, which replaced the real exception and left the user with
+                        // "Loading folder ... failed" and nothing in the log.
                         QueryParameter.toString(sqlSelectColums, null, from, sqlWhereStatement,
-                                sqlWhereParameters, sqlSortOrder, query.getCount()));
-                if (out_debugMessage == null) {
+                                sqlWhereParameters, sqlSortOrder,
+                                (query == null) ? -1 : query.getCount()));
+                if (excpetion != null) {
+                    // a rejected query used to be silent unless sql debugging was enabled,
+                    // which is why "no photos" on a real phone came with no explanation
+                    Log.w(LOG_TAG, message.toString(), excpetion);
+                } else if (out_debugMessage == null) {
                     Log.i(LOG_TAG, message.toString(), excpetion);
                 } // else logging is done by caller
             }

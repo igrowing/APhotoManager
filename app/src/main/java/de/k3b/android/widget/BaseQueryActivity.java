@@ -799,6 +799,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                                     FotoSql.getName(getApplicationContext(), dirQueryID) + ")") {
                         @Override
                         protected void onPostExecute(IDirectory directoryRoot) {
+                            mLastDirectoryLoadError = getException();
                             onDirectoryDataLoadComplete(dirQueryID, directoryRoot);
                         }
                     };
@@ -854,6 +855,9 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             }
         }
 
+        /** why the last directory load returned nothing, or null. */
+        private Exception mLastDirectoryLoadError = null;
+
         private IDirectory getiDirectoryRoot(int dirQueryID) {
             switch (dirQueryID) {
                 case QUERY_TYPE_GROUP_DATE:
@@ -867,7 +871,12 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
 
         private void onDirectoryDataLoadComplete(int dirQueryID, IDirectory directoryRoot) {
             if (directoryRoot == null) {
-                final String message = getString(R.string.folder_err_load_failed_format, FotoSql.getName(BaseQueryActivity.this, mGalleryQueryParameter.getDirQueryID()));
+                String message = getString(R.string.folder_err_load_failed_format, FotoSql.getName(BaseQueryActivity.this, mGalleryQueryParameter.getDirQueryID()));
+                if (mLastDirectoryLoadError != null) {
+                    // without the reason this message is undebuggable on a real phone
+                    message += "\n" + mLastDirectoryLoadError.getClass().getSimpleName()
+                            + ": " + mLastDirectoryLoadError.getMessage();
+                }
                 Toast.makeText(BaseQueryActivity.this, message, Toast.LENGTH_LONG).show();
             } else {
                 boolean mustDefineNavigation;

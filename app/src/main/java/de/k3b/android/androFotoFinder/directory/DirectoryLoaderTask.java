@@ -68,6 +68,11 @@ public class DirectoryLoaderTask extends AsyncTask<QueryParameter, Integer, IDir
 
     protected Exception mException = null;
 
+    /** why the last load failed, or null. */
+    public Exception getException() {
+        return mException;
+    }
+
     public DirectoryLoaderTask(Activity context, boolean datePickerUseDecade, String debugPrefix) {
         this.context = context.getApplicationContext();
         this.datePickerUseDecade = datePickerUseDecade;
