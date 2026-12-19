@@ -81,6 +81,21 @@ android {
         buildConfig true
     }
 
+    // Release signing. The keystore is never committed: locally you point KEYSTORE_FILE at
+    // one, in CI the four values come from repository secrets. Without them the release
+    // apk is simply built unsigned.
+    def releaseKeystore = System.getenv("KEYSTORE_FILE")
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
@@ -90,6 +105,9 @@ android {
             versionNameSuffix "-DEBUG"
         }
         release {
+            if (releaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             shrinkResources true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

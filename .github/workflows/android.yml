@@ -1,10 +1,16 @@
 name: Android CI
 
-# every commit on every branch, plus pull requests and manual runs
+# every commit on every branch, pull requests (including the merge), and manual runs
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Also build and publish the signed release APK'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,14 +19,23 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # one place for the sdk bits, so the three jobs cannot drift apart
+  ANDROID_PLATFORM: 'platforms;android-35'
+  ANDROID_BUILD_TOOLS: 'build-tools;35.0.0'
+
 jobs:
   unit-tests:
     name: Unit tests
+    # a closed-but-unmerged pr is not worth testing
+    if: github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -35,9 +50,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          "$SDKMANAGER" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -71,6 +84,7 @@ jobs:
     name: Build APK (per ABI)
     # only build when the tests are green
     needs: unit-tests
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -83,16 +97,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # the runner image already ships the Android SDK + cmdline-tools.
-      # (android-actions/setup-android@v3 is not used: it runs 'sdkmanager tools',
-      # which fails because the obsolete 'tools' package no longer exists)
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          "$SDKMANAGER" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -107,7 +116,7 @@ jobs:
           for apk in app/build/outputs/apk/debug/*.apk; do
             echo "::group::$apk"
             ls -l "$apk"
-            ${ANDROID_HOME}/build-tools/35.0.0/aapt2 dump badging "$apk" \
+            "$ANDROID_HOME"/$ANDROID_BUILD_TOOLS/aapt2 dump badging "$apk" \
               | grep -E "^package:|^sdkVersion|^targetSdkVersion|^native-code" || true
             echo "::endgroup::"
           done
@@ -121,3 +130,116 @@ jobs:
             app/build/outputs/apk/debug/output-metadata.json
           retention-days: 30
           if-no-files-found: error
+
+  build-release:
+    name: Release APK (published)
+    # the point of this job: a merged pull request
+    needs: unit-tests
+    if: |
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true) ||
+      (github.event_name == 'workflow_dispatch' && inputs.release == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write   # needed to create the release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # the code that actually landed, not the pr head
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # the keystore lives in repository secrets, never in the repo
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::secret RELEASE_KEYSTORE_BASE64 is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Assemble signed release APKs
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify the APKs are signed
+        run: |
+          set -e
+          for apk in app/build/outputs/apk/release/*.apk; do
+            echo "::group::$apk"
+            ls -l "$apk"
+            "$ANDROID_HOME"/$ANDROID_BUILD_TOOLS/apksigner verify --print-certs "$apk" \
+              | grep -E "Signer #1 certificate (DN|SHA-256)"
+            "$ANDROID_HOME"/$ANDROID_BUILD_TOOLS/aapt2 dump badging "$apk" \
+              | grep -E "^package:|^sdkVersion|^targetSdkVersion"
+            echo "::endgroup::"
+          done
+
+      - name: Upload release APKs as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: APhotoManager-release-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/release/output-metadata.json
+          retention-days: 90
+          if-no-files-found: error
+
+      # this is what shows up on the repository page, under "Releases"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # passed as env, never interpolated into the script: a pr title is untrusted input
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -e
+          VERSION=$(grep -oP "versionName = '\\K[^']+" app/build.gradle | head -1)
+          TAG="v${VERSION}-build${GITHUB_RUN_NUMBER}"
+
+          {
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              echo "Built from merged pull request #${PR_NUMBER} \"${PR_TITLE}\" into \`${BASE_REF}\`."
+            else
+              echo "Manual release build from \`${REF_NAME}\`."
+            fi
+            echo
+            echo "Commit \`${TARGET}\`."
+            echo
+            echo "Signed with the fork's release key. One APK per ABI: install the one that"
+            echo "matches the phone (arm64-v8a for anything modern, armeabi-v7a for older 32 bit devices)."
+          } > "$RUNNER_TEMP/notes.md"
+
+          gh release create "$TAG" \
+            --target "$TARGET" \
+            --title "APhotoManager ${VERSION} (build ${GITHUB_RUN_NUMBER})" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            app/build/outputs/apk/release/*.apk
+
+          echo "### Published release $TAG" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$TAG" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"

@@ -33,3 +33,7 @@ build
 /app/build-with-sign.gradle
 /todo
 /clipboard.txt
+
+# release signing keystore (never commit a real one)
+*.keystore
+*.jks
