@@ -51,6 +51,7 @@ import de.k3b.android.androFotoFinder.queries.MergedMediaRepository;
 import de.k3b.android.osmdroid.forge.MapsForgeSupport;
 import de.k3b.android.util.LogCat;
 import de.k3b.android.util.PhotoChangeNotifyer;
+import de.k3b.android.util.StorageAccess;
 import de.k3b.android.widget.ActivityWithCallContext;
 import de.k3b.android.widget.LocalizedActivity;
 import de.k3b.database.QueryParameter;
@@ -92,6 +93,17 @@ public class AndroFotoFinderApp extends Application {
         return result;
     }
 
+    /** rebuilds the media db copy if it is empty and the app may now read media. */
+    public static void ensureMediaDbRebuilt(Context context) {
+        if (!Global.useAo10MediaImageDbReplacement) return;
+        if (MediaContent2DBUpdateService.instance == null) return;
+        if (!StorageAccess.isGranted(context)) return;
+        if (FotoSql.getCount(new QueryParameter().addWhere("1 = 1")) != 0) return;
+
+        Log.i(Global.LOG_CONTEXT, "media db is empty and access is granted: rebuilding");
+        MediaContent2DBUpdateService.instance.rebuild(context, null);
+    }
+
     public static void setMediaImageDbReplacement(Context context, boolean useMediaImageDbReplacement) {
         final IMediaRepositoryApi oldMediaDBApi = FotoSql.getMediaDBApi();
         if ((oldMediaDBApi == null) || (Global.useAo10MediaImageDbReplacement != useMediaImageDbReplacement)) {
@@ -111,8 +123,15 @@ public class AndroFotoFinderApp extends Application {
                 MediaContent2DBUpdateService.instance = new MediaContent2DBUpdateService(context, writableDatabase);
 
                 if (FotoSql.getCount(new QueryParameter().addWhere("1 = 1")) == 0) {
-                    // database is empty; reload from Contentprovider
-                    MediaContent2DBUpdateService.instance.rebuild(context, null);
+                    // database is empty; reload from Contentprovider.
+                    // Only when we may actually read media: Application.onCreate runs before
+                    // any permission dialog, and a rebuild at that moment sees an empty
+                    // provider (or a rejected query), leaving the gallery permanently blank.
+                    if (StorageAccess.isGranted(context)) {
+                        MediaContent2DBUpdateService.instance.rebuild(context, null);
+                    } else {
+                        Log.i(Global.LOG_CONTEXT, "media db rebuild deferred: no storage access yet");
+                    }
                 }
 
                 PhotoChangeNotifyer.registerContentObserver(context, GlobalMediaContentObserver.getInstance(context));

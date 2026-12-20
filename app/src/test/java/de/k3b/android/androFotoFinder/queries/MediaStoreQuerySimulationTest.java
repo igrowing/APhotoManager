@@ -57,7 +57,7 @@ import de.k3b.io.IDirectory;
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 34)
 public class MediaStoreQuerySimulationTest {
-    private static final String AUTHORITY = "simmedia";
+    private static final String AUTHORITY = "media";
     private static final String BASE = "/storage/emulated/0";
 
     /** the two photos from the bug report, as the media scanner would store them. */

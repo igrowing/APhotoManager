@@ -102,6 +102,11 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         // Without this the gallery stays empty on android 10 and newer.
         mStorageAccessMissing = StorageAccess.requestIfNeeded(this);
 
+        // access granted (or already was): the startup rebuild was skipped, so fill the db now
+        if (!mStorageAccessMissing) {
+            AndroFotoFinderApp.ensureMediaDbRebuilt(this);
+        }
+
         if (BuildConfig.DEBUG) {
             // not implemented yet
             LibGlobal.itpcWriteSupport = false;

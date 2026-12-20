@@ -350,7 +350,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- no LAUNCHER category: it would install a second app icon.
+                     CATEGORY_APP_MAPS keeps the activity discoverable by maps-style apps
+                     without putting an icon on the home screen. -->
                 <category android:name="android.intent.category.CATEGORY_APP_MAPS" />
             </intent-filter>
 

@@ -582,14 +582,24 @@ public class MediaDBRepository implements IMediaRepositoryApi {
             int insertCout = 0;
             int updateCount = 0;
             // ContentValues contentValues = new ContentValues();
+            boolean transactionStarted = false;
             try {
                 db.beginTransaction(); // Performance boost: all db-inserts/updates in one transaction
+                transactionStarted = true;
 
                 if (progessListener != null) progessListener.onProgress(progress, 0,
                         context.getString(R.string.load_db_menu_title));
 
                 c = MediaContentproviderRepositoryImpl.createCursorForQuery(null, "updateMedaiCopy-source", context,
                         query, null, null);
+                if (c == null) {
+                    // The media provider rejected the source query: no storage access yet at
+                    // startup, or a query it no longer allows. Keep whatever the local db
+                    // already has and let the gallery retry once access is granted, instead of
+                    // dying with a NullPointerException inside Application.onCreate.
+                    Log.e(LOG_TAG, "updateMedaiCopy: source query failed, keeping the current media db");
+                    return progress;
+                }
                 itemCount = c.getCount();
 
                 sqlInsert = db.compileStatement(getSqlInsertWithParams());
@@ -643,9 +653,12 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                         " Secs";
                 Log.e(LOG_TAG, "Cannot insert/update: " + lastSql + " from " + c + " in " + message, ex);
             } finally {
-                sqlInsert.close();
-                sqlUpdate.close();
-                db.endTransaction();
+                // every one of these can still be null: the statements are compiled after the
+                // source query, so a failing query used to leave sqlInsert null here and this
+                // finally block threw a second, misleading NullPointerException
+                if (sqlInsert != null) sqlInsert.close();
+                if (sqlUpdate != null) sqlUpdate.close();
+                if (transactionStarted) db.endTransaction();
                 if (c != null) c.close();
             }
 

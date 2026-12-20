@@ -40,6 +40,7 @@ import java.io.IOException;
 
 import de.k3b.android.androFotoFinder.queries.FotoSql;
 import de.k3b.io.StringUtils;
+import de.k3b.android.util.StorageAccess;
 
 /**
  * Service facade hiding com.nostra13.universalimageloader
@@ -79,7 +80,10 @@ public class ThumbNailUtils {
         // android 11+ : the default cache root on shared storage is only writable with
         // "All files access". Until that is granted use the app private cache instead.
         File cacheRoot = Global.thumbCacheRoot;
-        if ((cacheRoot == null) || ((Build.VERSION.SDK_INT >= 30) && !Environment.isExternalStorageManager())) {
+        // route through StorageAccess so the android 11+ "All files access" check lives in
+        // exactly one place (and so it degrades to "not granted" where the platform call
+        // is unavailable, instead of throwing)
+        if ((cacheRoot == null) || !StorageAccess.isAllFilesAccessGranted()) {
             cacheRoot = new File(context.getCacheDir(), "thumbCache");
         }
 

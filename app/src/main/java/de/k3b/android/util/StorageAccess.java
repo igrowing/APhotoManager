@@ -122,7 +122,7 @@ public final class StorageAccess {
      * Isolated in its own method because {@link Environment#isExternalStorageManager()}
      * cannot be emulated on a JVM (it needs a real AppOps service).
      */
-    static boolean isAllFilesAccessGranted() {
+    public static boolean isAllFilesAccessGranted() {
         if (Build.VERSION.SDK_INT < 30) return false;
         try {
             return Environment.isExternalStorageManager();
