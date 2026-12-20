@@ -78,8 +78,12 @@ public class StorageAccessLogicTest {
     // ---------------------------------------------------------------- newer api levels
 
     @Test
-    public void android13_allFilesAccessAloneIsEnough() {
-        assertTrue(StorageAccess.isGranted(33, false, true));
+    public void android13_needsBothAllFilesAndMediaPermissions() {
+        // reported on a real phone: with only "File access" granted the gallery stayed
+        // empty, because MediaStore hides other apps' media without READ_MEDIA_*
+        assertFalse(StorageAccess.isGranted(33, false, true));
+        assertFalse(StorageAccess.isGranted(33, true, false));
+        assertTrue(StorageAccess.isGranted(33, true, true));
     }
 
     @Test
@@ -88,13 +92,21 @@ public class StorageAccessLogicTest {
     }
 
     @Test
-    public void android14_allFilesAccessAloneIsEnough() {
-        assertTrue(StorageAccess.isGranted(34, false, true));
+    public void android14_needsBothAllFilesAndMediaPermissions() {
+        // reported on a real phone: with only "File access" granted the gallery stayed
+        // empty, because MediaStore hides other apps' media without READ_MEDIA_*
+        assertFalse(StorageAccess.isGranted(34, false, true));
+        assertFalse(StorageAccess.isGranted(34, true, false));
+        assertTrue(StorageAccess.isGranted(34, true, true));
     }
 
     @Test
-    public void android15_allFilesAccessAloneIsEnough() {
-        assertTrue(StorageAccess.isGranted(35, false, true));
+    public void android15_needsBothAllFilesAndMediaPermissions() {
+        // reported on a real phone: with only "File access" granted the gallery stayed
+        // empty, because MediaStore hides other apps' media without READ_MEDIA_*
+        assertFalse(StorageAccess.isGranted(35, false, true));
+        assertFalse(StorageAccess.isGranted(35, true, false));
+        assertTrue(StorageAccess.isGranted(35, true, true));
     }
 
     @Test

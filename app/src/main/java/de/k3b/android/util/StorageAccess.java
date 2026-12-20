@@ -105,11 +105,20 @@ public final class StorageAccess {
      */
     static boolean isGranted(int sdkInt, boolean runtimePermissionsGranted,
                              boolean allFilesAccessGranted) {
-        // "All files access" is the strongest grant: it covers everything the app needs
-        if ((sdkInt >= 30) && allFilesAccessGranted) {
-            return true;
+        if (sdkInt >= 33) {
+            // android 13+ : "All files access" only opens the file system. MediaStore keeps
+            // hiding other apps' photos until READ_MEDIA_IMAGES/VIDEO are granted, and the
+            // gallery, the folder picker and the map are all built from MediaStore, so both
+            // grants are required. (Reported on a real phone: only "File access" was asked
+            // for, and the gallery stayed empty.)
+            return runtimePermissionsGranted && allFilesAccessGranted;
         }
-        return runtimePermissionsGranted && !needsAllFilesAccess(sdkInt, allFilesAccessGranted);
+        // android 11/12 : "All files access" alone is the strongest grant, and it is required
+        // for the file path based rename/move/copy/delete features
+        if (sdkInt >= 30) {
+            return allFilesAccessGranted;
+        }
+        return runtimePermissionsGranted;
     }
 
     /** see {@link #isGranted(int, boolean, boolean)} */
@@ -140,17 +149,23 @@ public final class StorageAccess {
     public static boolean requestIfNeeded(final Activity activity) {
         if (isGranted(activity)) return false;
 
-        if (needsAllFilesAccess(activity)) {
-            // android 11+ : only "All files access" makes file path based photo management work
-            showAllFilesAccessDialog(activity);
-            return true;
-        }
+        boolean asked = false;
 
+        // ask for the runtime permissions first. on android 13+ these are READ_MEDIA_IMAGES/
+        // VIDEO and they are what makes MediaStore show the user's photos at all. the old code
+        // returned right after the "All files access" dialog and never asked for them.
         if (!hasRuntimePermissions(activity) && (Build.VERSION.SDK_INT >= 23)) {
             activity.requestPermissions(getRuntimePermissions(), REQUEST_RUNTIME);
-            return true;
+            asked = true;
         }
-        return false;
+
+        if (needsAllFilesAccess(activity)) {
+            // android 11+ : needed for the file path based rename/move/copy/delete features
+            showAllFilesAccessDialog(activity);
+            asked = true;
+        }
+
+        return asked;
     }
 
     /** explains why the app needs "All files access" and opens the system settings screen. */
