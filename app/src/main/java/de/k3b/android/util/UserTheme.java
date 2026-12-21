@@ -21,6 +21,7 @@ package de.k3b.android.util;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
@@ -37,7 +38,9 @@ public class UserTheme {
     public static final String PREF_KEY_USER_THEME = "user_theme";
 
     private static List<String> themeKeyList = null;
-    private static int[] themeResIds = new int[]{R.style.AppTheme_Light, R.style.AppTheme_Dark};
+    /** System, Light, Dark: must match R.array.pref_themes_value_keys order */
+    private static int[] themeResIds = new int[]{R.style.AppTheme_Light, R.style.AppTheme_Light, R.style.AppTheme_Dark};
+    public static final String THEME_SYSTEM = "System";
 
     public static void setTheme(Activity act) {
         final String themeKey = getThemeKey(act);
@@ -46,6 +49,12 @@ public class UserTheme {
     }
 
     public static int getThemeID(Activity act, String themeKey) {
+        if (THEME_SYSTEM.equals(themeKey)) {
+            // "System" means: follow the device, dark while the system is in night mode
+            boolean night = (act.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            return night ? R.style.AppTheme_Dark : R.style.AppTheme_Light;
+        }
         if (themeKeyList == null) {
             themeKeyList = Arrays.asList(act.getResources().getStringArray(R.array.pref_themes_value_keys));
             if (themeKeyList.size() != themeResIds.length)
@@ -66,6 +75,6 @@ public class UserTheme {
     }
 
     public static String getThemeKey(Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_KEY_USER_THEME, "Light");
+        return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_KEY_USER_THEME, THEME_SYSTEM);
     }
 }

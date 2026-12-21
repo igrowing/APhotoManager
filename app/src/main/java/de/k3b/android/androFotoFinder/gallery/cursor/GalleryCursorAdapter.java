@@ -139,6 +139,9 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         if (count > 1) description += " (" + count + ")";
         if (gps) description += "#";
         holder.description.setText(description);
+        // photo rows have no count column; only group rows (albums/dates/places) keep a
+        // label, so the file name no longer overlays every thumbnail
+        holder.description.setVisibility((count > 0) ? View.VISIBLE : View.GONE);
         holder.icon.setVisibility(((mSelectedItems != null) && (mSelectedItems.contains(imageID))) ? View.VISIBLE : View.GONE);
         holder.imageID = imageID;
 

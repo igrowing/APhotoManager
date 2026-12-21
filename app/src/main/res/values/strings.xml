@@ -19,7 +19,7 @@
  */
  -->
 <resources>
-    <string name="about_summary">About \"A Photo Manager%1$s\"</string>
+    <string name="about_summary">About \"SimplyPhoto%1$s\" by SimplyTools</string>
     <string name="area_menu_title">Map Area Filter</string>
     <string name="background">Background</string>
     <string name="bookmark">Album</string>
@@ -216,7 +216,7 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="sort_by_modification">Last Modified</string>
 
     <!-- #93: edit-exif: image title, description, rating -->
-    <string name="photo_autoprocessing_edit_menu_title">Edit Photo Autoprocessing</string>
+    <string name="photo_autoprocessing_edit_menu_title">Batch photo details edit</string>
     <string name="lbl_file_name_pattern">Filename Pattern</string>
     <string name="lbl_exif">Photo Properties (Exif)</string>
 
@@ -288,5 +288,6 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <!-- #155: android10 -->
     <string name="load_db_menu_title">(Re)Load Media Database</string>
 
+    <string name="system_theme_title">System</string>
 </resources>
 

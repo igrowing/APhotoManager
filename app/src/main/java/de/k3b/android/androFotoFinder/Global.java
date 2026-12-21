@@ -166,8 +166,6 @@ public class Global {
                 R.id.cmd_filemanager,
                 R.id.action_view_context_mode,
                 // R.id.cmd_settings,
-                R.id.cmd_selection_add_all,
-                R.id.cmd_selection_remove_all,
                 R.id.cmd_about,
                 R.id.cmd_more,
                 R.id.cmd_show_geo,

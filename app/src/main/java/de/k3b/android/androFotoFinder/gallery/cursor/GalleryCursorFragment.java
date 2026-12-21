@@ -172,7 +172,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private boolean mShowSelectedOnly = false;
     private final AndroidFileCommands mFileCommands = new LocalFileCommands();
     private MenuItem mShareOnlyToggle;
-    private MenuItem mMenuRemoveAllSelected = null;
 
     /* false: prevent showing error message again */
     private boolean mNoShareError = true;
@@ -786,7 +785,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             this.locked = locked;
             mMustReplaceMenue = false;
             menu.clear();
-            mMenuRemoveAllSelected = null;
             if (mMode == MODE_VIEW_PICKER_NONE) {
                 //
                 if (locked) { // view-locked
@@ -830,17 +828,9 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                 }
                 AboutDialogPreference.onPrepareOptionsMenu(getActivity(), menu);
             }
-            mMenuRemoveAllSelected = menu.findItem(R.id.cmd_selection_remove_all);
         }
 
 
-        updateSelectionCount();
-    }
-
-    protected void updateSelectionCount() {
-        if (mMenuRemoveAllSelected != null) {
-            mMenuRemoveAllSelected.setVisible(isMultiSelectionActive());
-        }
     }
 
     @Override
@@ -850,7 +840,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             multiSelectionCancel();
             this.getActivity().invalidateOptionsMenu();
             if (mShareOnlyToggle != null) mShareOnlyToggle.setVisible(false);
-            if (mMenuRemoveAllSelected != null)  mMenuRemoveAllSelected.setVisible(false);
 
             return true;
         }
@@ -892,12 +881,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             }
             case R.id.menu_exif:
                 return onEditExif(menuItem, selectedFiles);
-            case R.id.cmd_selection_add_all:
-                addAllToSelection();
-                return true;
-            case R.id.cmd_selection_remove_all:
-                removeAllFromSelection();
-                return true;
 
             case R.id.action_details:
                 cmdShowDetails();
@@ -1241,7 +1224,6 @@ showActivity(String debugContext, Activity context,
         if (newTitle != null) {
             getActivity().setTitle(newTitle);
         }
-        updateSelectionCount();
     }
 
     private void multiSelectionUpdateShareIntent() {
