@@ -71,6 +71,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
     private SelectedItems mSelectedItems = null;
 
     private Queryable mGalleryGui;
+    /** true if the media db was rebuilt during onCreate, so onResume reloads the grid */
+    private boolean mMediaDbRebuiltInOnCreate = false;
 
     private DirectoryGui mDirGui;
 
@@ -104,7 +106,7 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
 
         // access granted (or already was): the startup rebuild was skipped, so fill the db now
         if (!mStorageAccessMissing) {
-            AndroFotoFinderApp.ensureMediaDbRebuilt(this);
+            mMediaDbRebuiltInOnCreate = AndroFotoFinderApp.ensureMediaDbRebuilt(this);
         }
 
         if (BuildConfig.DEBUG) {
@@ -157,6 +159,18 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         if (mStorageAccessMissing && StorageAccess.isGranted(this)) {
             mStorageAccessMissing = false;
             reloadGui("storage-access-granted");
+        }
+
+        // Fresh install: the permission dialog is answered *after* onCreate, so the media
+        // db could not be filled there. Filling it here (and reloading) is what makes the
+        // photos appear without restarting the app, which is what used to be needed.
+        boolean rebuilt = false;
+        if (!mStorageAccessMissing) {
+            rebuilt = AndroFotoFinderApp.ensureMediaDbRebuilt(this);
+        }
+        if (rebuilt || mMediaDbRebuiltInOnCreate) {
+            mMediaDbRebuiltInOnCreate = false;
+            reloadGui("media db rebuilt");
         }
     }
 

@@ -93,15 +93,23 @@ public class AndroFotoFinderApp extends Application {
         return result;
     }
 
-    /** rebuilds the media db copy if it is empty and the app may now read media. */
-    public static void ensureMediaDbRebuilt(Context context) {
-        if (!Global.useAo10MediaImageDbReplacement) return;
-        if (MediaContent2DBUpdateService.instance == null) return;
-        if (!StorageAccess.isGranted(context)) return;
-        if (FotoSql.getCount(new QueryParameter().addWhere("1 = 1")) != 0) return;
+    /**
+     * Populate the local media db from MediaStore when it is still empty and storage
+     * access has been granted.
+     *
+     * @return true if a rebuild was started, so the caller knows it has to reload
+     *         whatever it is showing. On a fresh install the gallery is opened before
+     *         the permission dialog is answered, so it used to stay empty until the
+     *         app was restarted.
+     */
+    public static boolean ensureMediaDbRebuilt(Context context) {
+        if (!Global.useAo10MediaImageDbReplacement) return false;
+        if (MediaContent2DBUpdateService.instance == null) return false;
+        if (!StorageAccess.isGranted(context)) return false;
+        if (FotoSql.getCount(new QueryParameter().addWhere("1 = 1")) != 0) return false;
 
-        Log.i(Global.LOG_CONTEXT, "media db is empty and access is granted: rebuilding");
         MediaContent2DBUpdateService.instance.rebuild(context, null);
+        return true;
     }
 
     public static void setMediaImageDbReplacement(Context context, boolean useMediaImageDbReplacement) {

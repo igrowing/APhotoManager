@@ -98,6 +98,11 @@ public abstract class LocalizedActivity extends ActivityWithCallContext {
     protected void onCreate(Bundle savedInstanceState) {
         fixThemeAndLocale(this);
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= 29) {
+            // android 10+ force dark would otherwise repaint the Light theme dark
+            // whenever the device is in night mode, contradicting the Appearance setting
+            getWindow().getDecorView().setForceDarkAllowed(false);
+        }
     }
 
     @Override
