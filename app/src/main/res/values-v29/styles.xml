@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 10+ auto-darkens any light theme when the system is in night mode
+  ("Force Dark"). That made the Light appearance setting look dark, so both
+  themes opt out and the Appearance setting is what you actually get.
+-->
+<resources>
+    <style name="AppTheme.Light" parent="android:Theme.Holo.Light.DarkActionBar">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="AppTheme.Dark" parent="android:Theme.Holo">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

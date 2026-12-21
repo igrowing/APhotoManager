@@ -956,15 +956,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                     reloadContext = false;
                     SettingsActivity.showActivity(this);
                     break;
-                case R.id.cmd_more:
-                    reloadContext = false;
-                    new Handler().postDelayed(new Runnable() {
-                        public void run() {
-                            // reopen after some delay
-                            openOptionsMenu();
-                        }
-                    }, 200);
-                    break;
 
                 default:
                     result = super.onOptionsItemSelected(menuItem);

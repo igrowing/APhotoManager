@@ -239,14 +239,6 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             case R.id.cmd_db_reload:
                 AndroFotoFinderApp.getMediaContent2DbUpdateService().rebuild(this, null);
                 return true;
-            case R.id.cmd_more:
-                new Handler().postDelayed(new Runnable() {
-                    public void run() {
-                        // reopen after some delay
-                        openOptionsMenu();
-                    }
-                }, 200);
-                return true;
             default:
                 return onOptionsItemSelected(item, this.mSelectedItems);
         }

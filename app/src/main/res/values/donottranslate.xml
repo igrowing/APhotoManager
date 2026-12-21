@@ -88,10 +88,10 @@ this program. If not, see <http://www.gnu.org/licenses/>
   "]]></string>
 
 	<!-- version_postfix="" for fdroid-release and version_postfix=" (dev)" for development branch-->
-	<string name="about_content" translatable="false"><![CDATA["  <a href="https://github.com/k3b/APhotoManager/wiki">
-    <b>A Photo Manager</b>
+	<string name="about_content" translatable="false"><![CDATA["  <a href="https://github.com/igrowing/APhotoManager">
+    <b>SimplyPhoto</b>
   </a>
-  <br />Version AndroFotoFinder $versionName$
+  <br />Version $versionName$
   <br />
   <hr />$about$
   <br />
@@ -179,7 +179,8 @@ this program. If not, see <http://www.gnu.org/licenses/>
   <br />
   <hr />
   <h2>Legal stuff</h2>
-  <b>A Photo Manager (A(ndro)FotoFinder)</b>
+  <b>SimplyPhoto</b> by SimplyTools
+  <br />Based on A Photo Manager (A(ndro)FotoFinder) by k3b
   <br />
   <br />Copyright (c) 2015-2018 by k3b
   <br />Licensed under GPL, Verion 3.0 or later.

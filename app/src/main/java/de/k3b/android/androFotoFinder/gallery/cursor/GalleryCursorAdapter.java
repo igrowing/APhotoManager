@@ -153,23 +153,16 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
         if (uri != null) {
 
-            if ((imageSize > 0) && (imageSize <= Global.imageDetailThumbnailIfBiggerThan)) {
-                try {
-                    // #53, #83 Optimisation: no need for thumbnail - saves cache memory but may throw OutOfMemoryError
-                    // rotation angle either code (i.e 6 = 90) or angle0, 90, 180, 270
-                    Bitmap bitmap = HugeImageLoader.loadImage(new File(uri), MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
-                    holder.image.setImageBitmap(bitmap);
-                    int rotationAngle = DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0);
-                    rotationAngle = PhotoPropertiesUtil.exifOrientationCode2RotationDegrees(rotationAngle, rotationAngle);
-                    holder.image.setRotation(rotationAngle);
-                } catch (OutOfMemoryError err) {
-                    // universalimageloader takes care of rotaion handling
-                    holder.image.setRotation(0);
-                    ThumbNailUtils.getThumb(uri, holder.image);
-                }
-
-            } else {
-                // universalimageloader takes care of rotaion handling
+            // the gallery always shows the real photo: the in-memory decode is
+            // downscaled to MAX_IMAGE_DIMENSION, so no cached thumbnail is needed
+            try {
+                Bitmap bitmap = HugeImageLoader.loadImage(new File(uri), MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
+                holder.image.setImageBitmap(bitmap);
+                int rotationAngle = DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0);
+                rotationAngle = PhotoPropertiesUtil.exifOrientationCode2RotationDegrees(rotationAngle, rotationAngle);
+                holder.image.setRotation(rotationAngle);
+            } catch (OutOfMemoryError err) {
+                // safety net only: a photo too big to decode falls back to the thumbnail
                 holder.image.setRotation(0);
                 ThumbNailUtils.getThumb(uri, holder.image);
             }
