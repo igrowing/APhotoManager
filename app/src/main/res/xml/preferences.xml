@@ -61,6 +61,10 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:key="actionBarHideTimeInMilliSecs"
             android:title="@string/settings_image_hide_time_title" />
 
+        <de.k3b.android.widget.EditTextPreferenceWithSummary
+            android:key="gridCellSpacing"
+            android:title="@string/settings_grid_cell_spacing_title" />
+
 
 
 

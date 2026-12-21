@@ -74,6 +74,9 @@ public class Global {
     /** defines the timespan after which the [Image-View's](Image-View) ActionBar is hidden */
     public static int actionBarHideTimeInMilliSecs = 2000;
 
+    /** space in pixels between two gallery thumbnails; 0 means thumbnails touch */
+    public static int gridCellSpacing = 1;
+
     /** If checked [multi selection mode](Gallery-View#Multiselection) in [Gallery-View](Gallery-View) is canceled after a command from Actionbar or Menu */
     public static boolean clearSelectionAfterCommand = false;
 

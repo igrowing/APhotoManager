@@ -142,6 +142,12 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         // photo rows have no count column; only group rows (albums/dates/places) keep a
         // label, so the file name no longer overlays every thumbnail
         holder.description.setVisibility((count > 0) ? View.VISIBLE : View.GONE);
+
+        // "Space between photos": half the gap on each side of the cell, so the space
+        // between two neighbouring thumbnails is exactly gridCellSpacing pixels and the
+        // thumbnail itself shrinks by that amount. 0 makes them touch.
+        int spacing = Math.max(0, Global.gridCellSpacing);
+        view.setPadding(spacing / 2, spacing / 2, spacing - spacing / 2, spacing - spacing / 2);
         holder.icon.setVisibility(((mSelectedItems != null) && (mSelectedItems.contains(imageID))) ? View.VISIBLE : View.GONE);
         holder.imageID = imageID;
 

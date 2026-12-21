@@ -1,3 +1,31 @@
+SimplyPhoto - a modified fork of "A Photo Manager" (AndroFotoFinder)
+Copyright (C) 2026 SimplyTools
+
+Based on "A Photo Manager" / AndroFotoFinder, Copyright (C) 2014-2019 k3b
+(https://github.com/k3b/AndroFotoFinder/), licensed under the GNU General
+Public License version 3 or later.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+MODIFICATION NOTICE (GNU GPL version 3, section 5a)
+  This fork is a modified version of the original work. Files were changed
+  starting 2026-12-18; the repository history holds the exact per-file changes.
+  Principal modifications: Android 10-15 storage and permission support,
+  rebranding to SimplyPhoto by SimplyTools, menu and settings rework, gallery
+  layout options. Original copyright notices are kept in every source file.
+  This is not an official build of A Photo Manager and is not endorsed by k3b.
+
+The complete, unmodified GNU General Public License version 3 follows below.
+
+================================================================================
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
