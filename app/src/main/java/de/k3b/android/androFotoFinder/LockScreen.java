@@ -56,13 +56,6 @@ public class LockScreen {
                     LocalizedActivity.setMustRecreate();
                 }
                 return true;
-            case R.id.cmd_app_unpin2:
-                // only for old android (< 5.0). Else use app-pinning-end
-                Global.locked = false;
-                SettingsActivity.global2Prefs(parent.getApplication());
-                parent.invalidateOptionsMenu();
-                LocalizedActivity.setMustRecreate();
-                return true;
         }
         return false;
     }
@@ -81,10 +74,6 @@ public class LockScreen {
     }
 
     public static void removeDangerousCommandsFromMenu(Menu menu) {
-        if (OS_APPLOCK_ENABLED) {
-            // use os-unlock method instead
-            MenuUtils.removeItems(menu,R.id.cmd_app_unpin2);
-        }
         MenuUtils.removeItems(
                 menu, R.id.cmd_show_geo,
                 R.id.cmd_show_geo_base,

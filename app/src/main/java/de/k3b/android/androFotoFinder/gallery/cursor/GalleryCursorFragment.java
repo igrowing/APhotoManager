@@ -887,10 +887,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                 MapGeoPickerActivity.showActivity(" menu " + menuItem.getTitle(),
                         this.getActivity(), selectedFiles, null, null, 0);
                 return true;
-            case R.id.cmd_edit_geo:
-                GeoEditActivity.showActivity(" menu " + menuItem.getTitle(),
-                        this.getActivity(), selectedFiles, GeoEditActivity.RESULT_ID);
-                return true;
             case R.id.cmd_edit_tags: {
                 return tagsShowEditDialog(selectedFiles);
             }
@@ -906,9 +902,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             case R.id.action_details:
                 cmdShowDetails();
                 return true;
-            case R.id.cmd_scan:
-                return fileCommands.cmdMediaScannerWithQuestion(this.getActivity());
-
             default:
                 return super.onOptionsItemSelected(menuItem);
         }

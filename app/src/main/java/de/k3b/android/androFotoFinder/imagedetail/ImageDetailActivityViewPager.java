@@ -942,12 +942,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                     break;
                 }
 
-                case R.id.cmd_edit_geo: {
-                    SelectedFiles selectedItem = getCurrentFoto();
-                    GeoEditActivity.showActivity(" menu " + menuItem.getTitle() + " " + selectedItem,
-                            this, selectedItem, GeoEditActivity.RESULT_ID);
-                    break;
-                }
                 case R.id.cmd_edit_tags: {
                     SelectedFiles selectedItem = getCurrentFoto();
                     tagsShowEditDialog(selectedItem);

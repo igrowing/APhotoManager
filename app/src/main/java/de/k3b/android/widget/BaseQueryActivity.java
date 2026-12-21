@@ -1069,10 +1069,6 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                 this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_NAME);
                 reloadGui("sort dir");
                 return true;
-            case R.id.cmd_sort_path_len:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_NAME_LEN);
-                reloadGui("sort len");
-                return true;
             case R.id.cmd_sort_file_len:
                 this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_FILE_LEN);
                 reloadGui("sort size");
