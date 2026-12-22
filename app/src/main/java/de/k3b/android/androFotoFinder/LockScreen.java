@@ -44,18 +44,6 @@ public class LockScreen {
 
     public static boolean onOptionsItemSelected(Activity parent, MenuItem item) {
         switch (item.getItemId()) {
-            case R.id.cmd_app_pin:
-                if (!isLocked(parent)) {
-                    if (OS_APPLOCK_ENABLED) {
-                        parent.startLockTask();
-                        parent.invalidateOptionsMenu();
-                    } else {
-                        Global.locked = true;
-                        SettingsActivity.global2Prefs(parent.getApplication());
-                    }
-                    LocalizedActivity.setMustRecreate();
-                }
-                return true;
         }
         return false;
     }

@@ -699,7 +699,7 @@ public class PhotoAutoprocessingEditActivity extends ActivityWithAutoCloseDialog
                 clearFilter();
                 return true;
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_settings:
                 SettingsActivity.showActivity(this);

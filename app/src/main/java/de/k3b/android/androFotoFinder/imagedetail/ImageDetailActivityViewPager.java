@@ -19,6 +19,7 @@
  */
 package de.k3b.android.androFotoFinder.imagedetail;
 
+import de.k3b.android.androFotoFinder.AboutActivity;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.LoaderManager;
@@ -35,6 +36,7 @@ import android.os.Message;
 import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.Menu;
+import android.view.MotionEvent;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
@@ -181,6 +183,65 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
      * @param imageDetailQuery if != null set initial filter to new FotoGalleryActivity
      * @param requestCode if != 0 start for result. else start without result
      */
+    /** single tap on the photo toggles the action bar; a tap during a slideshow stops it */
+    private boolean mStartSlideshowOnCreate = false;
+    private float mTapDownX;
+    private float mTapDownY;
+    private boolean mTapCandidate;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mTapDownX = ev.getX();
+                mTapDownY = ev.getY();
+                mTapCandidate = true;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                // a swipe belongs to the pager, not to us
+                if ((Math.abs(ev.getX() - mTapDownX) > 24) || (Math.abs(ev.getY() - mTapDownY) > 24)) {
+                    mTapCandidate = false;
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+                if (mTapCandidate) onPhotoTapped();
+                mTapCandidate = false;
+                break;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void onPhotoTapped() {
+        if (mSlideShowStarted) {
+            // touching the screen ends the slideshow and releases keep-screen-on
+            startStopSlideShow(false);
+            return;
+        }
+        ActionBar bar = getActionBar();
+        if (bar == null) return;
+        if (bar.isShowing()) {
+            bar.hide();
+        } else {
+            bar.show();
+        }
+    }
+
+    public static final String EXTRA_START_SLIDESHOW = "startSlideshow";
+
+    /** open the photo viewer and start the slideshow immediately */
+    public static void showActivityWithSlideshow(String debugContext, Activity context, Uri imageUri,
+                                                 int position, QueryParameter imageDetailQuery, int requestCode) {
+        Intent intent = new Intent(context, ImageDetailActivityViewPager.class);
+        if (imageDetailQuery != null) {
+            intent.putExtra(ImageDetailActivityViewPager.EXTRA_QUERY, imageDetailQuery.toReParseableString());
+        }
+        intent.putExtra(ImageDetailActivityViewPager.EXTRA_POSITION, position);
+        intent.putExtra(EXTRA_START_SLIDESHOW, true);
+        intent.setData(imageUri);
+
+        IntentUtil.startActivity(debugContext, context, requestCode, intent);
+    }
+
     public static void showActivity(String debugContext, Activity context, Uri imageUri,
                                     int position, QueryParameter imageDetailQuery, int requestCode) {
         Intent intent;
@@ -209,6 +270,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         super.onCreate(savedInstanceState);
         SettingsActivity.prefs2Global(this);
         Intent intent = getIntent();
+        mStartSlideshowOnCreate = (intent != null) && intent.getBooleanExtra(EXTRA_START_SLIDESHOW, false);
 
         if (Global.debugEnabled && (intent != null)){
             Log.d(Global.LOG_CONTEXT, mDebugPrefix + "onCreate " + intent.toUri(Intent.URI_INTENT_SCHEME));
@@ -620,6 +682,12 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             invalidateOptionsMenu();
         }
 
+        // started from the gallery menu: begin the slideshow once the view exists
+        if (mStartSlideshowOnCreate) {
+            mStartSlideshowOnCreate = false;
+            startStopSlideShow(true);
+        }
+
         if (Global.debugEnabledMemory) {
             Log.d(Global.LOG_CONTEXT, mDebugPrefix + " - onResume cmd (" +
                     MoveOrCopyDestDirPicker.sFileCommands + ") => (" + mFileCommands +
@@ -862,9 +930,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         } else {
             // Handle presses on the action bar items
             switch (menuItem.getItemId()) {
-                case R.id.action_details:
-                    cmdShowDetails(getCurrentFilePath(), getCurrentImageId());
-                    break;
 
                 case R.id.action_view_context_mode:
                     pickContextDefinition();
@@ -950,7 +1015,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
                 case R.id.cmd_about:
                     reloadContext = false;
-                    AboutDialogPreference.createAboutDialog(this).show();
+                    AboutActivity.showActivity(this);
                     break;
                 case R.id.cmd_settings:
                     reloadContext = false;

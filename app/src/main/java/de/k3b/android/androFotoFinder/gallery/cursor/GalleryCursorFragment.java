@@ -157,6 +157,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     long mUpdateId = FotoSql.getMediaDBApi().getCurrentUpdateId();
 
     private GalleryCursorAdapterFromArray mAdapter = null;
+    private int mGridCellSpacing = -1;
 
     private OnGalleryInteractionListener mGalleryListener;
     private QueryParameter mGalleryContentQuery;
@@ -430,6 +431,13 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     public void onResume() {
         Global.debugMemory(mDebugPrefix, "onResume");
         super.onResume(); // this may destroy an other instance of gallery(fragment)
+
+        // "Space between photos" is applied per cell while binding, so cells already on
+        // screen kept the old gap until they happened to be rebound (i.e. after scrolling)
+        if (mGridCellSpacing != Global.gridCellSpacing) {
+            mGridCellSpacing = Global.gridCellSpacing;
+            if (mAdapter != null) mAdapter.notifyDataSetChanged();
+        }
 
         final boolean locked = LockScreen.isLocked(this.getActivity());
         if (this.locked != locked) {
@@ -882,8 +890,10 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             case R.id.menu_exif:
                 return onEditExif(menuItem, selectedFiles);
 
-            case R.id.action_details:
-                cmdShowDetails();
+            case R.id.action_slideshow:
+                ImageDetailActivityViewPager.showActivityWithSlideshow(" menu " + menuItem.getTitle(),
+                        this.getActivity(), null, 0, getCurrentQuery(),
+                        ImageDetailActivityViewPager.ACTIVITY_ID);
                 return true;
             default:
                 return super.onOptionsItemSelected(menuItem);

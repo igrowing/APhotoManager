@@ -19,6 +19,7 @@
  
 package de.k3b.android.androFotoFinder.locationmap;
 
+import de.k3b.android.androFotoFinder.AboutActivity;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -247,7 +248,7 @@ public class GeoEditActivity extends LocalizedActivity implements Common  {
 
         switch (item.getItemId()) {
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             default:
                 return super.onOptionsItemSelected(item);

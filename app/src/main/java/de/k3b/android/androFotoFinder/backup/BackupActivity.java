@@ -19,6 +19,7 @@
  
 package de.k3b.android.androFotoFinder.backup;
 
+import de.k3b.android.androFotoFinder.AboutActivity;
 import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
@@ -542,13 +543,10 @@ public class BackupActivity extends ActivityWithAutoCloseDialogs implements Comm
                 finish();
                 return true;
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_settings:
                 SettingsActivity.showActivity(this);
-                return true;
-            case R.id.action_details:
-                cmdShowDetails();
                 return true;
             case R.id.cmd_gallery:
                 FotoGalleryActivity.showActivity(

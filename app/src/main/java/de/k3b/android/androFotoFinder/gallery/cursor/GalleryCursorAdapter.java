@@ -25,6 +25,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.util.Log;
+import android.util.LruCache;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CursorAdapter;
@@ -63,6 +64,18 @@ import de.k3b.media.PhotoPropertiesUtil;
  */
 public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNotifyer.PhotoChangedListener {
     private static final int MAX_IMAGE_DIMENSION = HugeImageLoader.getMaxTextureSize();
+
+    /** a gallery cell is a few hundred px; decoding at texture size made scrolling crawl */
+    private static final int CELL_SIZE = 512;
+
+    /** decoded cells, so scrolling back over a photo does not decode it again */
+    private static final LruCache<Long, Bitmap> sCellCache =
+            new LruCache<Long, Bitmap>((int) (Runtime.getRuntime().maxMemory() / 8 / 1024)) {
+                @Override
+                protected int sizeOf(Long key, Bitmap value) {
+                    return Math.max(1, value.getByteCount() / 1024);
+                }
+            };
 
     // Identifies a particular Loader or a LoaderManager being used in this component
     protected final Activity mContext;
@@ -156,7 +169,11 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
             // the gallery always shows the real photo: the in-memory decode is
             // downscaled to MAX_IMAGE_DIMENSION, so no cached thumbnail is needed
             try {
-                Bitmap bitmap = HugeImageLoader.loadImage(new File(uri), MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION);
+                Bitmap bitmap = sCellCache.get(imageID);
+                if (bitmap == null) {
+                    bitmap = HugeImageLoader.loadImage(new File(uri), CELL_SIZE, CELL_SIZE);
+                    if (bitmap != null) sCellCache.put(imageID, bitmap);
+                }
                 holder.image.setImageBitmap(bitmap);
                 int rotationAngle = DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0);
                 rotationAngle = PhotoPropertiesUtil.exifOrientationCode2RotationDegrees(rotationAngle, rotationAngle);

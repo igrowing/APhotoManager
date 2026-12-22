@@ -202,7 +202,6 @@ public abstract class ImageContextController {
         include(properties,R.id.menu_item_rename, TagSql.SQL_COL_PATH);
         include(properties,R.id.cmd_move, TagSql.SQL_COL_PATH);
         include(properties,R.id.cmd_copy, TagSql.SQL_COL_PATH);
-        include(properties,R.id.action_details, sqlAllFields.toString());
         include(properties,R.id.cmd_show_geo, EXPR_LAT_LON);
         include(properties,R.id.cmd_show_geo_as, EXPR_LAT_LON);
         include(properties,R.id.cmd_edit_tags, EXPR_TAGS);

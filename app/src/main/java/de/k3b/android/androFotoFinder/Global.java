@@ -163,17 +163,6 @@ public class Global {
 
     /** move some pre-defined menu-actions into the "more..." submenue */
     public static void fixMenu(Context context, Menu menu) {
-        MenuUtils.mov2SubMenu(menu, context.getString(R.string.more_menu_title),
-                R.id.action_details,
-                R.id.action_slideshow,
-                R.id.cmd_filemanager,
-                R.id.action_view_context_mode,
-                // R.id.cmd_settings,
-                R.id.cmd_about,
-                R.id.cmd_show_geo,
-                R.id.cmd_gallery,
-                R.id.cmd_app_pin,
-                R.id.cmd_show_geo_as
-        );
+        // the overflow is one flat scrolling list: no "More ..." submenu any more
     }
 }

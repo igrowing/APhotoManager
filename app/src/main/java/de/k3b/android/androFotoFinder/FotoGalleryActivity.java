@@ -248,7 +248,7 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
                 SettingsActivity.showActivity(this);
                 return true;
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_db_reload:
                 AndroFotoFinderApp.getMediaContent2DbUpdateService().rebuild(this, null);

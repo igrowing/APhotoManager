@@ -274,7 +274,7 @@ public class GalleryFilterActivity extends ActivityWithAutoCloseDialogs
                 onOk();
                 return true;
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_settings:
                 SettingsActivity.showActivity(this);
@@ -295,9 +295,6 @@ public class GalleryFilterActivity extends ActivityWithAutoCloseDialogs
                         this, null, null,
                         getAsMergedQuery(),
                         BackupActivity.REQUEST_BACKUP_ID);
-                return true;
-            case R.id.action_details:
-                cmdShowDetails();
                 return true;
 
 

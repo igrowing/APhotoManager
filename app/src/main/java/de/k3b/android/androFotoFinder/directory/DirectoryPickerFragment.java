@@ -434,8 +434,6 @@ public class DirectoryPickerFragment extends DialogFragment
                 return onBackup(menuItem, popUpSelection);
             case R.id.cmd_filemanager:
                 return FileManagerUtil.showInFilemanager(getActivity(), popUpSelection.getAbsolute());
-            case R.id.action_details:
-                return showDirInfo(baseQuery, popUpSelection);
             case R.id.cmd_fix_link:
                 return fixLinks(popUpSelection);
             case R.id.cmd_folder_hide_images:

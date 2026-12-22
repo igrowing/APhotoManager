@@ -26,9 +26,4 @@
         android:showAsAction="never"
         android:title="@string/show_in_gallery_menu_title"
         android:visible="true" />
-    <item
-        android:id="@+id/action_details"
-        android:orderInCategory="90"
-        android:showAsAction="never"
-        android:title="@string/details_menu_title" />
 </menu>

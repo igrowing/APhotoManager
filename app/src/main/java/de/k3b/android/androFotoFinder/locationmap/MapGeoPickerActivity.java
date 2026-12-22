@@ -19,6 +19,7 @@
 
 package de.k3b.android.androFotoFinder.locationmap;
 
+import de.k3b.android.androFotoFinder.AboutActivity;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.Dialog;
@@ -246,7 +247,7 @@ public class MapGeoPickerActivity extends BaseQueryActivity implements Common {
         switch (menuItem.getItemId()) {
             //cmd_lock
             case R.id.cmd_about:
-                AboutDialogPreference.createAboutDialog(this).show();
+                AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_settings:
                 SettingsActivity.showActivity(this);
@@ -255,9 +256,6 @@ public class MapGeoPickerActivity extends BaseQueryActivity implements Common {
                 return showPhoto(menuItem, mMap.getCurrentGeoRectangle());
 			case R.id.cmd_gallery:
                 return showGallery(menuItem, mMap.getCurrentGeoRectangle());
-            case R.id.action_details:
-                cmdShowDetails();
-                return true;
             case R.id.cmd_show_geo_as: {
                 String uri = mMap.getCurrentGeoUri();
                 IntentUtil.cmdStartIntent("show_geo_as", this,

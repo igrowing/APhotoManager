@@ -45,7 +45,7 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:positiveButtonText="@null"
             android:title="@string/settings_category_appearance_title" />
 
-        <de.k3b.android.widget.AboutDialogPreference
+        <Preference
             android:key="about"
             android:title="@string/about_summary" />
     </PreferenceCategory>
@@ -54,7 +54,7 @@ this program. If not, see <http://www.gnu.org/licenses/>
         android:key="pref_category_photo"
         android:title="@string/gallery_title">
         <de.k3b.android.widget.EditTextPreferenceWithSummary
-            android:key="slideshowIntervallInMilliSecs"
+            android:key="slideshowIntervalInMilliSecs"
             android:title="@string/settings_image_slideshow_intervall_title" />
 
         <de.k3b.android.widget.EditTextPreferenceWithSummary

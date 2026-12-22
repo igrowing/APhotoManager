@@ -237,6 +237,17 @@ public class SettingsActivity extends PreferenceActivity {
         }
 
         this.addPreferencesFromResource(R.xml.preferences);
+
+        Preference aboutPreference = findPreference("about");
+        if (aboutPreference != null) {
+            aboutPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    AboutActivity.showActivity(SettingsActivity.this);
+                    return true;
+                }
+            });
+        }
         prefsInstance = PreferenceManager
                 .getDefaultSharedPreferences(this);
         global2Prefs(this.getApplication());

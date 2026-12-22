@@ -427,9 +427,6 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
                 // to allow hiding items
                 if ((mMenuItem != null) && (mMenuItem.getOrder() % 2 == 0)) {
                     icon = mMenuItem.getIcon();
-                    if ((icon == null) && (mMenuItem.getItemId() == R.id.action_details)) {
-                        icon = ResourceUtils.getDrawable(mActivity, android.R.drawable.ic_dialog_info);
-                    }
                 }
 
                 if (icon != null) {
