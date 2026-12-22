@@ -294,7 +294,12 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             return mCurrentSortID;
         }
 
+        public int getCurrentSortID() {
+            return mCurrentSortID;
+        }
+
         public void setSortID(int sortID) {
+            de.k3b.android.androFotoFinder.Global.currentSortID = sortID;
             if (sortID == mCurrentSortID) {
                 mCurrentSortAscending = !mCurrentSortAscending;
             } else {

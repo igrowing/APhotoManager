@@ -39,6 +39,8 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.widget.AbsListView;
+import de.k3b.android.widget.FastScrollOverlay;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -157,6 +159,9 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     long mUpdateId = FotoSql.getMediaDBApi().getCurrentUpdateId();
 
     private GalleryCursorAdapterFromArray mAdapter = null;
+    private FastScrollOverlay mFastScroll = null;
+    /** sort value per row, in the same order as the adapter, built once per query */
+    private String[] mFastScrollLabels = null;
     private int mGridCellSpacing = -1;
 
     private OnGalleryInteractionListener mGalleryListener;
@@ -325,6 +330,33 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         View result = inflater.inflate(R.layout.fragment_gallery, container, false);
         mGalleryView = (GridView) result.findViewById(R.id.gridView);
 
+        // fast scroll overlay: appears while scrolling, jumps anywhere in the list
+        final Activity fastScrollHost = this.getActivity();
+        if (fastScrollHost != null) {
+            mFastScroll = new FastScrollOverlay(fastScrollHost, mGalleryView, new FastScrollOverlay.LabelProvider() {
+                @Override
+                public String getLabel(int index) {
+                    return labelForFastScroll(index);
+                }
+            });
+            mFastScroll.setScrollCallback(new FastScrollOverlay.ScrollCallback() {
+                @Override
+                public void onScrollStateChanged(int scrollState) {
+                    boolean scrolling = (scrollState != AbsListView.OnScrollListener.SCROLL_STATE_IDLE);
+                    if (mAdapter != null) mAdapter.setScrolling(scrolling);
+                    if (!scrolling && (mGalleryView != null)) {
+                        // rebind the visible cells so the real photos get decoded
+                        mGalleryView.invalidateViews();
+                    }
+                }
+            });
+            ViewGroup content = (ViewGroup) fastScrollHost.findViewById(android.R.id.content);
+            if (content != null) {
+                content.addView(mFastScroll, new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            }
+        }
+
         Activity parent = this.getActivity();
         // mAdapter = new GalleryCursorAdapter(parent, mSelectedItems, mDebugPrefix);
 
@@ -425,6 +457,39 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             throw new ClassCastException(activity.toString()
                     + " must implement DirectoryPickerFragment.OnDirectoryInteractionListener");
         }
+    }
+
+    private String labelForFastScroll(int index) {
+        if ((mFastScrollLabels == null) || (index >= mFastScrollLabels.length)) {
+            rebuildFastScrollLabels();
+        }
+        String[] labels = mFastScrollLabels;
+        if ((labels == null) || (index < 0) || (index >= labels.length)) return "";
+        return labels[index];
+    }
+
+    /** formats the sort value of every row once, so dragging costs no queries */
+    private void rebuildFastScrollLabels() {
+        mFastScrollLabels = null;
+        final Activity activity = getActivity();
+        final Cursor cursor = (mAdapter == null) ? null : mAdapter.getCursor();
+        if ((activity == null) || (cursor == null)) return;
+
+        final int count = mAdapter.getCount();
+        final int sortId = (Global.currentSortID != 0) ? Global.currentSortID : FotoSql.SORT_BY_DATE;
+        final String[] labels = new String[count];
+        final int previous = cursor.getPosition();
+        try {
+            for (int i = 0; i < count; i++) {
+                if (!cursor.moveToPosition(i)) break;
+                labels[i] = FastScrollLabel.format(activity, cursor, sortId);
+            }
+        } catch (RuntimeException ignored) {
+            // cursor closed while building: keep what we have
+        } finally {
+            try { cursor.moveToPosition(previous); } catch (RuntimeException ignored) { }
+        }
+        mFastScrollLabels = labels;
     }
 
     @Override

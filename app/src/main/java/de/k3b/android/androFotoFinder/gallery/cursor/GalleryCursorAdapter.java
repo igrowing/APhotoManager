@@ -22,6 +22,8 @@ package de.k3b.android.androFotoFinder.gallery.cursor;
 import android.app.Activity;
 import android.content.Context;
 import android.database.Cursor;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.util.Log;
@@ -67,6 +69,18 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
     /** a gallery cell is a few hundred px; decoding at texture size made scrolling crawl */
     private static final int CELL_SIZE = 512;
+
+    /** decodes run off the ui thread so scrolling never waits for a jpeg */
+    private static final java.util.concurrent.ExecutorService sDecodePool =
+            java.util.concurrent.Executors.newFixedThreadPool(2);
+    private static final Handler sUiHandler = new Handler(Looper.getMainLooper());
+
+    /** true while the grid is being flung or dragged: no decodes are started */
+    private volatile boolean mScrolling = false;
+
+    public void setScrolling(boolean scrolling) {
+        mScrolling = scrolling;
+    }
 
     /** decoded cells, so scrolling back over a photo does not decode it again */
     private static final LruCache<Long, Bitmap> sCellCache =
@@ -166,22 +180,52 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
         if (uri != null) {
 
-            // the gallery always shows the real photo: the in-memory decode is
-            // downscaled to MAX_IMAGE_DIMENSION, so no cached thumbnail is needed
-            try {
-                Bitmap bitmap = sCellCache.get(imageID);
-                if (bitmap == null) {
-                    bitmap = HugeImageLoader.loadImage(new File(uri), CELL_SIZE, CELL_SIZE);
-                    if (bitmap != null) sCellCache.put(imageID, bitmap);
-                }
-                holder.image.setImageBitmap(bitmap);
-                int rotationAngle = DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0);
-                rotationAngle = PhotoPropertiesUtil.exifOrientationCode2RotationDegrees(rotationAngle, rotationAngle);
+            // Two tiers: the soft thumbnail appears immediately (disk cache, async) and
+            // the real photo replaces it once decoding finished. While the user scrolls
+            // or drags the fast-scroll handle no decode is started at all, because those
+            // cells are never seen; the visible cells are rebound when scrolling stops.
+            final int rotationAngle = PhotoPropertiesUtil.exifOrientationCode2RotationDegrees(
+                    DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0),
+                    DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0));
+
+            Bitmap cached = sCellCache.get(imageID);
+            if (cached != null) {
                 holder.image.setRotation(rotationAngle);
-            } catch (OutOfMemoryError err) {
-                // safety net only: a photo too big to decode falls back to the thumbnail
+                holder.image.setImageBitmap(cached);
+            } else {
                 holder.image.setRotation(0);
                 ThumbNailUtils.getThumb(uri, holder.image);
+
+                if (!mScrolling) {
+                    final long requestedId = imageID;
+                    final String requestedPath = uri;
+                    final GridCellViewHolder requestedHolder = holder;
+                    try {
+                        sDecodePool.execute(new Runnable() {
+                            @Override
+                            public void run() {
+                                final Bitmap decoded = HugeImageLoader.loadImage(
+                                        new File(requestedPath), CELL_SIZE, CELL_SIZE);
+                                if (decoded == null) return;
+                                sCellCache.put(requestedId, decoded);
+                                sUiHandler.post(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        // the view may have been recycled meanwhile
+                                        if (requestedHolder.imageID == requestedId) {
+                                            requestedHolder.image.setRotation(rotationAngle);
+                                            requestedHolder.image.setImageBitmap(decoded);
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                    } catch (OutOfMemoryError err) {
+                        // safety net only: the thumbnail stays visible
+                    } catch (java.util.concurrent.RejectedExecutionException ignored) {
+                        // pool shutting down: the thumbnail stays visible
+                    }
+                }
             }
             if (Global.debugEnabledViewItem)
                 Log.i(Global.LOG_CONTEXT, mDebugPrefix + "bindView for " + holder);
