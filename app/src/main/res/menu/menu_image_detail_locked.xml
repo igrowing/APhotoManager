@@ -41,4 +41,8 @@
         android:visible="true"
         android:orderInCategory="100000"
         android:showAsAction="never" />
+    <!-- read only, so also available while the app is pinned -->
+    <item android:id="@+id/cmd_histogram" android:title="@string/histogram_menu_title"
+        android:checkable="true" android:checked="false"
+        android:orderInCategory="902" android:showAsAction="never" />
 </menu>

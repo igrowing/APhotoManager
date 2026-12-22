@@ -31,6 +31,7 @@ import android.os.Environment;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
+import android.preference.PreferenceCategory;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.Display;
@@ -44,10 +45,10 @@ import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScanne
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerExifInterface;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerImageMetaReader;
 import com.simplytools.simplyphotos.android.util.UserTheme;
-import com.simplytools.simplyphotos.android.widget.AboutDialogPreference;
 import com.simplytools.simplyphotos.android.widget.ActivityWithCallContext;
 import com.simplytools.simplyphotos.android.widget.LocalizedActivity;
 import com.simplytools.simplyphotos.lib.tagDB.TagRepository;
+import com.simplytools.simplyphotos.queries.MediaContent2DBUpdateService;
 import de.k3b.zip.LibZipGlobal;
 import io.github.lonamiwebs.stringlate.utilities.Api;
 import uk.co.senab.photoview.PhotoViewAttacher;
@@ -240,16 +241,7 @@ public class SettingsActivity extends PreferenceActivity {
 
         this.addPreferencesFromResource(R.xml.preferences);
 
-        Preference aboutPreference = findPreference("about");
-        if (aboutPreference != null) {
-            aboutPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
-                    AboutActivity.showActivity(SettingsActivity.this);
-                    return true;
-                }
-            });
-        }
+        initRebuildMediaDb();
         prefsInstance = PreferenceManager
                 .getDefaultSharedPreferences(this);
         global2Prefs(this.getApplication());
@@ -396,9 +388,6 @@ public class SettingsActivity extends PreferenceActivity {
         setLanguage(languageKey);
 
         setUserTheme(UserTheme.getThemeKey(this));
-        // "about" is a plain Preference that opens AboutActivity, not an AboutDialogPreference
-        Preference about = findPreference("about");
-        if (about != null) about.setTitle(AboutDialogPreference.getAboutTitle(this));
     }
 
     private void setUserTheme(String newValue) {
@@ -430,6 +419,44 @@ public class SettingsActivity extends PreferenceActivity {
         listPreference.setSummary(summary);
         return ((oldSummary != null) && (oldSummary.length() > 0)
                 && (summary != null) && !summary.contentEquals(oldSummary));
+    }
+
+    private void initRebuildMediaDb() {
+        if (AndroFotoFinderApp.getMediaContent2DbUpdateService() == null) {
+            // the gallery reads MediaStore directly: there is no local copy to rebuild
+            PreferenceCategory maintenance = (PreferenceCategory) findPreference("pref_category_maintenance");
+            if (maintenance != null) getPreferenceScreen().removePreference(maintenance);
+            return;
+        }
+        Preference rebuild = findPreference("rebuildMediaDb");
+        if (rebuild != null) {
+            rebuild.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    confirmRebuildMediaDb();
+                    return true;
+                }
+            });
+        }
+    }
+
+    /** a rebuild erases data only this app keeps (tags, ratings, ...): ask first */
+    private void confirmRebuildMediaDb() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_rebuild_media_db_title)
+                .setMessage(R.string.settings_rebuild_media_db_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.settings_rebuild_media_db_confirm, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        MediaContent2DBUpdateService service = AndroFotoFinderApp.getMediaContent2DbUpdateService();
+                        if (service == null) return;
+                        Log.i(Global.LOG_CONTEXT, "SettingsActivity: media db rebuild confirmed");
+                        Toast.makeText(SettingsActivity.this, R.string.load_db_started, Toast.LENGTH_SHORT).show();
+                        service.rebuildInBackground(null);
+                    }
+                })
+                .show();
     }
 
     private void onDebugClearLogCat() {

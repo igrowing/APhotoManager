@@ -23,13 +23,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" tools:context=".GalleryActivity">
 
-    <item android:id="@+id/cmd_select_folder"
-        android:title="@string/folder_menu_title"
-        android:icon="@drawable/ic_action_holo_dark_folder"
-        android:visible="true"
-        android:orderInCategory="1"
-        android:showAsAction="always" />
-
     <!-- image commands always available -->
     <item android:id="@+id/cmd_backup"
         android:title="@string/backup_title"

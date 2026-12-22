@@ -19,6 +19,7 @@
 
 package com.simplytools.simplyphotos.android.widget;
 
+import android.app.ActionBar;
 import android.app.Activity;
 import android.app.FragmentManager;
 import android.content.Context;
@@ -31,8 +32,12 @@ import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
@@ -192,6 +197,38 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
 
 
     private FolderApi mFolderApi = null;
+
+    /** app bar title that opens the folder picker; null while the plain title is shown */
+    private TextView mFolderTitleView = null;
+
+    /**
+     * Shows the title (the current folder) as a button that opens the folder picker. Testers
+     * tapped the folder name to change it, so this replaces a separate folder icon.
+     */
+    protected void useTitleAsFolderPicker() {
+        ActionBar bar = getActionBar();
+        if (bar == null) return;
+
+        mFolderTitleView = new TextView(bar.getThemedContext(), null, 0, R.style.ActionBarFolderTitle);
+        mFolderTitleView.setText(getTitle());
+        mFolderTitleView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                getFolderApi().openFolderPicker();
+            }
+        });
+        bar.setCustomView(mFolderTitleView, new ActionBar.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.START | Gravity.CENTER_VERTICAL));
+        bar.setDisplayShowTitleEnabled(false);
+        bar.setDisplayShowCustomEnabled(true);
+    }
+
+    @Override
+    protected void onTitleChanged(CharSequence title, int color) {
+        super.onTitleChanged(title, color);
+        if (mFolderTitleView != null) mFolderTitleView.setText(title);
+    }
 
     private FolderApi getFolderApi() {
         if (mFolderApi == null) {

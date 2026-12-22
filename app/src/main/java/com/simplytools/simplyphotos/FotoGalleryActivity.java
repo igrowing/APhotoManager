@@ -30,7 +30,6 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.widget.Toast;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.directory.DirectoryGui;
@@ -148,6 +147,7 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             }
         }
 
+        if (!isPickIntent()) useTitleAsFolderPicker();
         setTitle();
         reloadGui("onCreate");
     }
@@ -213,19 +213,20 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         // refWatcher.watch(this);
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
+    /** true if another app asked us to pick a photo: no folder changes, no gallery commands */
+    private boolean isPickIntent() {
         Intent intent = this.getIntent();
         String action = (intent != null) ? intent.getAction() : null;
-        if ((action == null) || (((Intent.ACTION_PICK.compareTo(action) != 0) && (Intent.ACTION_GET_CONTENT.compareTo(action) != 0)))) {
+        return Intent.ACTION_PICK.equals(action) || Intent.ACTION_GET_CONTENT.equals(action);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        if (!isPickIntent()) {
             MenuInflater inflater = getMenuInflater();
 
             inflater.inflate(R.menu.menu_gallery_non_selected_only, menu);
             inflater.inflate(R.menu.menu_gallery_non_multiselect, menu);
-
-            if (Global.useAo10MediaImageDbReplacement) {
-                inflater.inflate(R.menu.menu_ao10, menu);
-            }
 
             /*
             getActionBar().setListNavigationCallbacks();
@@ -261,16 +262,6 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
                 return true;
             case R.id.cmd_about:
                 AboutActivity.showActivity(this);
-                return true;
-            case R.id.cmd_db_reload:
-                Toast.makeText(this, R.string.load_db_started, Toast.LENGTH_SHORT).show();
-                AndroFotoFinderApp.getMediaContent2DbUpdateService().rebuildInBackground(new Runnable() {
-                    @Override
-                    public void run() {
-                        // the grid still holds the cursor of the old copy: show the reloaded one
-                        if (!isFinishing()) reloadGui("media db reloaded");
-                    }
-                });
                 return true;
             default:
                 return onOptionsItemSelected(item, this.mSelectedItems);

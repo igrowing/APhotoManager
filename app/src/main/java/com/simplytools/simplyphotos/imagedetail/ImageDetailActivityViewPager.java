@@ -35,6 +35,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import androidx.annotation.NonNull;
+import androidx.viewpager.widget.ViewPager;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MotionEvent;
@@ -136,6 +137,8 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
     private LockableViewPager mViewPager = null;
     private ImagePagerAdapterFromCursorArray mAdapter = null;
+    /** optional histogram over the photo; null in forward mode */
+    private HistogramController mHistogram = null;
     private TagUpdateTask mTagWorflow = null;
 
     private final AndroidFileCommands mFileCommands = new LocalFileCommands();
@@ -309,7 +312,13 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             setContentView(R.layout.activity_image_view_pager);
 
             mViewPager = (LockableViewPager) findViewById(R.id.view_pager);
-            setContentView(mViewPager);
+            mHistogram = new HistogramController(this);
+            mViewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
+                @Override
+                public void onPageSelected(int position) {
+                    onCurrentPhotoChanged();
+                }
+            });
 
             // extra parameter
             getParameter(intent);
@@ -670,6 +679,12 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             mInitialScrollPosition = NO_INITIAL_SCROLL_POSITION;
             mInitialFilePath = null;
         }
+        // setCurrentItem() to the page already shown does not report a page change
+        onCurrentPhotoChanged();
+    }
+
+    private void onCurrentPhotoChanged() {
+        if (mHistogram != null) mHistogram.onPhotoChanged(getCurrentFilePath());
     }
 
     /**
@@ -766,7 +781,10 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         unhideActionBar(Global.actionBarHideTimeInMilliSecs * 3, "onPrepareOptionsMenu");
         AboutDialogPreference.onPrepareOptionsMenu(this, menu);
 
-        MenuItem item = menu.findItem(R.id.cmd_show_geo);
+        MenuItem item = menu.findItem(R.id.cmd_histogram);
+        if (item != null) item.setChecked((mHistogram != null) && mHistogram.isEnabled());
+
+        item = menu.findItem(R.id.cmd_show_geo);
 
         if (item != null) {
             item.setVisible(hasCurrentGeo());
@@ -951,6 +969,11 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         boolean slideShowStarted = mSlideShowStarted;
 
         onGuiTouched();
+        if ((menuItem.getItemId() == R.id.cmd_histogram) && (mHistogram != null)) {
+            mHistogram.setEnabled(!mHistogram.isEnabled());
+            menuItem.setChecked(mHistogram.isEnabled());
+            return true;
+        }
         if (LockScreen.onOptionsItemSelected(this, menuItem)) {
             mMustReplaceMenue = true;
             this.invalidateOptionsMenu();

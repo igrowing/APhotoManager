@@ -81,6 +81,9 @@ public class MediaContent2DBUpdateService {
                     @Override
                     public void run() {
                         Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+                        // a gallery that resumed while the rebuild ran shows a half filled copy
+                        PhotoChangeNotifyer.PhotoChangedListener gallery = mSyncListener.get();
+                        if (gallery != null) gallery.onNotifyPhotoChanged();
                         if (onDone != null) onDone.run();
                     }
                 });

@@ -44,10 +44,6 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:negativeButtonText="@null"
             android:positiveButtonText="@null"
             android:title="@string/settings_category_appearance_title" />
-
-        <Preference
-            android:key="about"
-            android:title="@string/about_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -89,6 +85,16 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:key="clearSelectionAfterCommand"
             android:title="@string/settings_multisel_clear_title" />
 
+    </PreferenceCategory>
+
+    <!-- removed in code where the gallery reads MediaStore directly (android 9 and older) -->
+    <PreferenceCategory
+        android:key="pref_category_maintenance"
+        android:title="@string/settings_group_maintenance_title">
+        <Preference
+            android:key="rebuildMediaDb"
+            android:summary="@string/settings_rebuild_media_db_summary"
+            android:title="@string/settings_rebuild_media_db_title" />
     </PreferenceCategory>
 
 </PreferenceScreen>

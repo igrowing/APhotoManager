@@ -1522,9 +1522,11 @@ showActivity(String debugContext, Activity context,
             final Activity context = getActivity();
             if (data == null) {
                 CursorLoaderWithException loader = (CursorLoaderWithException) _loader;
-                String title;
-                String message = context.getString(R.string.global_err_sql_message_format, loader.getException().getMessage(), loader.getQuery().toSqlString());
+                // no exception: the repository rejected the query and logged why; show an empty gallery
                 if (loader.getException() != null) {
+                    String title;
+                    String message = context.getString(R.string.global_err_sql_message_format,
+                            loader.getException().getMessage(), loader.getQuery().toSqlString());
                     if (0 != loader.getQuery().toSqlString().compareTo(getCurrentQuery(FotoSql.queryDetail).toSqlString())) {
                         // query is not default query. revert to default query
                         mGalleryContentQuery = FotoSql.queryDetail;

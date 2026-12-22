@@ -19,8 +19,14 @@
  * this program. If not, see <http://www.gnu.org/licenses/>
  */
  -->
-<com.simplytools.simplyphotos.imagedetail.LockableViewPager xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/view_pager"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    />
+<!-- merged into the activity's own content frame: the histogram lies over the photo -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.simplytools.simplyphotos.imagedetail.LockableViewPager
+        android:id="@+id/view_pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- lower third in portrait, left third in landscape (layout-land) -->
+    <include layout="@layout/histogram_overlay" />
+</merge>

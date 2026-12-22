@@ -316,7 +316,13 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
 
     <!-- #155: android10 -->
     <string name="load_db_menu_title">(Re)Load Media Database</string>
-    <string name="load_db_started">Reloading the media database…</string>
+    <string name="load_db_started">Rebuilding the media database…</string>
+    <string name="histogram_menu_title">Histogram</string>
+    <string name="settings_group_maintenance_title">Maintenance</string>
+    <string name="settings_rebuild_media_db_title">Rebuild media database</string>
+    <string name="settings_rebuild_media_db_summary">Only needed if photos are missing or wrong. The gallery keeps itself up to date.</string>
+    <string name="settings_rebuild_media_db_warning">The gallery updates itself, so a rebuild is rarely needed.\n\nRebuilding reads all photos and videos again from Android. Tags, ratings, descriptions and locations that only this app keeps may be erased.\n\nRebuild now?</string>
+    <string name="settings_rebuild_media_db_confirm">Rebuild</string>
 
     <string name="system_theme_title">System</string>
     <string name="about_ok">OK</string>
