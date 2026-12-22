@@ -106,6 +106,7 @@ import com.simplytools.simplyphotos.lib.io.PhotoAutoprocessingDto;
 import com.simplytools.simplyphotos.lib.io.StringUtils;
 import com.simplytools.simplyphotos.lib.io.VISIBILITY;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedFiles;
+import com.simplytools.simplyphotos.lib.io.collections.RangeSelection;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedItems;
 import com.simplytools.simplyphotos.lib.tagDB.Tag;
 
@@ -810,6 +811,8 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                 mSelectedItems.add(holder.imageID);
                 holder.icon.setVisibility(View.VISIBLE);
                 multiSelectionUpdateActionbar("Start multisel");
+            } else if (selectRangeToNearestSelected(holder, position)) {
+                multiSelectionUpdateActionbar("range selected");
             } else {
                 // in gallery mode long click is view image
                 ImageDetailActivityViewPager.showActivity("[9]", this.getActivity(), getUri(holder.imageID), position, getCurrentQuery(), ImageDetailActivityViewPager.ACTIVITY_ID);
@@ -817,6 +820,29 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             return true;
         }
         return false; // no multi-selection in lock mode
+    }
+
+    /**
+     * Massive selection: long click on an unselected photo selects all photos between it and the
+     * nearest selected photo.
+     *
+     * @return true if photos were selected
+     */
+    private boolean selectRangeToNearestSelected(GalleryCursorAdapter.GridCellViewHolder holder, int position) {
+        if ((mAdapter == null) || mSelectedItems.contains(holder.imageID)) return false;
+        final int count = mAdapter.getCount();
+        int nearest = RangeSelection.findNearestSelected(position, count, new RangeSelection.PositionSelection() {
+            @Override
+            public boolean isSelected(int pos) {
+                return mSelectedItems.contains(mAdapter.getImageId(pos));
+            }
+        });
+        if (nearest < 0) return false;
+        for (int pos = Math.min(nearest, position); pos <= Math.max(nearest, position); pos++) {
+            mSelectedItems.add(mAdapter.getImageId(pos));
+        }
+        mAdapter.notifyDataSetChanged();
+        return true;
     }
 
     private void startMultiSelectionMode() {
