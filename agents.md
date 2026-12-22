@@ -100,11 +100,10 @@ examples from before Android 10 that you may know from training data:
 * **Translations:** add or change user-facing text only in `res/values/strings.xml`.
   The `values-xx/` folders are maintained through Crowdin. Do not edit or machine-
   translate them unless asked.
-* **Versions:** on every commit, increase the **third** number of `versionName` in
-  `app/build.gradle` (`0.8.4.261218` → `0.8.5.261218`). Change the first or second
-  number only when the developer explicitly asks. Do not change the date suffix after
-  the third number, and do not change `versionCode`. The release pipeline handles
-  those.
+* **Versions:** on every turn that changes the project, increase the **last** (build)
+  number of `versionName` in `app/build.gradle` by 1 (`0.8.4.261218` → `0.8.4.261219`).
+  Change the other numbers only when the developer explicitly asks. Do not change
+  `versionCode`. The release pipeline handles that.
 
 ### Warning Hygiene Rules (no-new-warnings policy)
 

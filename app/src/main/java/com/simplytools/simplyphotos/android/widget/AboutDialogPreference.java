@@ -62,7 +62,7 @@ public class AboutDialogPreference extends DialogPreference {
         MenuItem item = menu.findItem(R.id.cmd_about);
 
         if (item != null) {
-            item.setTitle(getAboutTitle(context));
+            item.setTitle(R.string.about_menu_title);
         }
     }
 

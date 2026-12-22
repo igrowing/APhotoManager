@@ -19,6 +19,7 @@
  */
  -->
 <resources>
+    <string name="about_menu_title">About</string>
     <string name="about_summary">About \"SimplyPhoto%1$s\" by SimplyTools</string>
     <string name="area_menu_title">Map Area Filter</string>
     <string name="background">Background</string>
@@ -147,7 +148,7 @@
     <string name="settings_map_selmarker_max_title">Max. selected markers in map</string>
     <string name="settings_geo_history_max_title">Set geo history count</string>
     <string name="settings_geo_history_file_title">Set geo history file</string>
-    <string name="settings_multisel_clear_title">Clear multi-selection after action</string>
+    <string name="settings_multisel_clear_title">Deselect after action</string>
     <string name="settings_multisel_clear_summary">Copy, move, rename, etc.</string>
 
     <string name="settings_title">Settings</string>
@@ -315,6 +316,7 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
 
     <!-- #155: android10 -->
     <string name="load_db_menu_title">(Re)Load Media Database</string>
+    <string name="load_db_started">Reloading the media database…</string>
 
     <string name="system_theme_title">System</string>
     <string name="about_ok">OK</string>

@@ -117,11 +117,21 @@ public class FirstLaunchEmptyGalleryTest {
                             + " date_modified INTEGER, latitude REAL, longitude REAL, width INTEGER,"
                             + " height INTEGER, orientation INTEGER, duration INTEGER, bookmark INTEGER,"
                             + " title TEXT, description TEXT, mime_type TEXT, tags TEXT)");
+                    // the copy skips entries of files that are gone, so the photos must exist
+                    java.io.File camera = new java.io.File(System.getProperty("java.io.tmpdir"), "fake-camera");
+                    camera.mkdirs();
                     for (int i = 1; i <= PHOTO_COUNT; i++) {
+                        java.io.File photo = new java.io.File(camera, "IMG_" + i + ".jpg");
+                        try {
+                            photo.createNewFile();
+                        } catch (java.io.IOException ex) {
+                            throw new IllegalStateException("cannot create " + photo, ex);
+                        }
+                        photo.deleteOnExit();
                         d.execSQL("INSERT INTO files (_id,_data,_display_name,_size,media_type,datetaken,"
                                 + "date_added,date_modified,latitude,longitude,width,height,orientation,mime_type)"
-                                + " VALUES (" + i + ", '/storage/emulated/0/DCIM/Camera/IMG_" + i
-                                + ".jpg', 'IMG_" + i + ".jpg', 1000, 1, 1700000000" + i + ", 1700000000"
+                                + " VALUES (" + i + ", '" + photo.getPath().replace('\\', '/')
+                                + "', 'IMG_" + i + ".jpg', 1000, 1, 1700000000" + i + ", 1700000000"
                                 + ", 1700000000, 45.5" + i + ", 8.5" + i + ", 4000, 3000, 0, 'image/jpeg')");
                     }
                 }

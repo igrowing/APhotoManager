@@ -42,6 +42,7 @@ import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.ThumbNailUtils;
 import com.simplytools.simplyphotos.imagedetail.HugeImageLoader;
 import com.simplytools.simplyphotos.queries.FotoSql;
+import com.simplytools.simplyphotos.queries.MissingMediaCleaner;
 import com.simplytools.simplyphotos.android.util.DBUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.VideoFrames;
@@ -81,6 +82,13 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
     public void setScrolling(boolean scrolling) {
         mScrolling = scrolling;
+    }
+
+    /** told to requery after entries whose file is gone were removed from the db */
+    private PhotoChangeNotifyer.PhotoChangedListener mMissingMediaListener = null;
+
+    public void setMissingMediaListener(PhotoChangeNotifyer.PhotoChangedListener listener) {
+        mMissingMediaListener = listener;
     }
 
     /** decoded cells, so scrolling back over a photo does not decode it again */
@@ -208,6 +216,8 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
                     final long requestedId = imageID;
                     final String requestedPath = uri;
                     final GridCellViewHolder requestedHolder = holder;
+                    final Context appContext = mContext.getApplicationContext();
+                    final PhotoChangeNotifyer.PhotoChangedListener missingMediaListener = mMissingMediaListener;
                     try {
                         sDecodePool.execute(new Runnable() {
                             @Override
@@ -215,7 +225,12 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
                                 final Bitmap decoded = isVideo
                                         ? VideoFrames.loadFrame(requestedPath, CELL_SIZE)
                                         : HugeImageLoader.loadImage(new File(requestedPath), CELL_SIZE, CELL_SIZE);
-                                if (decoded == null) return;
+                                if (decoded == null) {
+                                    // deleted by another app: drop the entry instead of a placeholder
+                                    MissingMediaCleaner.onLoadFailed(appContext, requestedId,
+                                            requestedPath, missingMediaListener);
+                                    return;
+                                }
                                 sCellCache.put(requestedId, decoded);
                                 sUiHandler.post(new Runnable() {
                                     @Override

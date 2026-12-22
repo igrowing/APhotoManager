@@ -19,37 +19,45 @@
 package com.simplytools.simplyphotos.queries;
 
 import android.content.Context;
-import android.database.ContentObserver;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.widget.Toast;
 
-import java.util.Date;
-
+import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
 
+import java.lang.ref.WeakReference;
+import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
- * #155: takes care that chages from
- * {@link MediaContentproviderRepository} are transfered to {@link MediaDBRepository}
+ * #155: takes care that changes from
+ * {@link MediaContentproviderRepository} are transfered to {@link MediaDBRepository}.
+ *
+ * <p>Sync and rebuild run on one background thread, one at a time, so the user never has to
+ * reload the media database by hand.</p>
  */
 public class MediaContent2DBUpdateService {
-    // called when image-/file-mediacontent has changed to indicate that data must
-    // be loaded from content-provider to content-copy
-    private static final ContentObserver mMediaObserverDirectory = new ContentObserver(null) {
-
-        // ignore version with 3rd param: int userId
-        @Override
-        public void onChange(boolean selfChange, Uri uri) {
-            super.onChange(selfChange, uri);
-
-        }
-    };
     public static MediaContent2DBUpdateService instance = null;
+
+    /** rebuild (which may also run on the ui thread at startup) and sync never overlap */
+    private static final Object COPY_LOCK = new Object();
+    private static final ExecutorService sWorker = Executors.newSingleThreadExecutor();
+    private static final Handler sUiHandler = new Handler(Looper.getMainLooper());
+
     private final Context context;
     private final SQLiteDatabase writableDatabase;
+    /** a sync is waiting to start: more requests until then need no second run */
+    private final AtomicBoolean mSyncQueued = new AtomicBoolean(false);
+    private volatile WeakReference<PhotoChangeNotifyer.PhotoChangedListener> mSyncListener =
+            new WeakReference<>(null);
 
     public MediaContent2DBUpdateService(Context context, SQLiteDatabase writableDatabase) {
-        this.context = context;
+        this.context = context.getApplicationContext();
         this.writableDatabase = writableDatabase;
     }
 
@@ -57,15 +65,73 @@ public class MediaContent2DBUpdateService {
         DatabaseHelper.version2Upgrade_RecreateMediDbCopy(writableDatabase);
     }
 
+    /** Rebuilds the copy on the calling thread. Shows how long it took. */
     public void rebuild(Context context, IProgessListener progessListener) {
-        long start = new Date().getTime();
-        clearMediaCopy();
-        MediaDBRepository.Impl.updateMedaiCopy(context, writableDatabase, null, progessListener);
-        start = (new Date().getTime() - start) / 1000;
-        final String text = "load db " + start + " secs";
+        final String text = rebuildCopy(context, progessListener);
         Toast.makeText(context, text, Toast.LENGTH_LONG).show();
-        if (progessListener != null) progessListener.onProgress(0, 0, text);
     }
 
+    /** Rebuilds the copy in the background, then shows how long it took and runs onDone on the ui thread. */
+    public void rebuildInBackground(final Runnable onDone) {
+        sWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                final String text = rebuildCopy(context, null);
+                sUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+                        if (onDone != null) onDone.run();
+                    }
+                });
+            }
+        });
+    }
 
+    /**
+     * Brings the copy in line with MediaStore in the background: new, changed and deleted media.
+     * Requests that arrive while one is waiting are merged into it.
+     *
+     * @param listener told on the ui thread when something changed. null keeps the last one.
+     */
+    public void syncInBackground(final String why, PhotoChangeNotifyer.PhotoChangedListener listener) {
+        if (listener != null) mSyncListener = new WeakReference<>(listener);
+        if (!mSyncQueued.compareAndSet(false, true)) return;
+
+        sWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                mSyncQueued.set(false);
+                MediaDBRepository.SyncResult result;
+                synchronized (COPY_LOCK) {
+                    result = MediaDBRepository.Impl.syncMediaCopy(context, writableDatabase);
+                }
+                if ((result == null) || !result.hasChanges()) return;
+
+                Log.i(MediaDBRepository.LOG_TAG, "media db sync (" + why + "): " + result);
+                final PhotoChangeNotifyer.PhotoChangedListener changed = mSyncListener.get();
+                if (changed != null) {
+                    sUiHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            changed.onNotifyPhotoChanged();
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private String rebuildCopy(Context context, IProgessListener progessListener) {
+        long start = new Date().getTime();
+        synchronized (COPY_LOCK) {
+            clearMediaCopy();
+            MediaDBRepository.Impl.updateMedaiCopy(context, writableDatabase, null, progessListener);
+        }
+        MediaDBRepository.markChanged("rebuild");
+        start = (new Date().getTime() - start) / 1000;
+        final String text = "load db " + start + " secs";
+        if (progessListener != null) progessListener.onProgress(0, 0, text);
+        return text;
+    }
 }

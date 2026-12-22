@@ -1,0 +1,4 @@
+features:
+- Add half-transparent toolbar at the bottom of the screen. Move there buttons Folder, Slideshow, and "sort by" as icons in this exact order. The "sort by" should show how it is sorted in given state.
+- In selection mode, when at least one photo is selected, add "massive selection": if user clicks on distant photo with a long click, all the photos between the long-clicked and nearest selected photo should be selected.
+- Add "zooming" feature in the gallery view. "Zoom in" gesture should increase the thumbnail size. For example from 2 squares in a row it should present 1 square in a row - big square. "Zoom out" gesture should decrease thumbnail size putting more sqares in one row. The max limit per row is 10. Minumum is 1 of course. Default is 2 as now. Notice that the zooming gestures at the gallery might require deceleration - human can make large gesture and this will be jumping from min to max.

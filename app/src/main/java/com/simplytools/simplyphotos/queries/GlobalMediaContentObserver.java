@@ -63,7 +63,8 @@ public class GlobalMediaContentObserver extends ContentObserver {
      */
     private static void onExternalDataChangeCompleted(Context appContext) {
         Log.d(MediaDBRepository.LOG_TAG, "Media content changed ");
-        // todo fix database
+        MediaContent2DBUpdateService sync = MediaContent2DBUpdateService.instance;
+        if (sync != null) sync.syncInBackground("media content changed", null);
 
         if (photoChangedListener != null) {
             photoChangedListener.onNotifyPhotoChanged();

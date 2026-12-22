@@ -389,6 +389,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             path = filter.getPath();
         }
         mAdapter = new GalleryCursorAdapterFromArray(parent, mSelectedItems, mDebugPrefix, path);
+        mAdapter.setMissingMediaListener(this);
         mGalleryView.setAdapter(mAdapter);
 
         mGalleryView.setLongClickable(true);

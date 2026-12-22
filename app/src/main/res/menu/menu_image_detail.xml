@@ -57,7 +57,7 @@
 
 
     <item android:id="@+id/cmd_about"
-        android:title="@string/about_summary"
+        android:title="@string/about_menu_title"
         android:visible="true"
         android:orderInCategory="100000"
         android:showAsAction="never" />

@@ -33,6 +33,7 @@ import org.osmdroid.api.IGeoPoint;
 import org.osmdroid.util.GeoPoint;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -1076,6 +1077,21 @@ public class FotoSql extends FotoSqlBase {
             return mediaDBApi.deleteMedia(dbgContext, whereDelete, null, preventDeleteImageFile);
         }
         return 0;
+    }
+
+    /**
+     * Forgets media rows in the app's local copy of the media database only. Android's
+     * MediaStore keeps them: use it for entries whose file another app deleted.
+     *
+     * @return number of removed rows. 0 when the app has no local copy and reads MediaStore
+     * directly, because there is nothing it may remove then.
+     */
+    public static int deleteMediaFromLocalCopy(String dbgContext, Collection<Long> ids) {
+        if ((ids == null) || ids.isEmpty() || !(mediaDBApi instanceof MergedMediaRepository)) {
+            return 0;
+        }
+        String whereDelete = SQL_COL_PK + " in (" + ListUtils.toString(",", ids) + ")";
+        return ((MergedMediaRepository) mediaDBApi).deleteMediaFromLocalCopy(dbgContext, whereDelete, null);
     }
 
     public static int deleteMediaWithNullPath() {

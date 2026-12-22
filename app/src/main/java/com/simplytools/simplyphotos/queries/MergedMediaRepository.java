@@ -124,4 +124,9 @@ public class MergedMediaRepository extends MediaRepositoryApiWrapper {
         database.deleteMedia(dbgContext, where, selectionArgs, preventDeleteImageFile);
         return result;
     }
+
+    /** Deletes rows from the local copy only; MediaStore keeps them. The media files are not touched. */
+    public int deleteMediaFromLocalCopy(String dbgContext, String where, String[] selectionArgs) {
+        return database.deleteMedia(dbgContext, where, selectionArgs, true);
+    }
 }

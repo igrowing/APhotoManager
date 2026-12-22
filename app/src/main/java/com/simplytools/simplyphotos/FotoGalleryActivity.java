@@ -30,6 +30,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.widget.Toast;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.directory.DirectoryGui;
@@ -38,9 +39,11 @@ import com.simplytools.simplyphotos.imagedetail.ImageDetailActivityViewPager;
 import com.simplytools.simplyphotos.locationmap.GeoEditActivity;
 import com.simplytools.simplyphotos.queries.AndroidAlbumUtils;
 import com.simplytools.simplyphotos.queries.FotoViewerParameter;
+import com.simplytools.simplyphotos.queries.MediaContent2DBUpdateService;
 import com.simplytools.simplyphotos.queries.Queryable;
 import com.simplytools.simplyphotos.android.util.GarbageCollector;
 import com.simplytools.simplyphotos.android.util.IntentUtil;
+import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.StorageAccess;
 import com.simplytools.simplyphotos.android.widget.AboutDialogPreference;
 import com.simplytools.simplyphotos.android.widget.BaseQueryActivity;
@@ -171,6 +174,15 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         if (rebuilt || mMediaDbRebuiltInOnCreate) {
             mMediaDbRebuiltInOnCreate = false;
             reloadGui("media db rebuilt");
+        } else if (!mStorageAccessMissing) {
+            // pick up what other apps added, changed or deleted while we were away
+            MediaContent2DBUpdateService sync = AndroFotoFinderApp.getMediaContent2DbUpdateService();
+            if (sync != null) {
+                PhotoChangeNotifyer.PhotoChangedListener gallery =
+                        (mGalleryGui instanceof PhotoChangeNotifyer.PhotoChangedListener)
+                                ? (PhotoChangeNotifyer.PhotoChangedListener) mGalleryGui : null;
+                sync.syncInBackground("gallery resumed", gallery);
+            }
         }
     }
 
@@ -251,7 +263,14 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
                 AboutActivity.showActivity(this);
                 return true;
             case R.id.cmd_db_reload:
-                AndroFotoFinderApp.getMediaContent2DbUpdateService().rebuild(this, null);
+                Toast.makeText(this, R.string.load_db_started, Toast.LENGTH_SHORT).show();
+                AndroFotoFinderApp.getMediaContent2DbUpdateService().rebuildInBackground(new Runnable() {
+                    @Override
+                    public void run() {
+                        // the grid still holds the cursor of the old copy: show the reloaded one
+                        if (!isFinishing()) reloadGui("media db reloaded");
+                    }
+                });
                 return true;
             default:
                 return onOptionsItemSelected(item, this.mSelectedItems);

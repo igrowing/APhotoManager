@@ -22,23 +22,29 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteStatement;
 import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
 import android.provider.MediaStore;
+import android.text.TextUtils;
 import android.util.Log;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.Global;
+import com.simplytools.simplyphotos.android.util.StorageAccess;
 import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.lib.io.AlbumFile;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
+import com.simplytools.simplyphotos.lib.io.ListUtils;
 import com.simplytools.simplyphotos.lib.io.StringUtils;
 import com.simplytools.simplyphotos.lib.io.VISIBILITY;
 
@@ -337,6 +343,34 @@ public class MediaDBRepository implements IMediaRepositoryApi {
         return modified;
     }
 
+    /** lets every open gallery see that the local copy changed behind the repository's back */
+    static void markChanged(String reason) {
+        currentUpdateId++;
+        currentUpdateReason = reason;
+    }
+
+    /** What one {@link Impl#syncMediaCopy} changed in the local copy. */
+    public static final class SyncResult {
+        public final int removed;
+        public final int added;
+        public final int updated;
+
+        SyncResult(int removed, int added, int updated) {
+            this.removed = removed;
+            this.added = added;
+            this.updated = updated;
+        }
+
+        public boolean hasChanges() {
+            return (removed + added + updated) > 0;
+        }
+
+        @Override
+        public String toString() {
+            return "removed " + removed + ", added " + added + ", updated " + updated;
+        }
+    }
+
     @Override
     public void beginTransaction() {
         if (Global.debugEnabledSql) {
@@ -437,6 +471,19 @@ public class MediaDBRepository implements IMediaRepositoryApi {
         private static final int colID = 0;
         private static final int colDATE_ADDED = 1;
         private static final int colLAST_MODIFIED = 2;
+        private static final int colPATH = 11; // _data
+
+        /** what a sync compares to find rows that changed; _id first */
+        private static final String[] SYNC_KEY_COLUMNS = new String[]{
+                SQL_COL_PK, SQL_COL_LAST_MODIFIED, SQL_COL_PATH, SQL_COL_SIZE};
+        private static final int SYNC_CHUNK_SIZE = 500;
+
+        /**
+         * Indexes into {@link #USED_MEDIA_COLUMNS} that a sync copies into existing rows. Left out:
+         * duration (xmp date), bookmark (rating), description, tags, latitude and longitude, which
+         * MediaStore no longer returns on android 10+ and only this app keeps.
+         */
+        private static final int[] MEDIA_STORE_OWNED_COLUMNS = new int[]{1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 14, 15};
         private static final String FILTER_EXPR_AFFECTED_FILES
                 = "(" + FotoSql.FILTER_EXPR_PRIVATE_PUBLIC
                 + " OR " + SQL_COL_PATH + " like '%" + AlbumFile.SUFFIX_VALBUM + "' "
@@ -578,8 +625,21 @@ public class MediaDBRepository implements IMediaRepositoryApi {
         }
 
 
+        /**
+         * MediaStore keeps entries of files that were deleted behind its back (adb, a PC, another
+         * app without a media scan). Copying them shows photos that do not exist.
+         *
+         * @return true if path names a file that is not on disk any more
+         */
+        static boolean isMissingFile(String path) {
+            return (path != null) && (path.length() > 0) && !new java.io.File(path).exists();
+        }
+
         public static int updateMedaiCopy(Context context, SQLiteDatabase db, Date lastUpdate, IProgessListener progessListener) {
             int progress = 0;
+            int missingCount = 0;
+            // without file access exists() can not tell a deleted file from a hidden one
+            final boolean skipMissingFiles = StorageAccess.isGranted(context);
             java.util.Date startTime = new java.util.Date();
 
             QueryParameter query = queryGetAllColumns;
@@ -609,17 +669,7 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 if (progessListener != null) progessListener.onProgress(progress, 0,
                         context.getString(R.string.load_db_menu_title));
 
-                c = MediaContentproviderRepositoryImpl.createCursorForQuery(null, "updateMedaiCopy-source", context,
-                        query, null, null);
-                if (c == null) {
-                    // newer MediaStore rejects the legacy columns: copy without them, padded
-                    // back to the column layout the bind loops below expect
-                    Log.w(LOG_TAG, "updateMedaiCopy: retrying without legacy columns "
-                            + Arrays.toString(LEGACY_MEDIA_COLUMNS));
-                    c = MediaContentproviderRepositoryImpl.createCursorForQuery(null,
-                            "updateMedaiCopy-source-without-legacy", context, queryWithoutLegacy, null, null);
-                    if (c != null) c = new ColumnLayoutCursor(c, USED_MEDIA_COLUMNS);
-                }
+                c = openSourceCursor(context, "updateMedaiCopy-source", query, queryWithoutLegacy);
                 if (c == null) {
                     // The media provider rejected the source query: no storage access yet at
                     // startup, or a query it no longer allows. Keep whatever the local db
@@ -634,6 +684,11 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 sqlUpdate = db.compileStatement(getSqlUpdateWithParams());
                 while (c.moveToNext()) {
                     // getContentValues(c, contentValues);
+
+                    if (skipMissingFiles && isMissingFile(c.getString(colPATH))) {
+                        missingCount++;
+                        continue;
+                    }
 
                     isUpdate = (c.getLong(colDATE_ADDED) <= _lastUpdate);
 
@@ -665,6 +720,7 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                     java.util.Date endTime = new java.util.Date();
                     final String message = "MediaDBRepository.updateMedaiCopy(inserted:" + insertCout +
                             ", updated:" + updateCount +
+                            ", skipped missing files:" + missingCount +
                             ", toal:" + progress +
                             " / " + itemCount +
                             ") in " + ((endTime.getTime() - startTime.getTime()) / 1000) +
@@ -694,6 +750,209 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 // Log.d(LOG_TAG, "FotoSql.execGetFotoPaths() result count=" + result.size());
             }
             return progress;
+        }
+
+        /**
+         * Opens MediaStore rows in the column layout of {@link #USED_MEDIA_COLUMNS}.
+         *
+         * @return null if MediaStore rejected the query
+         */
+        private static Cursor openSourceCursor(Context context, String dbgContext,
+                                               QueryParameter query, QueryParameter queryWithoutLegacy) {
+            Cursor c = MediaContentproviderRepositoryImpl.createCursorForQuery(null, dbgContext, context,
+                    query, null, null);
+            if (c == null) {
+                // newer MediaStore rejects the legacy columns: copy without them, padded
+                // back to the column layout the bind loops expect
+                Log.w(LOG_TAG, dbgContext + ": retrying without legacy columns "
+                        + Arrays.toString(LEGACY_MEDIA_COLUMNS));
+                c = MediaContentproviderRepositoryImpl.createCursorForQuery(null,
+                        dbgContext + "-without-legacy", context, queryWithoutLegacy, null, null);
+                if (c != null) c = new ColumnLayoutCursor(c, USED_MEDIA_COLUMNS);
+            }
+            return c;
+        }
+
+        /**
+         * Brings the local copy in line with MediaStore without a rebuild: rows MediaStore no
+         * longer has are removed, rows it has and the copy lacks are added (photos of an SD card
+         * that came back, a restored backup), and rows whose date, path or size differ are updated.
+         *
+         * <p>Updates keep the columns that only this app fills on android 10+ (tags, rating,
+         * description, xmp date, gps): MediaStore returns nothing for them any more.</p>
+         *
+         * @return what changed, or null if MediaStore could not be read and nothing was changed
+         */
+        public static SyncResult syncMediaCopy(Context context, SQLiteDatabase db) {
+            // without file access every file looks missing, and MediaStore shows only a part
+            if (!StorageAccess.isGranted(context)) return null;
+
+            List<Long> removed = new ArrayList<>();
+            List<Long> added = new ArrayList<>();
+            List<Long> changed = new ArrayList<>();
+            if (!findDifferences(context, db, removed, added, changed)) return null;
+
+            int addedCount = 0;
+            int updatedCount = 0;
+            db.beginTransaction();
+            try {
+                for (List<Long> chunk : chunks(removed)) {
+                    db.delete(table, SQL_COL_PK + " in (" + ListUtils.toString(",", chunk) + ")", null);
+                }
+                for (List<Long> chunk : chunks(added)) {
+                    addedCount += copyRows(context, db, chunk, false);
+                }
+                for (List<Long> chunk : chunks(changed)) {
+                    updatedCount += copyRows(context, db, chunk, true);
+                }
+                db.setTransactionSuccessful();
+            } catch (RuntimeException ex) {
+                Log.e(LOG_TAG, "syncMediaCopy failed, local copy left unchanged", ex);
+                return null;
+            } finally {
+                db.endTransaction();
+            }
+
+            SyncResult result = new SyncResult(removed.size(), addedCount, updatedCount);
+            if (result.hasChanges()) {
+                markChanged("syncMediaCopy");
+                Log.i(LOG_TAG, "syncMediaCopy: " + result);
+            }
+            return result;
+        }
+
+        /** @return false if MediaStore could not be read or looks wrongly empty */
+        private static boolean findDifferences(Context context, SQLiteDatabase db,
+                                               List<Long> removed, List<Long> added, List<Long> changed) {
+            QueryParameter sourceKeys = new QueryParameter()
+                    .addColumn(SYNC_KEY_COLUMNS)
+                    .addFrom(SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME)
+                    .addWhere(FILTER_EXPR_AFFECTED_FILES)
+                    .addOrderBy(SQL_COL_PK);
+            Cursor source = MediaContentproviderRepositoryImpl.createCursorForQuery(null,
+                    "syncMediaCopy-keys", context, sourceKeys, null, null);
+            if (source == null) {
+                Log.w(LOG_TAG, "syncMediaCopy: MediaStore query failed, local copy left unchanged");
+                return false;
+            }
+            Cursor local = null;
+            try {
+                local = db.query(table, SYNC_KEY_COLUMNS, null, null, null, null, SQL_COL_PK);
+                if ((source.getCount() == 0) && (local.getCount() > 0)) {
+                    // no access or a volume that is not ready: never take that as "all deleted"
+                    Log.w(LOG_TAG, "syncMediaCopy: MediaStore returned nothing, local copy left unchanged");
+                    return false;
+                }
+
+                boolean hasSource = source.moveToNext();
+                boolean hasLocal = local.moveToNext();
+                while (hasSource || hasLocal) {
+                    long sourceId = hasSource ? source.getLong(0) : Long.MAX_VALUE;
+                    long localId = hasLocal ? local.getLong(0) : Long.MAX_VALUE;
+                    if (sourceId < localId) {
+                        added.add(sourceId);
+                        hasSource = source.moveToNext();
+                    } else if (localId < sourceId) {
+                        removed.add(localId);
+                        hasLocal = local.moveToNext();
+                    } else {
+                        if (!haveSameKeys(source, local)) changed.add(sourceId);
+                        hasSource = source.moveToNext();
+                        hasLocal = local.moveToNext();
+                    }
+                }
+                return true;
+            } finally {
+                source.close();
+                if (local != null) local.close();
+            }
+        }
+
+        private static boolean haveSameKeys(Cursor source, Cursor local) {
+            for (int i = 1; i < SYNC_KEY_COLUMNS.length; i++) {
+                if (!TextUtils.equals(source.getString(i), local.getString(i))) return false;
+            }
+            return true;
+        }
+
+        private static List<List<Long>> chunks(List<Long> ids) {
+            List<List<Long>> result = new ArrayList<>();
+            for (int start = 0; start < ids.size(); start += SYNC_CHUNK_SIZE) {
+                result.add(ids.subList(start, Math.min(ids.size(), start + SYNC_CHUNK_SIZE)));
+            }
+            return result;
+        }
+
+        /**
+         * Copies the MediaStore rows of ids into the local copy. Rows whose file is gone are not
+         * copied, and an existing local row of such a file is removed.
+         *
+         * @param update true: the rows exist locally and get the MediaStore owned columns only.
+         *               false: the rows are new and are inserted with all columns.
+         * @return number of copied rows
+         */
+        private static int copyRows(Context context, SQLiteDatabase db, List<Long> ids, boolean update) {
+            String whereIds = SQL_COL_PK + " in (" + ListUtils.toString(",", ids) + ")";
+            QueryParameter query = new QueryParameter().getFrom(queryGetAllColumns).addWhere(whereIds);
+            QueryParameter queryWithoutLegacy = new QueryParameter().getFrom(queryGetAllColumnsWithoutLegacy)
+                    .addWhere(whereIds);
+            Cursor c = openSourceCursor(context, "syncMediaCopy-rows", query, queryWithoutLegacy);
+            if (c == null) throw new IllegalStateException("syncMediaCopy: MediaStore rejected " + whereIds);
+
+            SQLiteStatement sql = db.compileStatement(update ? getSqlUpdateMediaStoreOwnedColumns()
+                    : getSqlInsertWithParams());
+            int copied = 0;
+            try {
+                while (c.moveToNext()) {
+                    long id = c.getLong(colID);
+                    if (isMissingFile(c.getString(colPATH))) {
+                        if (update) db.delete(table, SQL_COL_PK + "=" + id, null);
+                        continue;
+                    }
+                    try {
+                        if (update) {
+                            bindAndExecUpdateMediaStoreOwnedColumns(c, sql);
+                        } else {
+                            bindAndExecInsert(c, sql);
+                        }
+                        copied++;
+                    } catch (SQLException ex) {
+                        // one odd row (a path an older row still holds) must not undo the whole sync
+                        Log.w(LOG_TAG, "syncMediaCopy: cannot copy #" + id + " " + c.getString(colPATH), ex);
+                    }
+                }
+            } finally {
+                sql.close();
+                c.close();
+            }
+            return copied;
+        }
+
+        private static String getSqlUpdateMediaStoreOwnedColumns() {
+            StringBuilder sql = new StringBuilder("UPDATE ").append(table).append(" SET ");
+            for (int i = 0; i < MEDIA_STORE_OWNED_COLUMNS.length; i++) {
+                if (i > 0) sql.append(", ");
+                sql.append(USED_MEDIA_COLUMNS[MEDIA_STORE_OWNED_COLUMNS[i]]).append("=?");
+            }
+            sql.append(" WHERE ").append(SQL_COL_PK).append("=?");
+            return sql.toString();
+        }
+
+        private static void bindAndExecUpdateMediaStoreOwnedColumns(Cursor c, SQLiteStatement sql) {
+            sql.clearBindings();
+            for (int i = 0; i < MEDIA_STORE_OWNED_COLUMNS.length; i++) {
+                int col = MEDIA_STORE_OWNED_COLUMNS[i];
+                if (c.isNull(col)) continue;
+                if (isString(col)) {
+                    sql.bindString(i + 1, c.getString(col));
+                } else if (isDouble(col)) {
+                    sql.bindDouble(i + 1, c.getDouble(col));
+                } else {
+                    sql.bindLong(i + 1, c.getLong(col));
+                }
+            }
+            sql.bindLong(MEDIA_STORE_OWNED_COLUMNS.length + 1, c.getLong(colID));
+            sql.executeUpdateDelete();
         }
 
         private static void save(SQLiteDatabase db, Cursor c, ContentValues contentValues, long lastUpdate) {
