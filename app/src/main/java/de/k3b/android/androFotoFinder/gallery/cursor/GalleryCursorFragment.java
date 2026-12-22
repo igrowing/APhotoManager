@@ -354,6 +354,9 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             if (content != null) {
                 content.addView(mFastScroll, new ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                // the fragment view is attached after onCreateView, so it would
+                // otherwise be drawn on top of the overlay
+                mFastScroll.bringToFront();
             }
         }
 
@@ -464,8 +467,13 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             rebuildFastScrollLabels();
         }
         String[] labels = mFastScrollLabels;
-        if ((labels == null) || (index < 0) || (index >= labels.length)) return "";
-        return labels[index];
+        if ((labels != null) && (index >= 0) && (index < labels.length)
+                && (labels[index] != null) && (labels[index].length() > 0)) {
+            return labels[index];
+        }
+        // fallback so the label is never blank while scrolling
+        int total = (mAdapter == null) ? 0 : mAdapter.getCount();
+        return (index + 1) + " / " + total;
     }
 
     /** formats the sort value of every row once, so dragging costs no queries */
@@ -496,6 +504,8 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     public void onResume() {
         Global.debugMemory(mDebugPrefix, "onResume");
         super.onResume(); // this may destroy an other instance of gallery(fragment)
+
+        if (mFastScroll != null) mFastScroll.bringToFront();
 
         // "Space between photos" is applied per cell while binding, so cells already on
         // screen kept the old gap until they happened to be rebound (i.e. after scrolling)
