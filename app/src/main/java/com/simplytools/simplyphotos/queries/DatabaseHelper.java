@@ -40,7 +40,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final int DATABASE_VERSION_1_TransactionLog = 1;
     public static final int DATABASE_VERSION_2_MEDIA_DB_COPY = 2;
 
-    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_2_MEDIA_DB_COPY;
+    /** table {@link MediaCopyGpsFiller#TABLE}: which photos' EXIF was read for a position */
+    public static final int DATABASE_VERSION_3_GPS_SCAN = 3;
+
+    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_3_GPS_SCAN;
 
     private static DatabaseHelper instance = null;
 
@@ -77,6 +80,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         for (String sql : MediaDBRepository.Impl.DDL) {
             db.execSQL(sql);
         }
+        version3Upgrade_RecreateGpsScan(db);
+    }
+
+    private static void version3Upgrade_RecreateGpsScan(final SQLiteDatabase db) {
+        for (String sql : MediaCopyGpsFiller.DDL) {
+            db.execSQL(sql);
+        }
     }
 
     /**
@@ -96,6 +106,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + oldVersion + " to " + newVersion + ". (Old data is kept.)");
         if (oldVersion < DatabaseHelper.DATABASE_VERSION_2_MEDIA_DB_COPY) {
             this.version2Upgrade_RecreateMediDbCopy(db);
+        } else if (oldVersion < DatabaseHelper.DATABASE_VERSION_3_GPS_SCAN) {
+            version3Upgrade_RecreateGpsScan(db);
         }
     }
 }

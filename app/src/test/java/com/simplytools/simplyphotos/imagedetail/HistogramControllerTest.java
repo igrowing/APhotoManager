@@ -13,7 +13,9 @@ package com.simplytools.simplyphotos.imagedetail;
 
 import android.app.Activity;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -58,6 +60,28 @@ public class HistogramControllerTest {
     }
 
     @Test
+    public void channelCheckboxes_startOn_switchLines_andAreRemembered() {
+        new HistogramController(activity);
+        HistogramView view = (HistogramView) activity.findViewById(R.id.histogram);
+        CheckBox luminance = (CheckBox) activity.findViewById(R.id.histogram_luminance);
+        for (int id : new int[]{R.id.histogram_red, R.id.histogram_green, R.id.histogram_blue}) {
+            assertTrue("on by default", ((CheckBox) activity.findViewById(id)).isChecked());
+        }
+        assertTrue(luminance.isChecked());
+        assertTrue(view.isChannelVisible(HistogramView.Channel.LUMINANCE));
+
+        luminance.setChecked(false);
+        assertFalse("unchecking hides the line", view.isChannelVisible(HistogramView.Channel.LUMINANCE));
+        assertTrue("the others stay", view.isChannelVisible(HistogramView.Channel.RED));
+
+        Activity again = Robolectric.buildActivity(Activity.class).setup().get();
+        again.setContentView(R.layout.activity_image_view_pager);
+        new HistogramController(again);
+        assertFalse("the choice is remembered",
+                ((CheckBox) again.findViewById(R.id.histogram_luminance)).isChecked());
+    }
+
+    @Test
     public void videosGetNoHistogram() {
         HistogramController histogram = new HistogramController(activity);
         histogram.setEnabled(true);
@@ -69,7 +93,7 @@ public class HistogramControllerTest {
     @Config(qualifiers = "port")
     public void portrait_lowerThird() {
         assertEquals(LinearLayout.VERTICAL, ((LinearLayout) overlay).getOrientation());
-        assertEquals("the histogram comes after the 2/3 spacer", R.id.histogram,
+        assertEquals("the histogram comes after the 2/3 spacer", R.id.histogram_panel,
                 ((LinearLayout) overlay).getChildAt(1).getId());
     }
 
@@ -77,6 +101,15 @@ public class HistogramControllerTest {
     @Config(qualifiers = "land")
     public void landscape_leftThird() {
         assertEquals(LinearLayout.HORIZONTAL, ((LinearLayout) overlay).getOrientation());
-        assertEquals("the histogram comes first", R.id.histogram, ((LinearLayout) overlay).getChildAt(0).getId());
+        assertEquals("the histogram comes first", R.id.histogram_panel, ((LinearLayout) overlay).getChildAt(0).getId());
+
+        // the app bar covers the top on every touch: the switches stand in a column left of the chart
+        LinearLayout channels = (LinearLayout) activity.findViewById(R.id.histogram_channels);
+        assertEquals(LinearLayout.VERTICAL, channels.getOrientation());
+        assertEquals("four switches", 4, channels.getChildCount());
+        RelativeLayout.LayoutParams chart = (RelativeLayout.LayoutParams)
+                activity.findViewById(R.id.histogram).getLayoutParams();
+        assertEquals("the chart is right of them", R.id.histogram_channels,
+                chart.getRules()[RelativeLayout.RIGHT_OF]); // "end of", resolved for left-to-right
     }
 }

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- the R/G/B/Y switches; the histogram panel of each orientation arranges them -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <CheckBox
+        android:id="@+id/histogram_red"
+        style="@style/HistogramChannelCheckBox"
+        android:buttonTint="@color/histogram_red"
+        android:checked="true"
+        android:contentDescription="@string/histogram_red_description"
+        android:text="@string/histogram_red_short"
+        android:textColor="@color/histogram_red" />
+
+    <CheckBox
+        android:id="@+id/histogram_green"
+        style="@style/HistogramChannelCheckBox"
+        android:buttonTint="@color/histogram_green"
+        android:checked="true"
+        android:contentDescription="@string/histogram_green_description"
+        android:text="@string/histogram_green_short"
+        android:textColor="@color/histogram_green" />
+
+    <CheckBox
+        android:id="@+id/histogram_blue"
+        style="@style/HistogramChannelCheckBox"
+        android:buttonTint="@color/histogram_blue"
+        android:checked="true"
+        android:contentDescription="@string/histogram_blue_description"
+        android:text="@string/histogram_blue_short"
+        android:textColor="@color/histogram_blue" />
+
+    <CheckBox
+        android:id="@+id/histogram_luminance"
+        style="@style/HistogramChannelCheckBox"
+        android:buttonTint="@color/histogram_luminance"
+        android:checked="true"
+        android:contentDescription="@string/histogram_luminance_description"
+        android:text="@string/histogram_luminance_short"
+        android:textColor="@color/histogram_luminance" />
+</merge>

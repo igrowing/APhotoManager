@@ -17,6 +17,8 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.util.Log;
 import android.view.View;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 
 import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.R;
@@ -30,6 +32,7 @@ import java.util.concurrent.Executors;
 /**
  * Shows the histogram of the current photo over the image detail view while the user has
  * turned it on in the menu. The choice is remembered; it starts turned off. Videos get none.
+ * Checkboxes on the histogram switch single channels off; all start on and are remembered too.
  */
 class HistogramController {
     private static final String PREFS_NAME = "image_detail";
@@ -53,6 +56,28 @@ class HistogramController {
         mHistogramView = (HistogramView) activity.findViewById(R.id.histogram);
         mPrefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         mEnabled = mPrefs.getBoolean(PREF_SHOW_HISTOGRAM, false);
+
+        bindChannel(activity, R.id.histogram_red, HistogramView.Channel.RED);
+        bindChannel(activity, R.id.histogram_green, HistogramView.Channel.GREEN);
+        bindChannel(activity, R.id.histogram_blue, HistogramView.Channel.BLUE);
+        bindChannel(activity, R.id.histogram_luminance, HistogramView.Channel.LUMINANCE);
+    }
+
+    private void bindChannel(Activity activity, int checkBoxId, final HistogramView.Channel channel) {
+        CheckBox checkBox = (CheckBox) activity.findViewById(checkBoxId);
+        if ((checkBox == null) || (mHistogramView == null)) return;
+
+        final String prefKey = "showHistogram_" + channel.name();
+        boolean visible = mPrefs.getBoolean(prefKey, true);
+        checkBox.setChecked(visible);
+        mHistogramView.setChannelVisible(channel, visible);
+        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean isChecked) {
+                mHistogramView.setChannelVisible(channel, isChecked);
+                mPrefs.edit().putBoolean(prefKey, isChecked).apply();
+            }
+        });
     }
 
     boolean isEnabled() {

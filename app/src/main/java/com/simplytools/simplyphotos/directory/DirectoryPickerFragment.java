@@ -49,6 +49,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.Toolbar;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -72,6 +73,7 @@ import com.simplytools.simplyphotos.android.util.FileManagerUtil;
 import com.simplytools.simplyphotos.android.util.IntentUtil;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScanner;
+import com.simplytools.simplyphotos.android.util.UserTheme;
 import com.simplytools.simplyphotos.android.widget.Dialogs;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.lib.io.AlbumFile;
@@ -113,7 +115,10 @@ public class DirectoryPickerFragment extends DialogFragment
     private ExpandableListView mTreeView;
     private TextView mStatus = null;
     private Button mCmdOk = null;
-    private Button mCmdPopup = null;
+    /** top bar of the full screen dialog; null when embedded */
+    private Toolbar mToolbar = null;
+    /** opens the folder commands; null without commands or when embedded */
+    private MenuItem mCmdFolderCommands = null;
 
     // #127: Folderpicker: moving pathbar makes it discoverable. stop animation once the pathbar is touched
     private boolean showPathBarAnimation = Global.showPathBarAnimation;
@@ -175,6 +180,16 @@ public class DirectoryPickerFragment extends DialogFragment
     }
 
     /****** live cycle ********/
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getShowsDialog()) {
+            // a full Material screen instead of a small floating dialog
+            setStyle(STYLE_NO_TITLE, UserTheme.isDark(getActivity())
+                    ? R.style.FolderPickerScreen_Dark : R.style.FolderPickerScreen_Light);
+        }
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -270,11 +285,20 @@ public class DirectoryPickerFragment extends DialogFragment
         return view;
     }
 
-    /** handle init for dialog-only controlls: cmdOk, cmdCancel, status */
+    /** handle init for dialog-only controlls: top bar, cmdOk, cmdCancel, status */
     private void onCreateViewDialog(View view) {
+        view.findViewById(R.id.folder_pick_bar).setVisibility(View.VISIBLE);
         this.mStatus = (TextView) view.findViewById(R.id.status);
-        this.mStatus.setVisibility(View.VISIBLE);
-        
+
+        mToolbar = (Toolbar) view.findViewById(R.id.folder_toolbar);
+        mToolbar.setVisibility(View.VISIBLE);
+        mToolbar.setNavigationOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onDirectoryCancel();
+            }
+        });
+
         this.mCmdOk = (Button) view.findViewById(R.id.cmd_ok);
         this.mCmdOk.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -282,43 +306,38 @@ public class DirectoryPickerFragment extends DialogFragment
                 onDirectoryPick(mCurrentSelection);
             }
         });
-        mCmdOk.setVisibility(View.VISIBLE);
 
-        Button cmdCancel = (Button) view.findViewById(R.id.cmd_cancel);
-        if (cmdCancel != null) {
-            cmdCancel.setOnClickListener(new View.OnClickListener() {
+        view.findViewById(R.id.cmd_cancel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onDirectoryCancel();
+            }
+        });
+
+        mCmdFolderCommands = null;
+        if (mContextMenue != null) {
+            // the commands were reachable by long press only: the top bar shows them too
+            mToolbar.inflateMenu(R.menu.menu_folder_picker);
+            mCmdFolderCommands = mToolbar.getMenu().findItem(R.id.cmd_folder_commands);
+            mToolbar.setOnMenuItemClickListener(new Toolbar.OnMenuItemClickListener() {
                 @Override
-                public void onClick(View v) {
-                    onDirectoryCancel();
+                public boolean onMenuItemClick(MenuItem item) {
+                    if (item.getItemId() != R.id.cmd_folder_commands) return false;
+                    View anchor = mToolbar.findViewById(R.id.cmd_folder_commands);
+                    if (anchor == null) anchor = mToolbar;
+                    String selectionPath = (mCurrentSelection == null) ? null : mCurrentSelection.getAbsolute();
+                    onShowPopUp(anchor, anchor, selectionPath, mCurrentSelection, mContextMenue);
+                    return true;
                 }
             });
-            cmdCancel.setVisibility(View.VISIBLE);
-        }
-
-        mCmdPopup = null;
-        if (mContextMenue != null) {
-            mCmdPopup = (Button) view.findViewById(R.id.cmd_popup);
-            if (mCmdPopup != null) {
-                mCmdPopup.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        String selectionPath = (mCurrentSelection == null) ? null : mCurrentSelection.getAbsolute();
-
-                        onShowPopUp(mCmdPopup, mCmdPopup, selectionPath, mCurrentSelection, mContextMenue);
-                    }
-                });
-                mCmdPopup.setVisibility(View.VISIBLE);
-            }
         }
 
         if (mDirTypId != 0) {
-            String title = mContext.getString(
+            mToolbar.setTitle(mContext.getString(
                     R.string.folder_dialog_title_format,
-                    FotoSql.getName(mContext,mDirTypId));
-            getDialog().setTitle(title);
-            // no api for setIcon ????
+                    FotoSql.getName(mContext,mDirTypId)));
         } else if (mTitleId != 0) {
-            getDialog().setTitle(mTitleId);
+            mToolbar.setTitle(mTitleId);
         }
     }
 
@@ -885,7 +904,7 @@ public class DirectoryPickerFragment extends DialogFragment
         boolean canPressOk = (statusMessage == null);
 
         if (mCmdOk != null) mCmdOk.setEnabled(canPressOk);
-        if (mCmdPopup != null) mCmdPopup.setEnabled(canPressOk);
+        if (mCmdFolderCommands != null) mCmdFolderCommands.setEnabled(canPressOk);
 
         setStatusMessage(statusMessage);
     }
@@ -1011,7 +1030,9 @@ public class DirectoryPickerFragment extends DialogFragment
     }
 
     private Button createPathButton(IDirectory currentDir) {
-        Button result = new Button(getActivity());
+        // flat buttons in the theme of the screen (Material as a dialog, the app's when embedded)
+        Button result = new Button(mParentPathBar.getContext(), null, android.R.attr.borderlessButtonStyle);
+        result.setAllCaps(false);
         result.setTag(currentDir);
         result.setText(DirectoryListAdapter.getDirectoryDisplayText(null, currentDir, (FotoViewerParameter.includeSubItems) ? Directory.OPT_SUB_ITEM : Directory.OPT_ITEM));
 

@@ -74,6 +74,11 @@ public class UserTheme {
         return themeResIds[index];
     }
 
+    /** @return true if the app shows the dark theme, for screens that pick their own theme */
+    public static boolean isDark(Activity act) {
+        return getThemeID(act, getThemeKey(act)) == R.style.AppTheme_Dark;
+    }
+
     public static String getThemeKey(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_KEY_USER_THEME, THEME_SYSTEM);
     }

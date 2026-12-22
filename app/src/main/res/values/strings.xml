@@ -165,6 +165,7 @@
     <string name="sort_by_name_len">File path length</string>
     <string name="sort_by_none">Unsorted</string>
     <string name="sort_by_place">Place</string>
+    <string name="fast_scroll_no_location">No location</string>
 
     <string name="sort_menu_title">Sort</string>
     <string name="update_result_format">Updated %1$d/%2$d files</string>
@@ -318,6 +319,15 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="load_db_menu_title">(Re)Load Media Database</string>
     <string name="load_db_started">Rebuilding the media database…</string>
     <string name="histogram_menu_title">Histogram</string>
+    <string name="folder_commands_title">Folder commands</string>
+    <string name="histogram_red_short" translatable="false">R</string>
+    <string name="histogram_green_short" translatable="false">G</string>
+    <string name="histogram_blue_short" translatable="false">B</string>
+    <string name="histogram_luminance_short" translatable="false">Y</string>
+    <string name="histogram_red_description">Red</string>
+    <string name="histogram_green_description">Green</string>
+    <string name="histogram_blue_description">Blue</string>
+    <string name="histogram_luminance_description">Brightness</string>
     <string name="settings_group_maintenance_title">Maintenance</string>
     <string name="settings_rebuild_media_db_title">Rebuild media database</string>
     <string name="settings_rebuild_media_db_summary">Only needed if photos are missing or wrong. The gallery keeps itself up to date.</string>

@@ -52,6 +52,32 @@ public class FastScrollLabelTest {
         return c;
     }
 
+    /**
+     * Bug: sorted by place, photos without GPS come first and the label fell back to
+     * "10 / 23006". It must say that the photo has no location.
+     */
+    @Test
+    public void placeSort_withoutGps_saysNoLocation() {
+        MatrixCursor c = new MatrixCursor(COLUMNS);
+        c.addRow(new Object[]{1L, "/sdcard/DCIM/a.jpg", JAN_2020, JAN_2020 / 1000L, 10L, 4000L, null, null, 0});
+        c.moveToFirst();
+        assertEquals(context.getString(com.simplytools.simplyphotos.R.string.fast_scroll_no_location),
+                FastScrollLabel.format(context, c, FotoSql.SORT_BY_LOCATION));
+    }
+
+    /** Bug: sorted by place, the label showed coordinates where the user expected the place. */
+    @Test
+    public void placeSort_showsThePlaceNameOnceKnown() {
+        FastScrollLabel.rememberPlaceName(45.81, 8.59, "Como, Italy");
+        assertEquals("Como, Italy", FastScrollLabel.forDisplay(context, "45.81, 8.59", FotoSql.SORT_BY_LOCATION));
+        assertEquals("not yet looked up", "1.00, 2.00",
+                FastScrollLabel.forDisplay(context, "1.00, 2.00", FotoSql.SORT_BY_LOCATION));
+        assertEquals("other sorts are left alone", "45.81, 8.59",
+                FastScrollLabel.forDisplay(context, "45.81, 8.59", FotoSql.SORT_BY_NAME));
+        String none = context.getString(com.simplytools.simplyphotos.R.string.fast_scroll_no_location);
+        assertEquals(none, FastScrollLabel.forDisplay(context, none, FotoSql.SORT_BY_LOCATION));
+    }
+
     @Test
     public void eachSortShowsItsOwnUnit() {
         MatrixCursor c = oneRow();

@@ -45,3 +45,4 @@ ship_apk.bat
 *.p12
 .env*
 keystore.properties
+dev.md

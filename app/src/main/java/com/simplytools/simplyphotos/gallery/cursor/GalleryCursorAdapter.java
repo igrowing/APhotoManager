@@ -69,8 +69,25 @@ import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
 public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNotifyer.PhotoChangedListener {
     private static final int MAX_IMAGE_DIMENSION = HugeImageLoader.getMaxTextureSize();
 
-    /** a gallery cell is a few hundred px; decoding at texture size made scrolling crawl */
-    private static final int CELL_SIZE = 512;
+    /**
+     * Decode sizes: the smallest that covers a cell is used. A cell is a few hundred px, so
+     * decoding at texture size made scrolling crawl; zoomed in to one column it is the screen width.
+     */
+    private static final int[] DECODE_SIZES = new int[]{512, 1024, 2048};
+
+    /** index into {@link #DECODE_SIZES}; part of the cache key, so a zoom never shows a blurry cell */
+    private int mDecodeSizeIndex = 0;
+
+    /** @param cellWidthPx width of one grid cell, after a zoom or a rotation */
+    public void setCellWidth(int cellWidthPx) {
+        int index = 0;
+        while ((index < DECODE_SIZES.length - 1) && (DECODE_SIZES[index] < cellWidthPx)) index++;
+        mDecodeSizeIndex = index;
+    }
+
+    private static long cacheKey(long imageId, int decodeSizeIndex) {
+        return imageId * DECODE_SIZES.length + decodeSizeIndex;
+    }
 
     /** decodes run off the ui thread so scrolling never waits for a jpeg */
     private static final java.util.concurrent.ExecutorService sDecodePool =
@@ -200,7 +217,9 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
             final boolean isVideo = PhotoPropertiesUtil.isVideo(uri);
             holder.videoBadge.setVisibility(isVideo ? View.VISIBLE : View.GONE);
 
-            Bitmap cached = sCellCache.get(imageID);
+            final long cacheKey = cacheKey(imageID, mDecodeSizeIndex);
+            final int decodeSize = DECODE_SIZES[mDecodeSizeIndex];
+            Bitmap cached = sCellCache.get(cacheKey);
             if (cached != null) {
                 holder.image.setRotation(rotationAngle);
                 holder.image.setImageBitmap(cached);
@@ -223,15 +242,15 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
                             @Override
                             public void run() {
                                 final Bitmap decoded = isVideo
-                                        ? VideoFrames.loadFrame(requestedPath, CELL_SIZE)
-                                        : HugeImageLoader.loadImage(new File(requestedPath), CELL_SIZE, CELL_SIZE);
+                                        ? VideoFrames.loadFrame(requestedPath, decodeSize)
+                                        : HugeImageLoader.loadImage(new File(requestedPath), decodeSize, decodeSize);
                                 if (decoded == null) {
                                     // deleted by another app: drop the entry instead of a placeholder
                                     MissingMediaCleaner.onLoadFailed(appContext, requestedId,
                                             requestedPath, missingMediaListener);
                                     return;
                                 }
-                                sCellCache.put(requestedId, decoded);
+                                sCellCache.put(cacheKey, decoded);
                                 sUiHandler.post(new Runnable() {
                                     @Override
                                     public void run() {

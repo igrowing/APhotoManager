@@ -26,6 +26,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
+import com.simplytools.simplyphotos.android.util.StorageAccess;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
 
 import java.lang.ref.WeakReference;
@@ -47,12 +48,15 @@ public class MediaContent2DBUpdateService {
     /** rebuild (which may also run on the ui thread at startup) and sync never overlap */
     private static final Object COPY_LOCK = new Object();
     private static final ExecutorService sWorker = Executors.newSingleThreadExecutor();
+    /** reading EXIF of a large copy takes minutes: it must not hold up syncs */
+    private static final ExecutorService sGpsWorker = Executors.newSingleThreadExecutor();
     private static final Handler sUiHandler = new Handler(Looper.getMainLooper());
 
     private final Context context;
     private final SQLiteDatabase writableDatabase;
     /** a sync is waiting to start: more requests until then need no second run */
     private final AtomicBoolean mSyncQueued = new AtomicBoolean(false);
+    private final AtomicBoolean mGpsFillQueued = new AtomicBoolean(false);
     private volatile WeakReference<PhotoChangeNotifyer.PhotoChangedListener> mSyncListener =
             new WeakReference<>(null);
 
@@ -87,6 +91,7 @@ public class MediaContent2DBUpdateService {
                         if (onDone != null) onDone.run();
                     }
                 });
+                fillGpsInBackground("rebuild");
             }
         });
     }
@@ -109,20 +114,47 @@ public class MediaContent2DBUpdateService {
                 synchronized (COPY_LOCK) {
                     result = MediaDBRepository.Impl.syncMediaCopy(context, writableDatabase);
                 }
+                fillGpsInBackground(why);
                 if ((result == null) || !result.hasChanges()) return;
 
                 Log.i(MediaDBRepository.LOG_TAG, "media db sync (" + why + "): " + result);
-                final PhotoChangeNotifyer.PhotoChangedListener changed = mSyncListener.get();
-                if (changed != null) {
-                    sUiHandler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            changed.onNotifyPhotoChanged();
-                        }
-                    });
-                }
+                notifyGallery();
             }
         });
+    }
+
+    /**
+     * MediaStore gives no positions on android 10+: reads them from the EXIF of photos that have
+     * none yet. Requests that arrive while one is waiting are merged into it.
+     */
+    private void fillGpsInBackground(final String why) {
+        if (!StorageAccess.isGranted(context)) return;
+        if (!mGpsFillQueued.compareAndSet(false, true)) return;
+
+        sGpsWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                mGpsFillQueued.set(false);
+                final int found = MediaCopyGpsFiller.fill(writableDatabase, COPY_LOCK);
+                if (found == 0) return;
+
+                Log.i(MediaDBRepository.LOG_TAG, "gps fill (" + why + "): " + found + " photos got a position");
+                MediaDBRepository.markChanged("gps fill");
+                notifyGallery();
+            }
+        });
+    }
+
+    private void notifyGallery() {
+        final PhotoChangeNotifyer.PhotoChangedListener changed = mSyncListener.get();
+        if (changed != null) {
+            sUiHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    changed.onNotifyPhotoChanged();
+                }
+            });
+        }
     }
 
     private String rebuildCopy(Context context, IProgessListener progessListener) {

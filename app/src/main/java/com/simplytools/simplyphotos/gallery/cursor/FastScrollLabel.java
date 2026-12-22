@@ -14,15 +14,25 @@ import android.content.Context;
 import android.database.Cursor;
 import android.location.Address;
 import android.location.Geocoder;
-import android.os.Build;
+import android.util.Log;
 
+import androidx.annotation.VisibleForTesting;
+
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import com.simplytools.simplyphotos.Global;
+import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.android.util.DBUtils;
 
@@ -33,8 +43,14 @@ import com.simplytools.simplyphotos.android.util.DBUtils;
 public class FastScrollLabel {
     private static final SimpleDateFormat DATE = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
-    /** rounded coordinates -> place name, so a drag does not geocode twice */
-    private static final Map<String, String> PLACE_CACHE = new HashMap<String, String>();
+    /** rounded coordinates -> place name ("" when there is none), so a drag does not geocode twice */
+    private static final Map<String, String> PLACE_CACHE = new ConcurrentHashMap<>();
+    /** what {@link #format} shows for a position, and the key of {@link #PLACE_CACHE} */
+    private static final Pattern COORDINATES = Pattern.compile("(-?\\d+\\.\\d+), (-?\\d+\\.\\d+)");
+
+    /** one geocoder lookup at a time: a drag passes many places, only the latest one counts */
+    private static final ExecutorService PLACE_WORKER = Executors.newSingleThreadExecutor();
+    private static final AtomicReference<double[]> PENDING_PLACE = new AtomicReference<>();
 
     private FastScrollLabel() {
     }
@@ -53,10 +69,9 @@ public class FastScrollLabel {
             case FotoSql.SORT_BY_LOCATION: {
                 double lat = getDouble(cursor, FotoSql.SQL_COL_LAT);
                 double lon = getDouble(cursor, FotoSql.SQL_COL_LON);
-                if ((lat == 0) && (lon == 0)) return "";
-                String coords = String.format(Locale.US, "%.2f, %.2f", lat, lon);
-                String place = PLACE_CACHE.get(coords);
-                return (place != null) ? place : coords;
+                // photos without GPS sort first, so they are what the user sees most
+                if ((lat == 0) && (lon == 0)) return context.getString(R.string.fast_scroll_no_location);
+                return coordinates(lat, lon);
             }
             case FotoSql.SORT_BY_NAME:
             case FotoSql.SORT_BY_NAME_LEN:
@@ -99,11 +114,56 @@ public class FastScrollLabel {
         return path.substring(folder + 1);
     }
 
-    /** resolves a place name in the background and caches it; null when unavailable */
+    private static String coordinates(double lat, double lon) {
+        return String.format(Locale.US, "%.2f, %.2f", lat, lon);
+    }
+
+    /**
+     * The label to show for a row: sorted by place, the place name once it is known. An unknown
+     * place is looked up in the background and shows from the next move of the handle on.
+     */
+    public static String forDisplay(Context context, String label, int sortId) {
+        if ((sortId != FotoSql.SORT_BY_LOCATION) || (label == null)) return label;
+        Matcher coords = COORDINATES.matcher(label);
+        // "No location"
+        if (!coords.matches()) return label;
+
+        String place = PLACE_CACHE.get(label);
+        if (place == null) {
+            if (context == null) return label;
+            requestPlaceName(context.getApplicationContext(),
+                    Double.parseDouble(coords.group(1)), Double.parseDouble(coords.group(2)));
+            return label;
+        }
+        return (place.length() > 0) ? place : label;
+    }
+
+    private static void requestPlaceName(final Context context, double lat, double lon) {
+        // a lookup is already waiting: it takes this newer position instead
+        if (PENDING_PLACE.getAndSet(new double[]{lat, lon}) != null) return;
+        PLACE_WORKER.execute(new Runnable() {
+            @Override
+            public void run() {
+                double[] latest = PENDING_PLACE.getAndSet(null);
+                if (latest != null) resolvePlaceName(context, latest[0], latest[1]);
+            }
+        });
+    }
+
+    @VisibleForTesting
+    static void rememberPlaceName(double lat, double lon, String place) {
+        PLACE_CACHE.put(coordinates(lat, lon), place);
+    }
+
+    /**
+     * Looks up the place name on the calling thread (network: not the ui thread) and caches it.
+     *
+     * @return "coordinates  place", or null when unavailable
+     */
     public static String resolvePlaceName(Context context, double lat, double lon) {
-        String coords = String.format(Locale.US, "%.2f, %.2f", lat, lon);
+        String coords = coordinates(lat, lon);
         String cached = PLACE_CACHE.get(coords);
-        if (cached != null) return cached;
+        if (cached != null) return (cached.length() > 0) ? coords + "  " + cached : null;
 
         try {
             if (Geocoder.isPresent()) {
@@ -118,14 +178,16 @@ public class FastScrollLabel {
                         sb.append(a.getCountryName());
                     }
                     if (sb.length() > 0) {
-                        String place = coords + "  " + sb;
-                        PLACE_CACHE.put(coords, place);
-                        return place;
+                        PLACE_CACHE.put(coords, sb.toString());
+                        return coords + "  " + sb;
                     }
                 }
+                // a position at sea or in the wilderness: do not ask again
+                PLACE_CACHE.put(coords, "");
             }
-        } catch (Exception ignored) {
-            // no backend, no network, quota: coordinates alone are enough
+        } catch (IOException | RuntimeException ex) {
+            // no backend, no network, quota: the coordinates alone are shown
+            Log.w(Global.LOG_CONTEXT, "no place name for " + coords + ": " + ex);
         }
         return null;
     }

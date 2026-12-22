@@ -19,144 +19,146 @@
  * this program. If not, see <http://www.gnu.org/licenses/>
  */
  -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
-    android:layout_height="match_parent" tools:context=".directory.DirectoryPickerFragment">
-
-    <!--
-    [path_scroller with path_owner containing Button-s with path elements]
+<!--
+    As a dialog: a full screen with a Material top bar.
+    [toolbar: (x) title (more)]          only as a dialog
+    [lblName edName]                     only for "save as"
+    [path bar: buttons of the parent folders]
     [directory_tree]
-    [cmd_cancel] [cmd_ok]
-    [status [current path] or 'Select Directory with Images to enable OK']
-    -->
-    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        android:orientation="vertical"
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
-        >
-        <TextView android:id="@+id/lblName"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/sort_by_name"
-            android:padding="@dimen/grid_cell_margin"
-            android:layout_alignParentTop="true" android:layout_alignParentLeft="true" android:layout_alignParentStart="true"
-            android:visibility="gone"/>
-        <EditText android:id="@+id/edName"
-            android:layout_width="fill_parent" android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:inputType="text" android:singleLine="true" android:maxLines="1"
-            android:layout_alignParentTop="true"
-            android:layout_toRightOf="@+id/lblName" android:layout_alignParentRight="true" android:layout_alignParentEnd="true"
-            android:layout_alignBaseline="@+id/lblName" android:visibility="gone"/>
-        <HorizontalScrollView
-            android:id="@+id/parent_scroller"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="horizontal"
-            android:scrollbarSize="2dp"
-            android:scrollbarStyle="insideInset"
-            android:layout_below="@+id/lblName"
-            >
-            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                android:id="@+id/parent_owner"
-                android:orientation="horizontal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                >
+    [status / cancel OK      | image]    only as a dialog
+    Embedded in the tablet gallery only the path bar and the tree show.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".directory.DirectoryPickerFragment">
 
-                <!-- path bar goes here as dynamically inserted buttons -->
-                <!-- to see it in layout-editor uncomment this
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    android:id="@+id/first_button" />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="path goes here"
-                    />
-                -->
-            </LinearLayout>
-        </HorizontalScrollView>
+    <Toolbar
+        android:id="@+id/folder_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?android:attr/actionBarSize"
+        android:background="?android:attr/colorBackground"
+        android:elevation="4dp"
+        android:navigationContentDescription="@android:string/cancel"
+        android:navigationIcon="@drawable/ic_close"
+        android:visibility="gone" />
 
-        <ExpandableListView
-            android:id="@+id/directory_tree"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:layout_below="@+id/parent_scroller"
-            android:layout_above="@+id/cmd_ok"
-             />
-
-        <Button
-            android:id="@+id/cmd_cancel"
-            android:text="@android:string/cancel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_above="@+id/status"
-            android:gravity="center"
-            android:enabled="true"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/cmd_ok"
-            android:text="@android:string/ok"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_above="@+id/status"
-            android:layout_toRightOf="@id/cmd_cancel"
-            android:gravity="center"
-            android:visibility="gone" />
-
-        <ImageView
-            android:id="@+id/image"
-            android:layout_width="@dimen/grid_cell_width"
-            android:layout_height="@dimen/grid_cell_height"
-            android:layout_above="@+id/status"
-            android:layout_alignParentRight="true"
-            android:visibility="gone"
-            />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
         <TextView
-            android:id="@+id/status"
-            android:layout_width="fill_parent"
+            android:id="@+id/lblName"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:ellipsize="start"
-            android:singleLine="true"
-
-            android:layout_alignParentLeft="true"
-            android:layout_alignParentBottom="true"
-
-            android:text="@string/selection_none_hint"
+            android:layout_marginEnd="8dp"
+            android:labelFor="@+id/edName"
+            android:text="@string/sort_by_name"
             android:visibility="gone" />
 
-    </RelativeLayout>
+        <EditText
+            android:id="@+id/edName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:visibility="gone" />
+    </LinearLayout>
 
-</FrameLayout>
+    <HorizontalScrollView
+        android:id="@+id/parent_scroller"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:scrollbarSize="2dp"
+        android:scrollbarStyle="insideInset"
+        android:scrollbars="horizontal">
 
+        <!-- path bar: the code inserts one button per parent folder -->
+        <LinearLayout
+            android:id="@+id/parent_owner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
+    <ExpandableListView
+        android:id="@+id/directory_tree"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/folder_pick_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/colorBackground"
+        android:elevation="8dp"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="3"
+                android:text="@string/selection_none_hint"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/cmd_cancel"
+                    style="@android:style/Widget.Material.Button.Borderless.Colored"
+                    android:layout_width="wrap_content"
+                    android:layout_height="56dp"
+                    android:text="@android:string/cancel" />
+
+                <!-- filled on purpose: the primary action beside a flat Cancel (Material) -->
+                <Button
+                    android:id="@+id/cmd_ok"
+                    tools:ignore="ButtonStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/blue"
+                    android:text="@android:string/ok"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- a photo of the selected folder -->
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/folder_picker_image_size"
+            android:layout_height="@dimen/folder_picker_image_size"
+            android:layout_marginStart="16dp"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

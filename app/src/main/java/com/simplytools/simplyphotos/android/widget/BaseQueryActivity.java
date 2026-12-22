@@ -302,6 +302,10 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          */
         protected int mDirQueryID = FotoSql.QUERY_TYPE_GROUP_DEFAULT;
 
+        /** shown in the sort title */
+        private static final String SORT_ARROW_ASCENDING = "\u2191";
+        private static final String SORT_ARROW_DESCENDING = "\u2193";
+
         /**
          * current sort order
          */
@@ -344,8 +348,13 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             }
         }
 
+        /**
+         * "Place ↑". Display only: the saved form keeps {@link IGalleryFilter#SORT_DIRECTION_ASCENDING}
+         * so old filters, albums and settings still parse.
+         */
         public String getSortDisplayName(Context context) {
-            return FotoSql.getName(context, this.mCurrentSortID) + " " + ((mCurrentSortAscending) ? IGalleryFilter.SORT_DIRECTION_ASCENDING : IGalleryFilter.SORT_DIRECTION_DESCENDING);
+            return FotoSql.getName(context, this.mCurrentSortID) + " "
+                    + ((mCurrentSortAscending) ? SORT_ARROW_ASCENDING : SORT_ARROW_DESCENDING);
         }
 
         public boolean clearPathIfActive() {
@@ -1108,41 +1117,44 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                 openFilter(" menu " + menuItem.getTitle());
                 return true;
             case R.id.cmd_sort_date:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_DATE);
-                reloadGui("sort date");
+                sortBy(FotoSql.SORT_BY_DATE, "sort date");
                 return true;
             case R.id.cmd_sort_directory:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_NAME);
-                reloadGui("sort dir");
+                sortBy(FotoSql.SORT_BY_NAME, "sort dir");
                 return true;
             case R.id.cmd_sort_file_len:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_FILE_LEN);
-                reloadGui("sort size");
+                sortBy(FotoSql.SORT_BY_FILE_LEN, "sort size");
                 return true;
 
             case R.id.cmd_sort_width:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_WIDTH);
-                reloadGui("sort width");
+                sortBy(FotoSql.SORT_BY_WIDTH, "sort width");
                 return true;
 
             case R.id.cmd_sort_location:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_LOCATION);
-                reloadGui("sort geo");
+                sortBy(FotoSql.SORT_BY_LOCATION, "sort geo");
                 return true;
 
             case R.id.cmd_sort_rating:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_RATING);
-                reloadGui("sort rating");
+                sortBy(FotoSql.SORT_BY_RATING, "sort rating");
                 return true;
 
             case R.id.cmd_sort_modification:
-                this.mGalleryQueryParameter.setSortID(FotoSql.SORT_BY_MODIFICATION);
-                reloadGui("sort modification");
+                sortBy(FotoSql.SORT_BY_MODIFICATION, "sort modification");
                 return true;
 
             default:
                 return super.onOptionsItemSelected(menuItem);
         }
+    }
+
+    /**
+     * Sorts the gallery by sortID, or flips the direction when it is already sorted so. The Sort
+     * item can sit in the app bar, where its title is only refreshed when the menu is rebuilt.
+     */
+    private void sortBy(int sortID, String why) {
+        this.mGalleryQueryParameter.setSortID(sortID);
+        reloadGui(why);
+        invalidateOptionsMenu();
     }
 
     /**

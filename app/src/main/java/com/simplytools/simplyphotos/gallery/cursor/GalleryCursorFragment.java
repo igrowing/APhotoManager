@@ -331,6 +331,13 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         // Inflate the layout for this fragment
         View result = inflater.inflate(R.layout.fragment_gallery, container, false);
         mGalleryView = (GridView) result.findViewById(R.id.gridView);
+        // pinch to show bigger or smaller photos; it lives as long as the grid that holds it
+        new GalleryZoomController(mGalleryView, new GalleryZoomController.Listener() {
+            @Override
+            public void onCellWidthChanged(int cellWidthPx) {
+                if (mAdapter != null) mAdapter.setCellWidth(cellWidthPx);
+            }
+        });
 
         // fast scroll overlay: appears while scrolling, jumps anywhere in the list
         final Activity fastScrollHost = this.getActivity();
@@ -467,7 +474,9 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
 
     private String labelForFastScroll(int index) {
         final Cursor cursor = (mAdapter == null) ? null : mAdapter.getCursor();
-        String label = mFastScrollLabels.get(getActivity(), cursor, currentSortId(), index);
+        final int sortId = currentSortId();
+        String label = FastScrollLabel.forDisplay(getActivity(),
+                mFastScrollLabels.get(getActivity(), cursor, sortId, index), sortId);
         if ((label != null) && (label.length() > 0)) return label;
         // fallback so the label is never blank while scrolling
         int total = (mAdapter == null) ? 0 : mAdapter.getCount();

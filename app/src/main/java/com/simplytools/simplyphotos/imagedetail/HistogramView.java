@@ -21,24 +21,33 @@ import android.view.View;
 
 import com.simplytools.simplyphotos.lib.media.Histogram;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 /**
- * Draws the red, green, blue (filled, half transparent) and luminance (white line) histograms
- * of the current photo. Touches go through to the photo below.
+ * Draws the red, green, blue and luminance (Y) histograms of the current photo as lines, so
+ * none hides another. Each can be switched off. Touches go through to the photo below.
  */
 public class HistogramView extends View {
-    private final Paint mRedPaint = fill(Color.argb(110, 255, 60, 60));
-    private final Paint mGreenPaint = fill(Color.argb(110, 60, 255, 60));
-    private final Paint mBluePaint = fill(Color.argb(110, 80, 120, 255));
-    private final Paint mLuminancePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    public enum Channel { RED, GREEN, BLUE, LUMINANCE }
+
+    /** luminance first, so the colour lines are drawn over it */
+    private static final Channel[] DRAW_ORDER = {Channel.LUMINANCE, Channel.RED, Channel.GREEN, Channel.BLUE};
+
+    private final Map<Channel, Paint> mPaints = new EnumMap<>(Channel.class);
+    private final Map<Channel, Boolean> mVisible = new EnumMap<>(Channel.class);
     private final Path mPath = new Path();
 
     private Histogram mHistogram = null;
 
     public HistogramView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        mLuminancePaint.setStyle(Paint.Style.STROKE);
-        mLuminancePaint.setColor(Color.argb(220, 255, 255, 255));
-        mLuminancePaint.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
+        float lineWidth = 2 * getResources().getDisplayMetrics().density;
+        mPaints.put(Channel.RED, line(Color.argb(230, 255, 70, 70), lineWidth));
+        mPaints.put(Channel.GREEN, line(Color.argb(230, 70, 235, 70), lineWidth));
+        mPaints.put(Channel.BLUE, line(Color.argb(230, 90, 140, 255), lineWidth));
+        mPaints.put(Channel.LUMINANCE, line(Color.argb(200, 255, 255, 255), lineWidth));
+        for (Channel channel : Channel.values()) mVisible.put(channel, Boolean.TRUE);
     }
 
     /** @param histogram null draws nothing */
@@ -47,19 +56,25 @@ public class HistogramView extends View {
         invalidate();
     }
 
+    public void setChannelVisible(Channel channel, boolean visible) {
+        mVisible.put(channel, visible);
+        invalidate();
+    }
+
+    public boolean isChannelVisible(Channel channel) {
+        return mVisible.get(channel);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (mHistogram == null) return;
-        drawChannel(canvas, mRedPaint, Channel.RED);
-        drawChannel(canvas, mGreenPaint, Channel.GREEN);
-        drawChannel(canvas, mBluePaint, Channel.BLUE);
-        drawChannel(canvas, mLuminancePaint, Channel.LUMINANCE);
+        for (Channel channel : DRAW_ORDER) {
+            if (isChannelVisible(channel)) drawChannel(canvas, channel);
+        }
     }
 
-    private enum Channel { RED, GREEN, BLUE, LUMINANCE }
-
-    private void drawChannel(Canvas canvas, Paint paint, Channel channel) {
+    private void drawChannel(Canvas canvas, Channel channel) {
         final float left = getPaddingLeft();
         final float bottom = getHeight() - getPaddingBottom();
         final float width = getWidth() - getPaddingLeft() - getPaddingRight();
@@ -67,24 +82,18 @@ public class HistogramView extends View {
         if ((width <= 0) || (height <= 0)) return;
 
         final float max = mHistogram.getScaleMax();
-        final boolean filled = (paint.getStyle() == Paint.Style.FILL);
         mPath.reset();
-        if (filled) mPath.moveTo(left, bottom);
         for (int bin = 0; bin < Histogram.BINS; bin++) {
             float x = left + width * bin / (Histogram.BINS - 1);
             // clipped black/white bins may exceed the scale: cut them at the top
             float y = bottom - height * Math.min(1f, count(channel, bin) / max);
-            if (!filled && (bin == 0)) {
+            if (bin == 0) {
                 mPath.moveTo(x, y);
             } else {
                 mPath.lineTo(x, y);
             }
         }
-        if (filled) {
-            mPath.lineTo(left + width, bottom);
-            mPath.close();
-        }
-        canvas.drawPath(mPath, paint);
+        canvas.drawPath(mPath, mPaints.get(channel));
     }
 
     private int count(Channel channel, int bin) {
@@ -100,9 +109,11 @@ public class HistogramView extends View {
         }
     }
 
-    private static Paint fill(int color) {
+    private static Paint line(int color, float width) {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setStyle(Paint.Style.FILL);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeWidth(width);
         paint.setColor(color);
         return paint;
     }

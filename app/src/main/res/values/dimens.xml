@@ -31,4 +31,6 @@
     <dimen name="value_indent">20dp</dimen>
     <!-- used to manually calculate setEllipsize(TextUtils.TruncateAt.MIDDLE) for title -->
     <integer name="title_length_in_chars">20</integer>
+    <!-- the sample photo next to the OK button of the folder picker -->
+    <dimen name="folder_picker_image_size">120dp</dimen>
 </resources>

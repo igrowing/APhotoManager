@@ -19,11 +19,18 @@
  
 package com.simplytools.simplyphotos.imagedetail;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
-import androidx.viewpager.widget.ViewPager;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
+
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
+
+import com.simplytools.simplyphotos.Global;
+import com.simplytools.simplyphotos.lib.gallery.PageSwipe;
 
 /**
  * Found at http://stackoverflow.com/questions/7814017/is-it-possible-to-disable-scrolling-on-a-viewpager.
@@ -47,8 +54,10 @@ import android.view.View;
  */
 public class LockableViewPager extends ViewPager {
 
-	private boolean isLocked;
-	
+    private boolean isLocked;
+    /** where the current gesture started */
+    private float mDownX = 0f;
+
     public LockableViewPager(Context context) {
         super(context);
         isLocked = false;
@@ -59,40 +68,63 @@ public class LockableViewPager extends ViewPager {
         isLocked = false;
     }
 
-	private View.OnClickListener onInterceptTouchListener = null;
-	public void setOnInterceptTouchEvent(View.OnClickListener onInterceptTouchListener) {
-		this.onInterceptTouchListener = onInterceptTouchListener;
-	}
+    private View.OnClickListener onInterceptTouchListener = null;
+    public void setOnInterceptTouchEvent(View.OnClickListener onInterceptTouchListener) {
+        this.onInterceptTouchListener = onInterceptTouchListener;
+    }
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
-		if (onInterceptTouchListener != null) onInterceptTouchListener.onClick(this);
-    	if (!isLocked) {
-	        try {
-	            return super.onInterceptTouchEvent(ev);
-	        } catch (IllegalArgumentException e) {
-	            e.printStackTrace();
-	            return false;
-	        }
-    	}
-    	return false;
+        if (onInterceptTouchListener != null) onInterceptTouchListener.onClick(this);
+        if (!isLocked) {
+            try {
+                return super.onInterceptTouchEvent(ev);
+            } catch (IllegalArgumentException e) {
+                Log.w(Global.LOG_CONTEXT, "LockableViewPager: touch event out of range", e);
+                return false;
+            }
+        }
+        return false;
     }
 
     @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        return !isLocked && super.onTouchEvent(event);
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) mDownX = ev.getX();
+        return super.dispatchTouchEvent(ev);
     }
-    
-	public void toggleLock() {
-		isLocked = !isLocked;
-	}
 
-	public void setLocked(boolean isLocked) {
-		this.isLocked = isLocked;
-	}
+    /**
+     * Called only while the pager owns the gesture, not while a zoomed photo pans. On release a
+     * pager goes back to the photo unless the swipe was fast or crossed most of it: a short slow
+     * swipe turns the page too.
+     */
+    @Override
+    // a pager turns pages and never clicks: there is no performClick to call
+    @SuppressLint("ClickableViewAccessibility")
+    public boolean onTouchEvent(MotionEvent event) {
+        if (isLocked) return false;
+        final int before = getCurrentItem();
+        final boolean handled = super.onTouchEvent(event);
+        if ((event.getActionMasked() == MotionEvent.ACTION_UP) && (getCurrentItem() == before)) {
+            final int target = before + PageSwipe.step(mDownX, event.getX(), getWidth());
+            final PagerAdapter adapter = getAdapter();
+            if ((target != before) && (adapter != null) && (target >= 0) && (target < adapter.getCount())) {
+                setCurrentItem(target, true);
+            }
+        }
+        return handled;
+    }
 
-	public boolean isLocked() {
-		return isLocked;
-	}
-	
+    public void toggleLock() {
+        isLocked = !isLocked;
+    }
+
+    public void setLocked(boolean isLocked) {
+        this.isLocked = isLocked;
+    }
+
+    public boolean isLocked() {
+        return isLocked;
+    }
+
 }

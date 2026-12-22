@@ -65,7 +65,7 @@ android {
         // 0.8.4.261218 (48)    Android 10+ modernization: AGP 8, AndroidX, scoped storage
 
         versionCode = 48
-        versionName = '0.8.4.261227'
+        versionName = '0.9.0.7'
 
         // all supported locales
         // resConfigs "ar","de","es","fr","hi","in","it","ja","nl","pl","ro","ru","tr","uk","zz","pt-rBR","zh-rCN","zh-rTW"
@@ -178,6 +178,7 @@ dependencies {
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.viewpager:viewpager:1.0.0'
     implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
 
     implementation 'com.github.k3b:k3b-geoHelper:1.1.5'
 
