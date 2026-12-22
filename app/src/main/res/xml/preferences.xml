@@ -37,7 +37,7 @@ this program. If not, see <http://www.gnu.org/licenses/>
 
 
         <ListPreference
-            android:defaultValue="Light"
+            android:defaultValue="System"
             android:entries="@array/pref_themes_names"
             android:entryValues="@array/pref_themes_value_keys"
             android:key="user_theme"

@@ -30,27 +30,6 @@
         android:orderInCategory="1"
         android:showAsAction="always" />
 
-    <item android:id="@+id/cmd_select_lat_lon"
-        android:title="@string/area_menu_title"
-        android:icon="@android:drawable/ic_dialog_map"
-        android:visible="true"
-        android:orderInCategory="3"
-        android:showAsAction="ifRoom" />
-
-    <item android:id="@+id/cmd_select_date"
-        android:title="@string/date_picker_menu_title"
-        android:icon="@android:drawable/ic_menu_month"
-        android:visible="true"
-        android:orderInCategory="3"
-        android:showAsAction="ifRoom" />
-
-    <item android:id="@+id/cmd_select_tag"
-        android:title="@string/tags_activity_title"
-        android:icon="@drawable/ic_action_tag"
-        android:visible="true"
-        android:orderInCategory="3"
-        android:showAsAction="ifRoom" />
-
     <!-- image commands always available -->
     <item android:id="@+id/cmd_backup"
         android:title="@string/backup_title"

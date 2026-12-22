@@ -188,11 +188,15 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     private float mTapDownX;
     private float mTapDownY;
     private boolean mTapCandidate;
+    /** action bar state when the finger went down, before the pager's touch hook shows it */
+    private boolean mActionBarShownAtTapDown;
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                ActionBar downBar = getActionBar();
+                mActionBarShownAtTapDown = (downBar != null) && downBar.isShowing();
                 mTapDownX = ev.getX();
                 mTapDownY = ev.getY();
                 mTapCandidate = true;
@@ -219,10 +223,12 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         }
         ActionBar bar = getActionBar();
         if (bar == null) return;
-        if (bar.isShowing()) {
+        // the touch hook (onGuiTouched) already showed a hidden bar on ACTION_DOWN,
+        // so decide by the state before the touch, else the bar would hide again at once
+        if (mActionBarShownAtTapDown) {
             bar.hide();
         } else {
-            bar.show();
+            unhideActionBar(Global.actionBarHideTimeInMilliSecs, "onPhotoTapped");
         }
     }
 
