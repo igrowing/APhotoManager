@@ -24,6 +24,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.simplytools.simplyphotos.transactionlog.TransactionLogSql;
 import com.simplytools.simplyphotos.android.util.DatabaseContext;
 
@@ -51,6 +53,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             instance = new DatabaseHelper(new DatabaseContext(context), "APhotoManager");
         }
         return instance.getWritableDatabase();
+    }
+
+    /**
+     * Closes the shared database and forgets it, so the next {@link #getWritableDatabase} opens a
+     * fresh one. The app never needs this; tests do, because a robolectric test must not inherit
+     * a connection that the previous test's sandbox already invalidated.
+     */
+    @VisibleForTesting
+    public static synchronized void resetForTests() {
+        if (instance != null) {
+            try {
+                instance.close();
+            } catch (RuntimeException ex) {
+                // the connection may already be invalid: the point is to drop it
+                Log.w(MediaDBRepository.LOG_TAG, "DatabaseHelper.resetForTests: close failed: " + ex);
+            }
+            instance = null;
+        }
     }
 
     public static void version2Upgrade_RecreateMediDbCopy(final SQLiteDatabase db) {

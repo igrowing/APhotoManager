@@ -17,6 +17,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AbsListView;
@@ -47,7 +49,7 @@ public class FastScrollOverlay extends View {
     private final Paint mTrack = new Paint();
     private final Paint mHandle = new Paint();
     private final Paint mLabelBg = new Paint();
-    private final Paint mLabelText = new Paint();
+    private final TextPaint mLabelText = new TextPaint();
     private final RectF mHandleRect = new RectF();
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final int mBarWidth;
@@ -80,8 +82,8 @@ public class FastScrollOverlay extends View {
         // 1/10 of the screen width, as requested
         mBarWidth = Math.max((int) (24 * mDensity),
                 context.getResources().getDisplayMetrics().widthPixels / 10);
-        // twice the previous 44dp handle
-        mHandleHeight = (int) (88 * mDensity);
+        // half of the previous 88dp handle
+        mHandleHeight = (int) (44 * mDensity);
 
         mTrack.setColor(0x40FFFFFF);
         // 0xB3 alpha = 30% transparent, exactly as specified; a light fill makes the
@@ -93,7 +95,8 @@ public class FastScrollOverlay extends View {
         mHandleBorder.setAntiAlias(true);
         mLabelBg.setColor(0xB3000000);
         mLabelText.setColor(Color.WHITE);
-        mLabelText.setTextSize(13 * mDensity);
+        // 1.5 x the previous 13dp label
+        mLabelText.setTextSize(19.5f * mDensity);
         mLabelText.setAntiAlias(true);
 
         setVisibility(GONE);
@@ -127,7 +130,7 @@ public class FastScrollOverlay extends View {
         mTotal = total;
         int span = Math.max(1, total - visibleCount);
         mRatio = (total <= visibleCount) ? 0f : Math.min(1f, (float) firstVisible / span);
-        setLabelFor(firstVisible + Math.max(0, visibleCount / 2), total);
+        setLabelFor(midScreenIndex(firstVisible, visibleCount, total), total);
         invalidate();
     }
 
@@ -141,6 +144,13 @@ public class FastScrollOverlay extends View {
             mLabel = label;
             invalidate();
         }
+    }
+
+    /** the item in the middle of the screen, given the first visible one */
+    static int midScreenIndex(int firstVisible, int visibleCount, int total) {
+        if (total <= 0) return 0;
+        int mid = firstVisible + Math.max(0, visibleCount / 2);
+        return Math.max(0, Math.min(total - 1, mid));
     }
 
     /** index the handle currently points at */
@@ -166,15 +176,20 @@ public class FastScrollOverlay extends View {
         canvas.drawRoundRect(mHandleRect, 6 * mDensity, 6 * mDensity, mHandleBorder);
 
         if (mLabel.length() > 0) {
-            float textWidth = mLabelText.measureText(mLabel);
             float pad = 8 * mDensity;
             float right = mHandleRect.left - 8 * mDensity;
+            // long names would run off the left edge at this font size: shorten in the
+            // middle so both the folder and the file extension stay readable
+            float maxTextWidth = Math.max(0, right - 2 * pad - 8 * mDensity);
+            String text = TextUtils.ellipsize(mLabel, mLabelText, maxTextWidth,
+                    TextUtils.TruncateAt.MIDDLE).toString();
+            float textWidth = mLabelText.measureText(text);
             float left = right - textWidth - 2 * pad;
             float centreY = top + mHandleHeight / 2f;
             float boxTop = centreY - (mLabelText.getTextSize() + 2 * pad) / 2f;
             float boxBottom = boxTop + mLabelText.getTextSize() + 2 * pad;
             canvas.drawRoundRect(new RectF(left, boxTop, right, boxBottom), 6 * mDensity, 6 * mDensity, mLabelBg);
-            canvas.drawText(mLabel, left + pad, boxBottom - pad - mLabelText.descent(), mLabelText);
+            canvas.drawText(text, left + pad, boxBottom - pad - mLabelText.descent(), mLabelText);
         }
     }
 
@@ -191,7 +206,10 @@ public class FastScrollOverlay extends View {
                 mRatio = Math.max(0f, Math.min(1f, (event.getY() - mHandleHeight / 2f) / travel));
                 int index = indexForRatio(mRatio);
                 mList.setSelection(index);
-                setLabelFor(index, mList.getCount());
+                // setSelection puts index in the top row: label the photo mid-screen, as
+                // scrolling does, not the one at the top
+                setLabelFor(midScreenIndex(index, mList.getChildCount(), mList.getCount()),
+                        mList.getCount());
                 invalidate();
                 return true;
             case MotionEvent.ACTION_UP:

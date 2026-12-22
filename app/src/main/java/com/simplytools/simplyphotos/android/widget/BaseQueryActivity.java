@@ -299,7 +299,6 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         }
 
         public void setSortID(int sortID) {
-            com.simplytools.simplyphotos.Global.currentSortID = sortID;
             if (sortID == mCurrentSortID) {
                 mCurrentSortAscending = !mCurrentSortAscending;
             } else {
@@ -618,6 +617,11 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
     }
 
     abstract protected void defineDirectoryNavigation(IDirectory directoryRoot);
+
+    /** the sort order the gallery content is loaded with, one of the FotoSql.SORT_BY_xxx values */
+    public int getCurrentSortID() {
+        return mGalleryQueryParameter.getCurrentSortID();
+    }
 
     private void openLatLonPicker(SelectedItems selectedItems) {
         this.mGalleryQueryParameter.mCurrentSubFilterMode = BaseQueryActivity.GalleryQueryParameter.SUB_FILTER_MODE_GEO;

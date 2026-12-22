@@ -394,9 +394,9 @@ public class SettingsActivity extends PreferenceActivity {
         setLanguage(languageKey);
 
         setUserTheme(UserTheme.getThemeKey(this));
-        AboutDialogPreference about =
-                (AboutDialogPreference) findPreference("about");
-        about.setTitle(AboutDialogPreference.getAboutTitle(this));
+        // "about" is a plain Preference that opens AboutActivity, not an AboutDialogPreference
+        Preference about = findPreference("about");
+        if (about != null) about.setTitle(AboutDialogPreference.getAboutTitle(this));
     }
 
     private void setUserTheme(String newValue) {

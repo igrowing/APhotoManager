@@ -699,6 +699,20 @@ public class FotoSql extends FotoSqlBase {
 
     }
 
+    /**
+     * Selects column unless the query already does (directly or as an alias). Sorting by a
+     * column also selects it, so the gallery's fast-scroll label can show the sort value.
+     */
+    static void addColumnIfMissing(QueryParameter query, String column) {
+        final String[] columns = query.toColumns();
+        // no columns means "select *": the column is already there, adding one would narrow it
+        if (columns == null) return;
+        for (String existing : columns) {
+            if (existing.equals(column) || existing.endsWith(" " + column)) return;
+        }
+        query.addColumn(column);
+    }
+
     public static QueryParameter setSort(QueryParameter result, int sortID, boolean ascending) {
         String asc = (ascending) ? " asc" : " desc";
         result.replaceOrderBy();
@@ -708,6 +722,7 @@ public class FotoSql extends FotoSqlBase {
                 return result.replaceOrderBy(SQL_COL_DATE_TAKEN + asc);
 
             case SORT_BY_MODIFICATION:
+                addColumnIfMissing(result, SQL_COL_LAST_MODIFIED);
                 return result.replaceOrderBy(SQL_COL_LAST_MODIFIED + asc);
 
             case SORT_BY_NAME_OLD:
@@ -715,9 +730,11 @@ public class FotoSql extends FotoSqlBase {
                 return result.replaceOrderBy(SQL_COL_PATH + asc);
 
             case SORT_BY_RATING:
+                addColumnIfMissing(result, SQL_COL_EXT_RATING);
                 return result.replaceOrderBy(SQL_COL_EXT_RATING  + asc, SQL_COL_DATE_TAKEN + asc);
 
             case SORT_BY_FILE_LEN:
+                addColumnIfMissing(result, SQL_COL_SIZE);
                 return result.replaceOrderBy(SQL_COL_SIZE + asc);
 
             case SORT_BY_WIDTH:
@@ -725,6 +742,8 @@ public class FotoSql extends FotoSqlBase {
 
             case SORT_BY_LOCATION_OLD:
             case SORT_BY_LOCATION:
+                addColumnIfMissing(result, SQL_COL_LAT);
+                addColumnIfMissing(result, SQL_COL_LON);
                 return result.replaceOrderBy(SQL_COL_GPS + asc, SQL_COL_LAT + asc);
             case SORT_BY_NAME_LEN_OLD:
             case SORT_BY_NAME_LEN:
@@ -1047,6 +1066,12 @@ public class FotoSql extends FotoSqlBase {
         // return deleteMedia("delete without path (_data = null)", context, wherePathIsNull.toAndroidWhere(), null, false);
 
         SelectedFiles filesWitoutPath = getSelectedfiles(wherePathIsNull, FotoSql.SQL_COL_PATH, VISIBILITY.PRIVATE_PUBLIC);
+        if (filesWitoutPath == null) {
+            // the query failed (already logged by getSelectedfiles): this is housekeeping run
+            // from Application.onCreate, so skip it instead of crashing every app start
+            Log.w(FotoSql.LOG_TAG, "deleteMediaWithNullPath: query failed, nothing deleted");
+            return 0;
+        }
         String pksAsString = filesWitoutPath.toIdString();
         if ((pksAsString != null) && (pksAsString.length() > 0)) {
             QueryParameter whereInIds = new QueryParameter();

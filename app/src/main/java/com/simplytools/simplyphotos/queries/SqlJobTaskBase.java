@@ -68,6 +68,15 @@ public abstract class SqlJobTaskBase extends AsyncTask<QueryParameter, Integer, 
             cursor = FotoSql.getMediaDBApi().createCursorForQuery(
                     null, "SqlJobTask",
                     query, null, null);
+            if (cursor == null) {
+                // the repository already logged why the query was rejected; a background
+                // maintenance job must not take the whole app down with it
+                Log.e(Global.LOG_CONTEXT, mDebugPrefix + "query failed, nothing processed: " + query);
+                if (this.mStatus != null) {
+                    this.mStatus.append("\nquery failed, nothing processed:\n\t").append(query.toSqlString());
+                }
+                return this.mSelectedItems;
+            }
 
             int itemCount = cursor.getCount();
             final int expectedCount = itemCount + itemCount;

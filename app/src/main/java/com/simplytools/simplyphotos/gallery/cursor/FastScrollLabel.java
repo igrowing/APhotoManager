@@ -60,13 +60,43 @@ public class FastScrollLabel {
             }
             case FotoSql.SORT_BY_NAME:
             case FotoSql.SORT_BY_NAME_LEN:
-                return DBUtils.getString(cursor, FotoSql.SQL_COL_DISPLAY_TEXT, "");
+                return folderAndFileName(DBUtils.getString(cursor, FotoSql.SQL_COL_PATH, null));
+            case FotoSql.SORT_BY_RATING: {
+                int index = cursor.getColumnIndex(FotoSql.SQL_COL_EXT_RATING);
+                if ((index < 0) || cursor.isNull(index)) return "";
+                return stars(cursor.getInt(index));
+            }
+            case FotoSql.SORT_BY_MODIFICATION: {
+                // MediaStore keeps date_modified in seconds
+                long modified = DBUtils.getLong(cursor, FotoSql.SQL_COL_LAST_MODIFIED, 0);
+                if (modified <= 0) return "";
+                return DATE.format(new Date(modified * 1000L));
+            }
             default: {
                 long taken = DBUtils.getLong(cursor, FotoSql.SQL_COL_DATE_TAKEN, 0);
                 if (taken <= 0) return "";
                 return DATE.format(new Date(taken));
             }
         }
+    }
+
+    private static final int MAX_RATING = 5;
+
+    /** "★★★☆☆" for 3 of 5 */
+    static String stars(int rating) {
+        int r = Math.max(0, Math.min(MAX_RATING, rating));
+        StringBuilder sb = new StringBuilder(MAX_RATING);
+        for (int i = 0; i < MAX_RATING; i++) sb.append((i < r) ? '★' : '☆');
+        return sb.toString();
+    }
+
+    /** "/storage/emulated/0/DCIM/Camera/IMG_1.jpg" becomes "Camera/IMG_1.jpg" */
+    static String folderAndFileName(String path) {
+        if ((path == null) || (path.length() == 0)) return "";
+        int file = path.lastIndexOf('/');
+        if (file < 0) return path;
+        int folder = path.lastIndexOf('/', file - 1);
+        return path.substring(folder + 1);
     }
 
     /** resolves a place name in the background and caches it; null when unavailable */

@@ -71,9 +71,6 @@ public class Global {
     /** defines the [Image-View's](Image-View) timing of menu command **slideshow** */
     public static int slideshowIntervalInMilliSecs = 1500;
 
-    /** active gallery sort order, so overlays can label rows accordingly */
-    public static int currentSortID = 0;
-
     /** defines the timespan after which the [Image-View's](Image-View) ActionBar is hidden */
     public static int actionBarHideTimeInMilliSecs = 2000;
 

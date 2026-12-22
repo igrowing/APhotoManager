@@ -39,7 +39,8 @@ public class AboutActivity extends Activity {
         setTitle(getString(R.string.about_summary, getString(R.string.version_postfix)));
 
         WebView webView = (WebView) findViewById(R.id.about_webview);
-        webView.loadData(buildAboutHtml(), "text/html; charset=utf-8", "UTF-8");
+        // loadData() would cut the page at the first "#" (e.g. in &#39;): it is read as a url fragment
+        webView.loadDataWithBaseURL(null, buildAboutHtml(), "text/html", "UTF-8", null);
 
         ((TextView) findViewById(R.id.about_database)).setText(buildDatabaseText());
 

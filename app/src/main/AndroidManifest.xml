@@ -525,6 +525,9 @@
         <activity android:name=".SettingsActivity"
             android:exported="true"
             android:label="Settings" />
+        <!-- opened from the gallery menu and from Settings; internal only -->
+        <activity android:name=".AboutActivity"
+            android:exported="false" />
         <activity android:name=".media.PhotoPropertiesMediaDBCsvImportActivity"
             android:exported="true"
             android:label="@string/scanner_menu_title">

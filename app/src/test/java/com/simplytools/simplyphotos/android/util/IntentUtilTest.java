@@ -117,10 +117,16 @@ public class IntentUtilTest {
 
     @Test
     public void sharableUriOfExternalFileIsAContentUriOnApi24Plus() {
+        // androidx FileProvider builds its path lookup around "/" and finds no root for any
+        // file on a Windows host (probed: even a file directly below its configured root
+        // fails there), while on Android all paths are POSIX. CI runs this on Linux.
+        org.junit.Assume.assumeFalse("androidx FileProvider cannot resolve windows host paths",
+                System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win"));
+
         // android 7+ must not hand file:// uris to other apps
         Uri uri = IntentUtil.getSharableUri(
                 org.robolectric.RuntimeEnvironment.getApplication(),
-                new java.io.File("/storage/emulated/0/DCIM/a.jpg"));
+                new java.io.File(android.os.Environment.getExternalStorageDirectory(), "DCIM/a.jpg"));
 
         assertEquals("content", uri.getScheme());
         assertTrue(uri.toString().contains(".fileprovider"));

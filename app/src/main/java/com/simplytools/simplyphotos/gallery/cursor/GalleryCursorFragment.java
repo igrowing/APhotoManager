@@ -100,6 +100,7 @@ import com.simplytools.simplyphotos.lib.io.Directory;
 import com.simplytools.simplyphotos.lib.io.GalleryFilterParameter;
 import com.simplytools.simplyphotos.lib.io.IDirectory;
 import com.simplytools.simplyphotos.lib.io.IGalleryFilter;
+import com.simplytools.simplyphotos.android.widget.BaseQueryActivity;
 import com.simplytools.simplyphotos.lib.io.ListUtils;
 import com.simplytools.simplyphotos.lib.io.PhotoAutoprocessingDto;
 import com.simplytools.simplyphotos.lib.io.StringUtils;
@@ -146,7 +147,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private HorizontalScrollView mParentPathBarScroller;
     private LinearLayout mParentPathBar;
 
-    // private HorizontalScrollView mChildPathBarScroller;
+    private HorizontalScrollView mChildPathBarScroller;
     private LinearLayout mChildPathBar;
 
     // for debugging
@@ -161,7 +162,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private GalleryCursorAdapterFromArray mAdapter = null;
     private FastScrollOverlay mFastScroll = null;
     /** sort value per row, in the same order as the adapter, built once per query */
-    private String[] mFastScrollLabels = null;
+    private final FastScrollLabelCache mFastScrollLabels = new FastScrollLabelCache();
     private int mGridCellSpacing = -1;
 
     private OnGalleryInteractionListener mGalleryListener;
@@ -416,7 +417,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         this.mParentPathBarScroller = (HorizontalScrollView) result.findViewById(R.id.parent_scroller);
 
         this.mChildPathBar = (LinearLayout) result.findViewById(R.id.child_owner);
-        // this.mChildPathBarScroller = (HorizontalScrollView) result.findViewById(R.id.child_scroller);
+        this.mChildPathBarScroller = (HorizontalScrollView) result.findViewById(R.id.child_scroller);
 
         reloadDirGuiIfAvailable("onCreateView");
 
@@ -463,41 +464,22 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     }
 
     private String labelForFastScroll(int index) {
-        if ((mFastScrollLabels == null) || (index >= mFastScrollLabels.length)) {
-            rebuildFastScrollLabels();
-        }
-        String[] labels = mFastScrollLabels;
-        if ((labels != null) && (index >= 0) && (index < labels.length)
-                && (labels[index] != null) && (labels[index].length() > 0)) {
-            return labels[index];
-        }
+        final Cursor cursor = (mAdapter == null) ? null : mAdapter.getCursor();
+        String label = mFastScrollLabels.get(getActivity(), cursor, currentSortId(), index);
+        if ((label != null) && (label.length() > 0)) return label;
         // fallback so the label is never blank while scrolling
         int total = (mAdapter == null) ? 0 : mAdapter.getCount();
         return (index + 1) + " / " + total;
     }
 
-    /** formats the sort value of every row once, so dragging costs no queries */
-    private void rebuildFastScrollLabels() {
-        mFastScrollLabels = null;
+    /** the sort the gallery is currently loaded with, as chosen in (or restored by) the activity */
+    private int currentSortId() {
         final Activity activity = getActivity();
-        final Cursor cursor = (mAdapter == null) ? null : mAdapter.getCursor();
-        if ((activity == null) || (cursor == null)) return;
-
-        final int count = mAdapter.getCount();
-        final int sortId = (Global.currentSortID != 0) ? Global.currentSortID : FotoSql.SORT_BY_DATE;
-        final String[] labels = new String[count];
-        final int previous = cursor.getPosition();
-        try {
-            for (int i = 0; i < count; i++) {
-                if (!cursor.moveToPosition(i)) break;
-                labels[i] = FastScrollLabel.format(activity, cursor, sortId);
-            }
-        } catch (RuntimeException ignored) {
-            // cursor closed while building: keep what we have
-        } finally {
-            try { cursor.moveToPosition(previous); } catch (RuntimeException ignored) { }
+        if (activity instanceof BaseQueryActivity) {
+            int sortId = ((BaseQueryActivity) activity).getCurrentSortID();
+            if (sortId != IGalleryFilter.SORT_BY_NONE) return sortId;
         }
-        mFastScrollLabels = labels;
+        return FotoSql.SORT_BY_DATE;
     }
 
     @Override
@@ -770,7 +752,15 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                     mChildPathBar.addView(button);
                 }
             }
+            showOnlyIfFilled(mParentPathBarScroller, mParentPathBar);
+            showOnlyIfFilled(mChildPathBarScroller, mChildPathBar);
         }
+    }
+
+    /** an empty path bar must not take space between the app bar and the photos */
+    static void showOnlyIfFilled(View bar, ViewGroup buttons) {
+        if ((bar == null) || (buttons == null)) return;
+        bar.setVisibility((buttons.getChildCount() > 0) ? View.VISIBLE : View.GONE);
     }
 
     private Button createPathButton(IDirectory currentDir) {
@@ -1566,6 +1556,7 @@ showActivity(String debugContext, Activity context,
             mLastVisiblePosition = mGalleryView.getLastVisiblePosition();
 
             mAdapter.swapCursor(null);
+            mFastScrollLabels.clear();
             notifyPhotoChanged();
         }
 

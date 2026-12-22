@@ -31,6 +31,7 @@ import android.provider.MediaStore;
 import android.util.Log;
 
 import java.sql.Date;
+import java.util.Arrays;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.Global;
@@ -446,6 +447,21 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 .addFrom(SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME)
                 .addWhere(FILTER_EXPR_AFFECTED_FILES);
 
+        /**
+         * Legacy image/video columns that newer MediaStore versions (seen on API 37) reject in a
+         * MediaStore.Files projection. The app keeps rating, description and tags in them; when
+         * they are rejected the copy leaves them NULL and the media scanner fills them from
+         * the photos' EXIF/XMP.
+         */
+        private static final String[] LEGACY_MEDIA_COLUMNS = new String[]{
+                SQL_COL_EXT_RATING, SQL_COL_EXT_DESCRIPTION, SQL_COL_EXT_TAGS};
+
+        private static final QueryParameter queryGetAllColumnsWithoutLegacy = new QueryParameter()
+                .setID(QUERY_TYPE_UNDEFINED)
+                .addColumn(ColumnLayoutCursor.without(USED_MEDIA_COLUMNS, LEGACY_MEDIA_COLUMNS))
+                .addFrom(SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME)
+                .addWhere(FILTER_EXPR_AFFECTED_FILES);
+
         private static boolean isLomg(int index) {
             return index >= intMin && index <= intMax;
         }
@@ -566,12 +582,14 @@ public class MediaDBRepository implements IMediaRepositoryApi {
             java.util.Date startTime = new java.util.Date();
 
             QueryParameter query = queryGetAllColumns;
+            QueryParameter queryWithoutLegacy = queryGetAllColumnsWithoutLegacy;
             long _lastUpdate = (lastUpdate != null) ? (lastUpdate.getTime() / 1000L) : 0L;
 
             if (_lastUpdate != 0) {
                 query = new QueryParameter().getFrom(queryGetAllColumns);
                 FotoSql.addWhereDateModifiedMinMax(query, _lastUpdate, 0);
-                // FotoSql.createCursorForQuery()
+                queryWithoutLegacy = new QueryParameter().getFrom(queryGetAllColumnsWithoutLegacy);
+                FotoSql.addWhereDateModifiedMinMax(queryWithoutLegacy, _lastUpdate, 0);
             }
             Cursor c = null;
             SQLiteStatement sqlInsert = null;
@@ -592,6 +610,15 @@ public class MediaDBRepository implements IMediaRepositoryApi {
 
                 c = MediaContentproviderRepositoryImpl.createCursorForQuery(null, "updateMedaiCopy-source", context,
                         query, null, null);
+                if (c == null) {
+                    // newer MediaStore rejects the legacy columns: copy without them, padded
+                    // back to the column layout the bind loops below expect
+                    Log.w(LOG_TAG, "updateMedaiCopy: retrying without legacy columns "
+                            + Arrays.toString(LEGACY_MEDIA_COLUMNS));
+                    c = MediaContentproviderRepositoryImpl.createCursorForQuery(null,
+                            "updateMedaiCopy-source-without-legacy", context, queryWithoutLegacy, null, null);
+                    if (c != null) c = new ColumnLayoutCursor(c, USED_MEDIA_COLUMNS);
+                }
                 if (c == null) {
                     // The media provider rejected the source query: no storage access yet at
                     // startup, or a query it no longer allows. Keep whatever the local db

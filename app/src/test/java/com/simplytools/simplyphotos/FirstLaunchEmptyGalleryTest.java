@@ -76,6 +76,12 @@ public class FirstLaunchEmptyGalleryTest {
                 Manifest.permission.WRITE_EXTERNAL_STORAGE);
     }
 
+    @org.junit.After
+    public void forgetSharedDatabase() {
+        // the app keeps its database in a static: do not leak it into the next test
+        com.simplytools.simplyphotos.queries.DatabaseHelper.resetForTests();
+    }
+
     @Test
     public void firstLaunch_galleryIsEmptyUntilTheMediaDbIsRebuilt() {
         // the reported bug: MediaStore has the photos, the gallery still shows nothing

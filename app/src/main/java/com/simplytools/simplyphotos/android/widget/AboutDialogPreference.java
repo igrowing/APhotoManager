@@ -96,7 +96,8 @@ public class AboutDialogPreference extends DialogPreference {
 
         // Fix for "Wrong charset in serbian translations" https://github.com/k3b/LocationMapViewer/issues/5
         // (for android 4.x) see http://stackoverflow.com/questions/4933069/android-webview-with-garbled-utf-8-characters
-        wv.loadData(html, "text/html; charset=utf-8", "UTF-8");
+        // loadData() would cut the page at the first "#" (e.g. in &#39;): it is read as a url fragment
+        wv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         wv.setVerticalScrollBarEnabled(true);
 
         wv.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);

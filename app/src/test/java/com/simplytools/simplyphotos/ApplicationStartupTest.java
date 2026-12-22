@@ -40,6 +40,12 @@ import com.simplytools.simplyphotos.android.util.StorageAccess;
 @RunWith(RobolectricTestRunner.class)
 public class ApplicationStartupTest {
 
+    @org.junit.After
+    public void forgetSharedDatabase() {
+        // the app keeps its database in a static: do not leak it into the next test
+        com.simplytools.simplyphotos.queries.DatabaseHelper.resetForTests();
+    }
+
     @Test
     @Config(sdk = 29) // android 10
     public void startsOnAndroid10() {

@@ -38,3 +38,10 @@ build
 *.keystore
 *.jks
 ship_apk.bat
+
+# local tool settings and secrets that must never be committed
+.claude/
+*.pem
+*.p12
+.env*
+keystore.properties
