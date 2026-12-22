@@ -28,6 +28,7 @@ import android.content.Intent;
 import android.content.Loader;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -66,7 +67,6 @@ import com.simplytools.simplyphotos.tagDB.TagSql;
 import com.simplytools.simplyphotos.tagDB.TagTask;
 import com.simplytools.simplyphotos.tagDB.TagsPickerFragment;
 import com.simplytools.simplyphotos.android.util.AndroidFileCommands;
-import com.simplytools.simplyphotos.android.util.FileManagerUtil;
 import com.simplytools.simplyphotos.android.util.IntentUtil;
 import com.simplytools.simplyphotos.android.util.OsUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
@@ -199,7 +199,9 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 mActionBarShownAtTapDown = (downBar != null) && downBar.isShowing();
                 mTapDownX = ev.getX();
                 mTapDownY = ev.getY();
-                mTapCandidate = true;
+                // a touch on the app bar belongs to the bar, not to the photo
+                VideoPageController video = (mAdapter != null) ? mAdapter.getPrimaryVideo() : null;
+                mTapCandidate = !isOnActionBar(ev) && ((video == null) || !video.isOnControls(ev.getRawX(), ev.getRawY()));
                 break;
             case MotionEvent.ACTION_MOVE:
                 // a swipe belongs to the pager, not to us
@@ -213,6 +215,16 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 break;
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    /** true if the touch is on the visible app bar (it floats over the photo) */
+    private boolean isOnActionBar(MotionEvent ev) {
+        // the framework ActionBar has no public view accessor: look its container up by resource id
+        int barId = getResources().getIdentifier("action_bar_container", "id", "android");
+        View bar = (barId != 0) ? getWindow().getDecorView().findViewById(barId) : null;
+        if ((bar == null) || (bar.getVisibility() != View.VISIBLE)) return false;
+        Rect barBounds = new Rect();
+        return bar.getGlobalVisibleRect(barBounds) && barBounds.contains((int) ev.getRawX(), (int) ev.getRawY());
     }
 
     private void onPhotoTapped() {
@@ -326,6 +338,15 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             }
 
             mViewPager.setAdapter(mAdapter);
+            mAdapter.setVideoListener(new VideoPageController.Listener() {
+                @Override
+                public void onVideoEnded(VideoPageController video) {
+                    if (mSlideShowStarted) {
+                        onSlideShowNext();
+                        scheduleNextSlide();
+                    }
+                }
+            });
 
             mViewPager.setOnInterceptTouchEvent(new View.OnClickListener() {
                 @Override
@@ -436,7 +457,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         public void handleMessage(Message m) {
             if (mSlideShowStarted) {
                 onSlideShowNext();
-                sendMessageDelayed(Message.obtain(this, SLIDESHOW_HANDLER_ID), Global.slideshowIntervalInMilliSecs);
+                scheduleNextSlide();
             }
         }
     };
@@ -723,13 +744,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         } else {
             getMenuInflater().inflate(R.menu.menu_image_detail, menu);
             getMenuInflater().inflate(R.menu.menu_image_commands, menu);
-            MenuItem item = menu.findItem(R.id.cmd_filemanager);
-            final boolean hasShowInFilemanager = FileManagerUtil.hasShowInFilemanager(this, "/a/b/");
-            if ((item != null) && !hasShowInFilemanager) {
-                // no filemanager installed
-                item.setVisible(false);
-            }
-
             Global.fixMenu(this, menu);
         }
         mMenuSlideshow = menu.findItem(R.id.action_slideshow);
@@ -885,9 +899,10 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         if (mViewPager != null) {
             mViewPager.setLocked(start);
             if (start != mSlideShowStarted) {
+                mAdapter.setAutoPlayVideos(start);
                 if (start) {
                     onSlideShowNext();
-                    mSlideShowTimer.sendMessageDelayed(Message.obtain(mSlideShowTimer, SLIDESHOW_HANDLER_ID), Global.slideshowIntervalInMilliSecs);
+                    scheduleNextSlide();
                 } else {
                     mSlideShowTimer.removeMessages(SLIDESHOW_HANDLER_ID);
                 }
@@ -899,6 +914,16 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 if (mMenuSlideshow != null) mMenuSlideshow.setChecked(start);
             }
         }
+    }
+
+    /**
+     * Photos stay for the slideshow interval. A video is not limited by it: it plays to its
+     * end and then the video listener moves the slideshow on.
+     */
+    private void scheduleNextSlide() {
+        if ((mSlideShowTimer == null) || mAdapter.isVideo(mViewPager.getCurrentItem())) return;
+        mSlideShowTimer.sendMessageDelayed(Message.obtain(mSlideShowTimer, SLIDESHOW_HANDLER_ID),
+                Global.slideshowIntervalInMilliSecs);
     }
 
     private void onSlideShowNext() {
@@ -937,11 +962,9 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             // Handle presses on the action bar items
             switch (menuItem.getItemId()) {
 
-                case R.id.action_view_context_mode:
-                    pickContextDefinition();
-                    break;
-                case R.id.cmd_filemanager:
-                    FileManagerUtil.showInFilemanager(this, getCurrentDir());
+                case R.id.cmd_details:
+                    reloadContext = false;
+                    PhotoDetailsDialog.show(this, getCurrentFilePath());
                     break;
 
 
@@ -1267,11 +1290,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     @Override
     public String toString() {
         return mDebugPrefix + this.mAdapter;
-    }
-
-    /** #70: Gui: Choose ExtraDetail definition */
-    private void pickContextDefinition() {
-        getOrCreateContextTextController().onLoadFromQuestion();
     }
 
     /** #70: handles ExtraDetail definition */

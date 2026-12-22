@@ -94,7 +94,7 @@ Note menu_gallery_non_multiselect-seachbar and menu_gallery_non_multiselect are 
     <item android:id="@+id/cmd_about"
         android:title="@string/about_summary"
         android:visible="true"
-        android:orderInCategory="10000"
+        android:orderInCategory="100000"
         android:showAsAction="never" />
 
 </menu>

@@ -52,6 +52,7 @@ import com.simplytools.simplyphotos.android.util.MenuUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.ResourceUtils;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesBulkUpdateService;
+import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
 
 /**
  * Adapter for androidx.viewpager.widget.ViewPager that allows swiping next/previous image.<br>
@@ -79,6 +80,31 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     private Menu mMenu = null;
 
     private ImageButtonControllerImpl mImageButtonController = null;
+
+    /** the video of the page that is currently shown, null if that page is a photo */
+    private VideoPageController mPrimaryVideo = null;
+    private boolean mAutoPlayVideos = false;
+    private VideoPageController.Listener mVideoListener = null;
+
+    /** if true a video starts playing as soon as its page becomes the current one (slideshow) */
+    public void setAutoPlayVideos(boolean autoPlay) {
+        mAutoPlayVideos = autoPlay;
+    }
+
+    /** notified when a video played to its end or failed */
+    public void setVideoListener(VideoPageController.Listener listener) {
+        mVideoListener = listener;
+    }
+
+    /** true if the page at position shows a video */
+    public boolean isVideo(int position) {
+        return PhotoPropertiesUtil.isVideo(getFullFilePath(position));
+    }
+
+    /** the video of the current page or null */
+    public VideoPageController getPrimaryVideo() {
+        return mPrimaryVideo;
+    }
 
     public ImagePagerAdapterFromCursor(final Activity context, String name) {
         mActivity = context;
@@ -263,6 +289,10 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     protected View createViewWithContent(int position, ViewGroup container, String fullPhotoPath, String debugContext, int size) {
         final Context context = container.getContext();
 
+        if (PhotoPropertiesUtil.isVideo(fullPhotoPath)) {
+            return createVideoPage(container, fullPhotoPath);
+        }
+
         final boolean useLayout=true;
 
         LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -331,6 +361,20 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
         return root;
     }
 
+    @NonNull
+    private View createVideoPage(ViewGroup container, String fullPhotoPath) {
+        LayoutInflater inflater = LayoutInflater.from(container.getContext());
+        View root = inflater.inflate(R.layout.pager_item_video, container, false);
+        root.setTag(new VideoPageController(root, fullPhotoPath, new VideoPageController.Listener() {
+            @Override
+            public void onVideoEnded(VideoPageController video) {
+                if ((mVideoListener != null) && (video == mPrimaryVideo)) mVideoListener.onVideoEnded(video);
+            }
+        }));
+        container.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        return root;
+    }
+
     private void setImageFromThumbnail(PhotoViewEx photoView, File imageFile) {
         /** k3b 20150913 #10: Faster initial loading: initially the view is loaded with low res image.
          * on first zoom it is reloaded with this uri */
@@ -353,6 +397,11 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     @Override
     public void destroyItem(ViewGroup container, int position, Object object) {
         if (Global.debugEnabledViewItem) Log.i(Global.LOG_CONTEXT, mDebugPrefix + "destroyItem(#" + position +") " + object);
+        if (((View) object).getTag() instanceof VideoPageController) {
+            VideoPageController video = (VideoPageController) ((View) object).getTag();
+            video.release();
+            if (video == mPrimaryVideo) mPrimaryVideo = null;
+        }
         container.removeView((View) object);
         GarbageCollector.freeMemory((View) object); // to reduce memory leaks
     }
@@ -385,7 +434,14 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     public void setPrimaryItem(ViewGroup container, int position, Object object) {
         super.setPrimaryItem(container, position, object);
         this.mActivity.setTitle(this.getPageTitle(position));
-        if (object != null) {
+        VideoPageController video = (object != null) && (((View) object).getTag() instanceof VideoPageController)
+                ? (VideoPageController) ((View) object).getTag() : null;
+        if ((mPrimaryVideo != null) && (mPrimaryVideo != video)) mPrimaryVideo.stop();
+        boolean changed = (video != mPrimaryVideo);
+        mPrimaryVideo = video;
+        if (video != null) {
+            if (changed && mAutoPlayVideos) video.play();
+        } else if (object != null) {
             mImageButtonController.create((ImageButton) ((View) object).findViewById(R.id.cmd_any));
         }
     }

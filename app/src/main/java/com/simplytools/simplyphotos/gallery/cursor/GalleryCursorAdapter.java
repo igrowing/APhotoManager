@@ -44,6 +44,7 @@ import com.simplytools.simplyphotos.imagedetail.HugeImageLoader;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.android.util.DBUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
+import com.simplytools.simplyphotos.android.util.VideoFrames;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedFiles;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedItems;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
@@ -188,13 +189,20 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
                     DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0),
                     DBUtils.getInt(cursor, FotoSql.SQL_COL_ORIENTATION, 0));
 
+            final boolean isVideo = PhotoPropertiesUtil.isVideo(uri);
+            holder.videoBadge.setVisibility(isVideo ? View.VISIBLE : View.GONE);
+
             Bitmap cached = sCellCache.get(imageID);
             if (cached != null) {
                 holder.image.setRotation(rotationAngle);
                 holder.image.setImageBitmap(cached);
             } else {
                 holder.image.setRotation(0);
-                ThumbNailUtils.getThumb(uri, holder.image);
+                if (isVideo) {
+                    holder.image.setImageDrawable(null);
+                } else {
+                    ThumbNailUtils.getThumb(uri, holder.image);
+                }
 
                 if (!mScrolling) {
                     final long requestedId = imageID;
@@ -204,8 +212,9 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
                         sDecodePool.execute(new Runnable() {
                             @Override
                             public void run() {
-                                final Bitmap decoded = HugeImageLoader.loadImage(
-                                        new File(requestedPath), CELL_SIZE, CELL_SIZE);
+                                final Bitmap decoded = isVideo
+                                        ? VideoFrames.loadFrame(requestedPath, CELL_SIZE)
+                                        : HugeImageLoader.loadImage(new File(requestedPath), CELL_SIZE, CELL_SIZE);
                                 if (decoded == null) return;
                                 sCellCache.put(requestedId, decoded);
                                 sUiHandler.post(new Runnable() {
@@ -252,6 +261,7 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
         final public ImageView image;
         final public ImageView icon;
+        final public ImageView videoBadge;
         final public TextView description;
 
         /** onClick add this as sql-where-filter */
@@ -270,6 +280,7 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
             this.description = (TextView) parent.findViewById(R.id.text);
             this.image = (ImageView) parent.findViewById(R.id.image);
             this.icon = (ImageView) parent.findViewById(R.id.icon);
+            this.videoBadge = (ImageView) parent.findViewById(R.id.video_badge);
         }
 
         @Override

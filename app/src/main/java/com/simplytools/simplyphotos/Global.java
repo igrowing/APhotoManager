@@ -74,6 +74,9 @@ public class Global {
     /** defines the timespan after which the [Image-View's](Image-View) ActionBar is hidden */
     public static int actionBarHideTimeInMilliSecs = 2000;
 
+    /** if true the gallery also lists and plays videos, else only photos */
+    public static boolean showVideos = true;
+
     /** space in pixels between two gallery thumbnails; 0 means thumbnails touch */
     public static int gridCellSpacing = 1;
 

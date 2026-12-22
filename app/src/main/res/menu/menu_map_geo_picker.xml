@@ -65,14 +65,6 @@
         android:showAsAction="never"
         android:title="@string/show_photo"
         android:visible="false" />
-    <item android:id="@+id/cmd_gallery" android:title="@string/show_in_gallery_menu_title"
-        android:orderInCategory="50" android:showAsAction="never" android:visible="true" />
-    <item
-        android:id="@+id/cmd_gallery_base"
-        android:orderInCategory="50"
-        android:showAsAction="never"
-        android:title="@string/show_in_gallery_menu_title"
-        android:visible="false" />
 
     <item
         android:id="@+id/cmd_show_geo_as"
@@ -87,6 +79,6 @@
     <item android:id="@+id/cmd_about"
         android:title="@string/about_summary"
         android:visible="true"
-        android:orderInCategory="10000"
+        android:orderInCategory="100000"
         android:showAsAction="never" />
 </menu>

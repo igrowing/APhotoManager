@@ -290,6 +290,18 @@ public class PhotoPropertiesUtil {
     }
     */
 
+    private static final String[] VIDEO_EXTENSIONS = {".mp4", ".m4v", ".3gp", ".3gpp", ".webm", ".mkv", ".mov", ".avi"};
+
+    /** return true if path has the extension of a common video file */
+    public static boolean isVideo(String path) {
+        if (path == null) return false;
+        String lcPath = path.toLowerCase();
+        for (String extension : VIDEO_EXTENSIONS) {
+            if (lcPath.endsWith(extension)) return true;
+        }
+        return false;
+    }
+
     /** return true if path is "*.jp(e)g" */
     public static boolean isImage(String path, int imageTypeFlags) {
         if (path == null) return false;

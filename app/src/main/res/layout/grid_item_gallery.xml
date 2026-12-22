@@ -32,6 +32,15 @@
         android:scaleType="centerCrop" />
 
     <ImageView
+        android:id="@+id/video_badge"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|start"
+        android:background="@color/image_label_background"
+        android:src="@android:drawable/ic_media_play"
+        android:visibility="gone" />
+
+    <ImageView
         android:id="@+id/icon"
         android:layout_width="@dimen/grid_cell_icon_width"
         android:gravity="top|start"

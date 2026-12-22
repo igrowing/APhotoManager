@@ -36,4 +36,12 @@
         <item name="android:background">?android:attr/selectableItemBackground</item>
     </style>
 
+
+    <!-- icon buttons of the paused video's control bar -->
+    <style name="VideoControlButton">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:scaleType">center</item>
+    </style>
 </resources>

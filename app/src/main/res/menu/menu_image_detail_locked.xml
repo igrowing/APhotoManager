@@ -39,6 +39,6 @@
     <item android:id="@+id/cmd_about"
         android:title="@string/about_summary"
         android:visible="true"
-        android:orderInCategory="10001"
+        android:orderInCategory="100000"
         android:showAsAction="never" />
 </menu>

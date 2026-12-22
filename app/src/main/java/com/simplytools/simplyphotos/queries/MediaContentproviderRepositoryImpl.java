@@ -65,13 +65,14 @@ public class MediaContentproviderRepositoryImpl {
             CancellationSignal cancellationSignal, final String... sqlSelectColums) {
         ContentResolver resolver = context.getContentResolver();
         Cursor query = null;
+        final String sqlWhere = FotoSql.includeVideos(sqlWhereStatement, Global.showVideos);
 
         Exception excpetion = null;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                query = resolver.query(Uri.parse(from), sqlSelectColums, sqlWhereStatement, sqlWhereParameters, sqlSortOrder, cancellationSignal);
+                query = resolver.query(Uri.parse(from), sqlSelectColums, sqlWhere, sqlWhereParameters, sqlSortOrder, cancellationSignal);
             } else {
-                query = resolver.query(Uri.parse(from), sqlSelectColums, sqlWhereStatement, sqlWhereParameters, sqlSortOrder);
+                query = resolver.query(Uri.parse(from), sqlSelectColums, sqlWhere, sqlWhereParameters, sqlSortOrder);
             }
         } catch (Exception ex) {
             excpetion = ex;

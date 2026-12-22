@@ -158,6 +158,27 @@ public class FotoSql extends FotoSqlBase {
     protected static final String FILTER_EXPR_PUBLIC
             = "(" + SQL_COL_EXT_MEDIA_TYPE + " = " + MEDIA_TYPE_IMAGE + ")";
 
+    /** media type of videos in the MediaStore */
+    public static final int MEDIA_TYPE_VIDEO = MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO;   // 3
+
+    private static final String FILTER_EXPR_PRIVATE_PUBLIC_WITH_VIDEO
+            = "(" + SQL_COL_EXT_MEDIA_TYPE + " in (" + MEDIA_TYPE_IMAGE_PRIVATE + "," + MEDIA_TYPE_IMAGE
+            + "," + MEDIA_TYPE_VIDEO + "))";
+    private static final String FILTER_EXPR_PUBLIC_WITH_VIDEO
+            = "(" + SQL_COL_EXT_MEDIA_TYPE + " in (" + MEDIA_TYPE_IMAGE + "," + MEDIA_TYPE_VIDEO + "))";
+
+    /**
+     * The photo visibility filters only let photos through. This widens them to videos too, at
+     * the one place where a query is executed, so the filters keep their well known text for
+     * the code that parses them back from a query.
+     */
+    public static String includeVideos(String sqlWhere, boolean showVideos) {
+        if ((sqlWhere == null) || !showVideos) return sqlWhere;
+        return sqlWhere
+                .replace(FILTER_EXPR_PRIVATE_PUBLIC, FILTER_EXPR_PRIVATE_PUBLIC_WITH_VIDEO)
+                .replace(FILTER_EXPR_PUBLIC, FILTER_EXPR_PUBLIC_WITH_VIDEO);
+    }
+
     private static final String FILTER_EXPR_LAT_MAX = SQL_COL_LAT + " < ?";
     private static final String FILTER_EXPR_LAT_MIN = SQL_COL_LAT + " >= ?";
     private static final String FILTER_EXPR_NO_GPS = SQL_COL_LAT + " is null AND " + SQL_COL_LON + " is null";

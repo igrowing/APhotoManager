@@ -115,6 +115,7 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                                         String having, String sqlSortOrder,
                                         CancellationSignal cancellationSignal, final String... sqlSelectColums) {
         Cursor query = null;
+        sqlWhereStatement = FotoSql.includeVideos(sqlWhereStatement, Global.showVideos);
 
         Exception excpetion = null;
         try {

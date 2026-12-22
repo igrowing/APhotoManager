@@ -65,6 +65,12 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:key="gridCellSpacing"
             android:title="@string/settings_grid_cell_spacing_title" />
 
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="showVideos"
+            android:title="@string/settings_show_videos_title"
+            android:summary="@string/settings_show_videos_summary" />
+
 
 
 
