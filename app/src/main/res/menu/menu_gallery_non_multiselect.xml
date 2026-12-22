@@ -33,7 +33,7 @@ Note menu_gallery_non_multiselect-seachbar and menu_gallery_non_multiselect are 
         android:orderInCategory="0"
         android:title="@android:string/search_go"
         android:showAsAction="always|collapseActionView"
-        android:actionViewClass="de.k3b.android.widget.SearchViewWithHistory"
+        android:actionViewClass="com.simplytools.simplyphotos.android.widget.SearchViewWithHistory"
         />
     <item android:id="@+id/cmd_filter"
         android:title="@string/filter_menu_title"

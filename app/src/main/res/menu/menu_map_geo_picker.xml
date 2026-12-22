@@ -21,13 +21,13 @@
  -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:context="de.k3b.android.androFotoFinder.locationmap.MapGeoPickerActivity">
+    tools:context="com.simplytools.simplyphotos.locationmap.MapGeoPickerActivity">
     <item android:id="@+id/cmd_searchbar"
         android:icon="@android:drawable/ic_menu_search"
         android:orderInCategory="1"
         android:title="@android:string/search_go"
         android:showAsAction="always|collapseActionView"
-        android:actionViewClass="de.k3b.android.widget.SearchViewWithHistory"
+        android:actionViewClass="com.simplytools.simplyphotos.android.widget.SearchViewWithHistory"
         />
     <item android:id="@+id/cmd_select_folder"
         android:title="@string/folder_menu_title"

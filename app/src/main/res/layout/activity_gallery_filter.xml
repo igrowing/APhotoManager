@@ -60,7 +60,7 @@
         android:paddingLeft="@dimen/activity_horizontal_margin"
         android:paddingRight="@dimen/activity_horizontal_margin"
         android:paddingTop="@dimen/activity_vertical_margin"
-        tools:context="de.k3b.android.androFotoFinder.GalleryFilterActivity">
+        tools:context="com.simplytools.simplyphotos.GalleryFilterActivity">
 
         <Button
             android:id="@+id/cmd_any"

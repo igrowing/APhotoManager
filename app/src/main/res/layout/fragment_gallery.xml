@@ -25,7 +25,7 @@
    android:layout_height="match_parent"
    android:orientation="vertical">
   <!--
-  <de.k3b.android.androFotoFinder.ads.IptcView android:id="@+id/iptc"
+  <com.simplytools.simplyphotos.ads.IptcView android:id="@+id/iptc"
       android:text="iptc goes here"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"

@@ -4,7 +4,7 @@ android {
     // appXXX are defined in gradle.properties
     compileSdk = Integer.valueOf(appCompileSdkVersion)
 
-    namespace 'de.k3b.android.androFotoFinder'
+    namespace 'com.simplytools.simplyphotos'
 
     // one apk per cpu architecture, for the architectures phones actually use.
     // (the app itself is pure java today, so this is about not shipping dead weight
@@ -19,10 +19,9 @@ android {
     }
 
     defaultConfig {
-        // fdroid-release 'de.k3b.android.androFotoFinder'
-        // main-develop-branch 'de.k3b.android.androFotoFinder.dev'
-        // applicationId 'de.k3b.android.androFotoFinder'
-        applicationId 'de.k3b.android.androFotoFinder'
+        // own id, separate from upstream APhotoManager ('de.k3b.android.androFotoFinder' on F-Droid),
+        // so both apps can be installed side by side
+        applicationId 'com.simplytools.simplyphotos'
 
         // Android 5.0 Lollipop (API 21) .. Android 15 (API 35)
         // NOTE: the old "maxSdkVersion 28" was removed. It was the reason the app

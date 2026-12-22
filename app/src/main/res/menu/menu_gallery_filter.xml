@@ -21,7 +21,7 @@
  -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:context="de.k3b.android.androFotoFinder.GalleryFilterActivity">
+    tools:context="com.simplytools.simplyphotos.GalleryFilterActivity">
 
     <item android:id="@+id/action_save_as" android:title="@string/bookmark_save_as_menu_title"
         android:orderInCategory="200" android:showAsAction="never" android:visible="true" />

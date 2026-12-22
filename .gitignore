@@ -37,3 +37,4 @@ build
 # release signing keystore (never commit a real one)
 *.keystore
 *.jks
+ship_apk.bat

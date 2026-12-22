@@ -25,13 +25,13 @@
     android:baselineAligned="false">
     <!--<fragment
         android:id="@+id/directoryFragment"
-        android:name="androFotoFinderinder.directory.DirectoryPickerFragment"
+        android:name="com.simplytools.simplyphotos.directory.DirectoryPickerFragment"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1" />-->
     <fragment
         android:id="@+id/galleryCursor"
-        android:name="de.k3b.android.androFotoFinder.gallery.cursor.GalleryCursorFragment"
+        android:name="com.simplytools.simplyphotos.gallery.cursor.GalleryCursorFragment"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="4" />

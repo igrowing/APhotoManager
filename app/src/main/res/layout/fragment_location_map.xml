@@ -22,7 +22,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="de.k3b.android.androFotoFinder.locationmap.LocationMapFragment">
+    tools:context="com.simplytools.simplyphotos.locationmap.LocationMapFragment">
     <!-- the gui -->
     <RelativeLayout
         android:id="@+id/parent_container"

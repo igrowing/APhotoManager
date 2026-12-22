@@ -17,7 +17,7 @@ tasks.register('fatJar', Jar) {
     manifest.attributes['Implementation-Title'] = 'shoexif'
     manifest.attributes['Implementation-Version'] = '1.0'
     manifest.attributes(
-            'Main-Class': 'de.k3b.ShowExif'
+            'Main-Class': 'com.simplytools.simplyphotos.showexif.ShowExif'
     )
     archiveClassifier = 'jar-with-dependencies'
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }

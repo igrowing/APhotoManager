@@ -5,7 +5,7 @@
 set -uo pipefail
 
 API="$1"
-PKG="de.k3b.android.androFotoFinder.debug"
+PKG="com.simplytools.simplyphotos.debug"
 OUT="$(pwd)/out/api$API"
 mkdir -p "$OUT"
 
@@ -45,7 +45,7 @@ echo "== recording the session"
 adb shell screenrecord --time-limit 60 --bit-rate 4000000 /sdcard/proof.mp4 &
 REC=$!
 sleep 2
-adb shell am start -n "$PKG/de.k3b.android.androFotoFinder.FotoGalleryActivity" || true
+adb shell am start -n "$PKG/com.simplytools.simplyphotos.FotoGalleryActivity" || true
 sleep 8
 adb exec-out screencap -p > "$OUT/01-gallery.png"
 adb logcat -d -v time > "$OUT/logcat.txt"
@@ -57,7 +57,7 @@ adb exec-out screencap -p > "$OUT/02-folder-picker.png"
 
 adb shell input keyevent KEYCODE_BACK || true
 sleep 1
-adb shell am start -n "$PKG/de.k3b.android.androFotoFinder.locationmap.MapGeoPickerActivity" || true
+adb shell am start -n "$PKG/com.simplytools.simplyphotos.locationmap.MapGeoPickerActivity" || true
 sleep 6
 adb exec-out screencap -p > "$OUT/03-map.png"
 adb shell input keyevent KEYCODE_BACK || true

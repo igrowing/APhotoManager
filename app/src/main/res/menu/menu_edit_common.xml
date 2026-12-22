@@ -21,7 +21,7 @@
  -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:context="de.k3b.android.androFotoFinder.GalleryFilterActivity">
+    tools:context="com.simplytools.simplyphotos.GalleryFilterActivity">
 
     <item android:id="@+id/cmd_ok" android:title="@android:string/ok"
         android:icon="@drawable/ic_action_accept"

@@ -44,7 +44,7 @@
     <!--
       APhotoManager manages photos as real files (rename/move/copy/delete/backup/exif),
       which is only possible on android 11+ with "All files access".
-      The permission is requested at runtime, see de.k3b.android.util.StorageAccess.
+      The permission is requested at runtime, see com.simplytools.simplyphotos.android.util.StorageAccess.
     -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />

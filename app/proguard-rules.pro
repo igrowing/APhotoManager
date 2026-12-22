@@ -19,8 +19,8 @@
 -dontwarn org.xmlpull.v1.**
 -dontwarn com.caverock.androidsvg.**
 -keep class org.xmlpull.** { *; }
--keep class de.k3b.android.widget.EditTextPreferenceWithSummary { *; }
--keep class de.k3b.android.widget.SearchViewWithHistory { *; }
+-keep class com.simplytools.simplyphotos.android.widget.EditTextPreferenceWithSummary { *; }
+-keep class com.simplytools.simplyphotos.android.widget.SearchViewWithHistory { *; }
 -dontnote MobileAds
 
 # removed in org.mapsforge:mapsforge-map-android:0.10.0

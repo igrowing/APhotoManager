@@ -24,10 +24,10 @@
    xmlns:tools="http://schemas.android.com/tools"
    android:layout_width="match_parent"
    android:layout_height="match_parent"
-   tools:context="de.k3b.android.androFotoFinder.locationmap.MapGeoPickerActivity">
+   tools:context="com.simplytools.simplyphotos.locationmap.MapGeoPickerActivity">
 
   <fragment android:id="@+id/fragment_map"
-    android:name="de.k3b.android.androFotoFinder.locationmap.PickerLocationMapFragment"
+    android:name="com.simplytools.simplyphotos.locationmap.PickerLocationMapFragment"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <!--Removed ObsoleteLayoutParam: layout_weight-->
