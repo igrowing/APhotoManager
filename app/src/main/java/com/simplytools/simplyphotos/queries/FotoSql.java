@@ -894,7 +894,8 @@ public class FotoSql extends FotoSqlBase {
         Cursor c = null;
         try {
             c = mediaDBApi.createCursorForQuery(debugMessage, "execGetGeoRectangle", query, VISIBILITY.PRIVATE_PUBLIC, null);
-            if (c.moveToFirst()) {
+            // no photo with a position: min() and max() are null, which would read as 0,0
+            if (c.moveToFirst() && (c.getInt(4) > 0)) {
                 result = new GeoRectangle();
                 result.setLatitude(c.getDouble(0), c.getDouble(1));
                 result.setLogitude(c.getDouble(2), c.getDouble(3));

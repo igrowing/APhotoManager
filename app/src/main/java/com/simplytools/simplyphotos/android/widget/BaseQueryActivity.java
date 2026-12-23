@@ -25,19 +25,12 @@ import android.app.FragmentManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.TypedArray;
 import android.database.ContentObserver;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.DynamicDrawableSpan;
-import android.text.style.ImageSpan;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
@@ -309,10 +302,6 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          */
         protected int mDirQueryID = FotoSql.QUERY_TYPE_GROUP_DEFAULT;
 
-        /** shown in the sort title */
-        private static final String SORT_ARROW_ASCENDING = "\u2191";
-        private static final String SORT_ARROW_DESCENDING = "\u2193";
-
         /**
          * current sort order
          */
@@ -346,42 +335,16 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             return mCurrentSortID;
         }
 
+        public boolean isCurrentSortAscending() {
+            return mCurrentSortAscending;
+        }
+
         public void setSortID(int sortID) {
             if (sortID == mCurrentSortID) {
                 mCurrentSortAscending = !mCurrentSortAscending;
             } else {
                 mCurrentSortAscending = true;
                 mCurrentSortID = sortID;
-            }
-        }
-
-        /**
-         * "Place ↑". Display only: the saved form keeps {@link IGalleryFilter#SORT_DIRECTION_ASCENDING}
-         * so old filters, albums and settings still parse.
-         */
-        public CharSequence getSortDisplayName(Context context) {
-            String name = FotoSql.getName(context, this.mCurrentSortID) + " ";
-            SpannableString title = new SpannableString(
-                    name + ((mCurrentSortAscending) ? SORT_ARROW_ASCENDING : SORT_ARROW_DESCENDING));
-            // the arrow character is too thin to read in the app bar: draw the icon over it
-            Drawable arrow = context.getDrawable(
-                    mCurrentSortAscending ? R.drawable.ic_sort_ascending : R.drawable.ic_sort_descending);
-            if (arrow != null) {
-                arrow = arrow.mutate();
-                arrow.setTint(appBarTextColor(context));
-                arrow.setBounds(0, 0, arrow.getIntrinsicWidth(), arrow.getIntrinsicHeight());
-                title.setSpan(new ImageSpan(arrow, DynamicDrawableSpan.ALIGN_BOTTOM), name.length(),
-                        title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            return title;
-        }
-
-        private static int appBarTextColor(Context context) {
-            TypedArray a = context.obtainStyledAttributes(new int[]{android.R.attr.actionMenuTextColor});
-            try {
-                return a.getColor(0, Color.WHITE);
-            } finally {
-                a.recycle();
             }
         }
 
@@ -695,6 +658,29 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
     /** the sort order the gallery content is loaded with, one of the FotoSql.SORT_BY_xxx values */
     public int getCurrentSortID() {
         return mGalleryQueryParameter.getCurrentSortID();
+    }
+
+    /** true if the gallery content is sorted ascending by {@link #getCurrentSortID()} */
+    public boolean isCurrentSortAscending() {
+        return mGalleryQueryParameter.isCurrentSortAscending();
+    }
+
+    /** "not a sort command": no FotoSql.SORT_BY_xxx value is negative */
+    public static final int NO_SORT_COMMAND = -1;
+
+    /**
+     * @return the FotoSql.SORT_BY_xxx value that the sort menu command (menu_sort.xml) sorts by,
+     * or {@link #NO_SORT_COMMAND} if the item is no sort command
+     */
+    public static int getSortIdOfMenuItem(int menuItemId) {
+        if (menuItemId == R.id.cmd_sort_date) return FotoSql.SORT_BY_DATE;
+        if (menuItemId == R.id.cmd_sort_directory) return FotoSql.SORT_BY_NAME;
+        if (menuItemId == R.id.cmd_sort_file_len) return FotoSql.SORT_BY_FILE_LEN;
+        if (menuItemId == R.id.cmd_sort_width) return FotoSql.SORT_BY_WIDTH;
+        if (menuItemId == R.id.cmd_sort_location) return FotoSql.SORT_BY_LOCATION;
+        if (menuItemId == R.id.cmd_sort_rating) return FotoSql.SORT_BY_RATING;
+        if (menuItemId == R.id.cmd_sort_modification) return FotoSql.SORT_BY_MODIFICATION;
+        return NO_SORT_COMMAND;
     }
 
     private void openLatLonPicker(SelectedItems selectedItems) {
@@ -1144,40 +1130,19 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             case R.id.cmd_filter:
                 openFilter(" menu " + menuItem.getTitle());
                 return true;
-            case R.id.cmd_sort_date:
-                sortBy(FotoSql.SORT_BY_DATE, "sort date");
-                return true;
-            case R.id.cmd_sort_directory:
-                sortBy(FotoSql.SORT_BY_NAME, "sort dir");
-                return true;
-            case R.id.cmd_sort_file_len:
-                sortBy(FotoSql.SORT_BY_FILE_LEN, "sort size");
-                return true;
-
-            case R.id.cmd_sort_width:
-                sortBy(FotoSql.SORT_BY_WIDTH, "sort width");
-                return true;
-
-            case R.id.cmd_sort_location:
-                sortBy(FotoSql.SORT_BY_LOCATION, "sort geo");
-                return true;
-
-            case R.id.cmd_sort_rating:
-                sortBy(FotoSql.SORT_BY_RATING, "sort rating");
-                return true;
-
-            case R.id.cmd_sort_modification:
-                sortBy(FotoSql.SORT_BY_MODIFICATION, "sort modification");
-                return true;
-
             default:
+                int sortId = getSortIdOfMenuItem(menuItem.getItemId());
+                if (sortId != NO_SORT_COMMAND) {
+                    sortBy(sortId, "sort " + menuItem.getTitle());
+                    return true;
+                }
                 return super.onOptionsItemSelected(menuItem);
         }
     }
 
     /**
-     * Sorts the gallery by sortID, or flips the direction when it is already sorted so. The Sort
-     * item can sit in the app bar, where its title is only refreshed when the menu is rebuilt.
+     * Sorts the gallery by sortID, or flips the direction when it is already sorted so. The menu
+     * is prepared again, so the sort button of the gallery toolbar shows the new sort.
      */
     private void sortBy(int sortID, String why) {
         this.mGalleryQueryParameter.setSortID(sortID);

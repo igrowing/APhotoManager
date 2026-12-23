@@ -19,13 +19,16 @@
  * this program. If not, see <http://www.gnu.org/licenses/>
  */
  -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
-    android:layout_height="match_parent" android:id="@+id/root_view">
+<!-- the toolbar at the bottom lies over the gallery; the grid scrolls under it -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
     <fragment
         android:id="@+id/galleryCursor"
         android:name="com.simplytools.simplyphotos.gallery.cursor.GalleryCursorFragment"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-</LinearLayout>
+        android:layout_height="match_parent" />
+
+    <include layout="@layout/bar_gallery" />
+</FrameLayout>

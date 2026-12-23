@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- map of the gallery's photos: the map and one "my location" button in the lower right
+     corner. The OpenStreetMap attribution stays in the lower left corner -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <fragment
+        android:id="@+id/fragment_map"
+        android:name="com.simplytools.simplyphotos.locationmap.LocationMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ImageButton
+        android:id="@+id/cmd_my_location"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="32dp"
+        android:background="@drawable/round_button_background"
+        android:contentDescription="@string/my_location_title"
+        android:elevation="6dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_my_location" />
+</FrameLayout>

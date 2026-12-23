@@ -49,9 +49,12 @@ import org.osmdroid.events.ScrollEvent;
 import org.osmdroid.events.ZoomEvent;
 import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.CustomZoomButtonsController;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Overlay;
 import org.osmdroid.views.overlay.OverlayManager;
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 import org.xml.sax.InputSource;
 
 import java.io.IOException;
@@ -149,6 +152,11 @@ public class LocationMapFragment extends DialogFragment {
 
     private double mMinZoomLevel;
     private double mMaxZoomLevel;
+
+    /** width of the photo markers in screen pixels; 0 until the first markers are loaded */
+    private int mMarkerIconWidthPx = 0;
+    /** the device position, once the user asked for it; null before */
+    private MyLocationNewOverlay mMyLocation = null;
 
     public LocationMapFragment() {
         // Required empty public constructor
@@ -358,6 +366,75 @@ public class LocationMapFragment extends DialogFragment {
             }
             mZoomBar.setProgress(newProgress);
         }
+    }
+
+    /** a map only to look at: zoom by pinching, without the zoom slider and the +/- buttons */
+    public void hideZoomControls() {
+        mZoomBar.setVisibility(View.GONE);
+        mMapView.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);
+    }
+
+    /**
+     * Shows where the device is and moves the map there, at once if the position is known,
+     * else as soon as it is.
+     *
+     * @param locationSources the LocationManager providers the user has granted access to
+     * @return false if the position is not known yet
+     */
+    public boolean showMyLocation(List<String> locationSources) {
+        if (mMyLocation == null) {
+            mMyLocation = new MyLocationNewOverlay(new GpsMyLocationProvider(getActivity()), mMapView);
+            mMapView.getOverlays().add(mMyLocation);
+        }
+        GpsMyLocationProvider provider = (GpsMyLocationProvider) mMyLocation.getMyLocationProvider();
+        provider.clearLocationSources();
+        for (String source : locationSources) {
+            provider.addLocationSource(source);
+        }
+        mMyLocation.enableMyLocation();
+
+        GeoPoint known = mMyLocation.getMyLocation();
+        if (known != null) {
+            moveTo(known);
+            return true;
+        }
+        mMyLocation.runOnFirstFix(new Runnable() {
+            @Override
+            public void run() {
+                // called by the location thread
+                mMapView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        GeoPoint first = (mMyLocation != null) ? mMyLocation.getMyLocation() : null;
+                        if (first != null) moveTo(first);
+                    }
+                });
+            }
+        });
+        return false;
+    }
+
+    /** close enough to see the streets around the position */
+    private static final double MY_LOCATION_ZOOM = 15.0;
+
+    private void moveTo(GeoPoint position) {
+        if (mMapView.getZoomLevelDouble() < MY_LOCATION_ZOOM) {
+            mMapView.getController().setZoom(MY_LOCATION_ZOOM);
+        }
+        mMapView.getController().animateTo(position);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // the location is only followed while the map is seen
+        if (mMyLocation != null) mMyLocation.enableMyLocation();
+    }
+
+    @Override
+    public void onPause() {
+        if (mMyLocation != null) mMyLocation.disableMyLocation();
+        super.onPause();
     }
 
     protected void hideImage() {
@@ -687,6 +764,9 @@ public class LocationMapFragment extends DialogFragment {
     private void reloadFotoMarker(QueryParameter query, List<Overlay> oldItems) {
 
         mCurrentFotoMarkerLoader = new FotoMarkerLoaderTask(createHashMap(oldItems));
+        // markers never hide each other: overlapping ones become one with the sum of the counts
+        mCurrentFotoMarkerLoader.mergeOverlappingMarkers(mMapView.getProjection().getWorldMapSize());
+        mMarkerIconWidthPx = mCurrentFotoMarkerLoader.getIconWidth();
         mCurrentFotoMarkerLoader.execute(query);
     }
 
@@ -1169,7 +1249,9 @@ public class LocationMapFragment extends DialogFragment {
     }
 
     private GeoRectangle getRectangleFrom(GeoRectangle result, IGeoPoint geoPosition) {
-        double delta = getMarkerDelta();
+        // a marker can stand for photos up to about one icon away: overlapping ones were merged
+        double iconDelta = mMarkerIconWidthPx * 360.0 / mMapView.getProjection().getWorldMapSize();
+        double delta = Math.max(getMarkerDelta(), iconDelta);
 
         result.setNonGeoOnly(false);
         result.setLatitude(geoPosition.getLatitude() - delta, geoPosition.getLatitude() + delta);

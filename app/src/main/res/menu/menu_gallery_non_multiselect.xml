@@ -27,12 +27,14 @@ Note menu_gallery_non_multiselect-seachbar and menu_gallery_non_multiselect are 
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" tools:context=".GalleryActivity">
+    <!-- everything in the overflow: the app bar shows only the folder and the menu button.
+         Slideshow, Show on map and Sort are on the toolbar at the bottom (bar_gallery) -->
 
     <item android:id="@+id/cmd_searchbar"
         android:icon="@android:drawable/ic_menu_search"
         android:orderInCategory="0"
         android:title="@android:string/search_go"
-        android:showAsAction="always|collapseActionView"
+        android:showAsAction="never|collapseActionView"
         android:actionViewClass="com.simplytools.simplyphotos.android.widget.SearchViewWithHistory"
         />
     <item android:id="@+id/cmd_filter"
@@ -40,54 +42,15 @@ Note menu_gallery_non_multiselect-seachbar and menu_gallery_non_multiselect are 
         android:icon="@drawable/ic_menu_find_holo_dark"
         android:visible="true"
         android:orderInCategory="10"
-        android:showAsAction="ifRoom"
+        android:showAsAction="never"
         />
-
-    <item android:id="@+id/cmd_sort"
-        android:title="@string/sort_menu_title"
-        android:visible="true"
-        android:orderInCategory="2"
-        android:showAsAction="ifRoom" >
-        <menu>
-            <item android:id="@+id/cmd_sort_directory"
-                android:title="@string/sort_by_name"
-                android:visible="true"
-                android:orderInCategory="5" />
-            <item android:id="@+id/cmd_sort_date"
-                android:title="@string/sort_by_date"
-                android:visible="true"
-                android:orderInCategory="5"/>
-            <item android:id="@+id/cmd_sort_location"
-                android:title="@string/sort_by_place"
-                android:visible="true"
-                android:orderInCategory="5" />
-            <item android:id="@+id/cmd_sort_rating"
-                android:title="@string/sort_by_rating"
-                android:visible="true"
-                android:orderInCategory="5" />
-            <item android:id="@+id/cmd_sort_modification"
-                android:title="@string/sort_by_modification"
-                android:visible="true"
-                android:orderInCategory="5" />
-            <item android:id="@+id/cmd_sort_width"
-                android:title="@string/sort_by_width"
-                android:visible="true"
-                android:orderInCategory="5" />
-            <item android:id="@+id/cmd_sort_file_len"
-                android:title="@string/sort_by_file_size"
-                android:visible="true"
-                android:orderInCategory="5" />
-
-
-        </menu>
-    </item>
 
     <item android:id="@+id/cmd_settings"
         android:title="@string/settings_title"
         android:icon="@android:drawable/ic_menu_preferences"
         android:visible="true"
         android:orderInCategory="1000"
-        android:showAsAction="ifRoom" />
+        android:showAsAction="never" />
 
 
 

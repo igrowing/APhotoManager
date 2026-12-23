@@ -40,6 +40,7 @@ public class IconFactory {
 
     private final Bitmap mBackground;
     private Paint mTextPaint;
+    private final float mTextSize;
 
     /** must be called from the gui-Thread */
     public IconFactory(Resources resources, Drawable background) {
@@ -51,12 +52,24 @@ public class IconFactory {
         this.resources = resources;
         mTextPaint = new Paint();
         mTextPaint.setColor(Color.WHITE);
-        mTextPaint.setTextSize(15.0f);
+        // the marker bitmap is scaled to the screen density; the number must grow with it
+        mTextSize = 15.0f * resources.getDisplayMetrics().density;
+        mTextPaint.setTextSize(mTextSize);
         mTextPaint.setFakeBoldText(true);
         mTextPaint.setTextAlign(Paint.Align.CENTER);
         mTextPaint.setAntiAlias(true);
 
         mBackground = background;
+    }
+
+    /** width of the icons in screen pixels */
+    public int getIconWidth() {
+        return mBackground.getWidth();
+    }
+
+    /** height of the icons in screen pixels */
+    public int getIconHeight() {
+        return mBackground.getHeight();
     }
 
     // inspired by org.osmdroid.bonuspack.clustering.MarkerClusterer.
@@ -65,6 +78,11 @@ public class IconFactory {
         Canvas iconCanvas = new Canvas(finalIcon);
         iconCanvas.drawBitmap(mBackground, 0, 0, null);
         if ((text != null) && (text.length() > 0)) {
+            // big counts get a smaller font, so that every digit stays on the marker
+            mTextPaint.setTextSize(mTextSize);
+            float maxWidth = finalIcon.getWidth() * 0.9f;
+            float width = mTextPaint.measureText(text);
+            if (width > maxWidth) mTextPaint.setTextSize(mTextSize * maxWidth / width);
             int textHeight = (int) (mTextPaint.descent() + mTextPaint.ascent());
             iconCanvas.drawText(text,
                     mTextAnchorU * finalIcon.getWidth(),

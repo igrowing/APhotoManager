@@ -74,6 +74,7 @@ import com.simplytools.simplyphotos.imagedetail.ImageDetailActivityViewPager;
 import com.simplytools.simplyphotos.imagedetail.ImageDetailMetaDialogBuilder;
 import com.simplytools.simplyphotos.locationmap.GeoEditActivity;
 import com.simplytools.simplyphotos.locationmap.MapGeoPickerActivity;
+import com.simplytools.simplyphotos.locationmap.PhotoMapActivity;
 import com.simplytools.simplyphotos.queries.CursorLoaderWithException;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.queries.FotoViewerParameter;
@@ -660,6 +661,21 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         return getCurrentQuery(mGalleryContentQuery);
     }
 
+    /** gallery toolbar: shows the photos of the gallery one after the other */
+    // a platform fragment like the rest of this class: androidx.fragment is not a dependency
+    @SuppressWarnings("deprecation")
+    public void startSlideshow(String why) {
+        ImageDetailActivityViewPager.showActivityWithSlideshow(why, this.getActivity(), null, 0,
+                getCurrentQuery(), ImageDetailActivityViewPager.ACTIVITY_ID);
+    }
+
+    /** gallery toolbar: shows where the photos of the gallery were taken */
+    // a platform fragment like the rest of this class: androidx.fragment is not a dependency
+    @SuppressWarnings("deprecation")
+    public void showOnMap(String why) {
+        PhotoMapActivity.showActivity(why, this.getActivity(), getCurrentQuery());
+    }
+
     private QueryParameter getCurrentQuery(QueryParameter rootQuery) {
         QueryParameter selFilter = new QueryParameter(rootQuery);
         if (mShowSelectedOnly) {
@@ -990,12 +1006,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             }
             case R.id.menu_exif:
                 return onEditExif(menuItem, selectedFiles);
-
-            case R.id.action_slideshow:
-                ImageDetailActivityViewPager.showActivityWithSlideshow(" menu " + menuItem.getTitle(),
-                        this.getActivity(), null, 0, getCurrentQuery(),
-                        ImageDetailActivityViewPager.ACTIVITY_ID);
-                return true;
             default:
                 return super.onOptionsItemSelected(menuItem);
         }
@@ -1607,7 +1617,8 @@ showActivity(String debugContext, Activity context,
         }
     }
 
-    private boolean isMultiSelectionActive() {
+    /** true while photos are selected, and in the pick modes, where the toolbar is not shown */
+    public boolean isMultiSelectionActive() {
         if (mMode != MODE_VIEW_PICKER_NONE) return true;
         return !mSelectedItems.isEmpty();
     }

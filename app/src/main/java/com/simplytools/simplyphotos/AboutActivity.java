@@ -10,9 +10,10 @@
  */
 package com.simplytools.simplyphotos;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.TypedArray;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebView;
@@ -22,12 +23,15 @@ import android.widget.TextView;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.android.GuiUtil;
+import com.simplytools.simplyphotos.android.widget.LocalizedActivity;
+
+import java.util.Locale;
 
 /**
  * About as a full screen instead of a dialog: the former About dialog content plus the
  * database statistics that used to live behind the "Details" menu item.
  */
-public class AboutActivity extends Activity {
+public class AboutActivity extends LocalizedActivity {
     public static void showActivity(Context context) {
         context.startActivity(new Intent(context, AboutActivity.class));
     }
@@ -39,8 +43,10 @@ public class AboutActivity extends Activity {
         setTitle(getString(R.string.about_summary, getString(R.string.version_postfix)));
 
         WebView webView = (WebView) findViewById(R.id.about_webview);
+        // the page has no colours of its own: it shows the theme's background and text colours
+        webView.setBackgroundColor(Color.TRANSPARENT);
         // loadData() would cut the page at the first "#" (e.g. in &#39;): it is read as a url fragment
-        webView.loadDataWithBaseURL(null, buildAboutHtml(), "text/html", "UTF-8", null);
+        webView.loadDataWithBaseURL(null, themeStyle() + buildAboutHtml(), "text/html", "UTF-8", null);
 
         ((TextView) findViewById(R.id.about_database)).setText(buildDatabaseText());
 
@@ -50,6 +56,21 @@ public class AboutActivity extends Activity {
                 finish();
             }
         });
+    }
+
+    /** css with the text and link colours of the app theme, light or dark */
+    private String themeStyle() {
+        return "<style>body{color:" + cssColor(android.R.attr.textColorPrimary)
+                + ";background:transparent}a{color:" + cssColor(android.R.attr.textColorLink) + "}</style>";
+    }
+
+    private String cssColor(int themeAttribute) {
+        TypedArray a = obtainStyledAttributes(new int[]{themeAttribute});
+        try {
+            return String.format(Locale.ROOT, "#%06X", a.getColor(0, Color.GRAY) & 0xFFFFFF);
+        } finally {
+            a.recycle();
+        }
     }
 
     private String buildAboutHtml() {

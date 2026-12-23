@@ -17,6 +17,7 @@ import android.util.Log;
 import android.graphics.Rect;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -74,12 +75,15 @@ public class VideoPageController {
                 play();
             }
         });
-        mVideoView.setOnClickListener(new View.OnClickListener() {
+        // the whole page, not only the picture: in landscape black bars stand beside the video
+        root.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 togglePause();
             }
         });
+        // a tap between the control buttons must not resume the video
+        mControls.setClickable(true);
         root.findViewById(R.id.resume).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -216,6 +220,15 @@ public class VideoPageController {
     private void showTime(int millisecs) {
         mTime.setText(MediaDetailFormat.duration(millisecs) + " / "
                 + MediaDetailFormat.duration(Math.max(0, mVideoView.getDuration())) + " ");
+    }
+
+    /** keeps the control bar above the photo toolbar, which covers the bottom in portrait */
+    public void setControlsBottomMargin(int px) {
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mControls.getLayoutParams();
+        if (params.bottomMargin != px) {
+            params.bottomMargin = px;
+            mControls.setLayoutParams(params);
+        }
     }
 
     /** true if the touch is on the visible control bar of a paused video */

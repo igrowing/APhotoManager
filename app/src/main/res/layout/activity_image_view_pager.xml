@@ -29,4 +29,8 @@
 
     <!-- lower third in portrait, left third in landscape (layout-land) -->
     <include layout="@layout/histogram_overlay" />
+
+    <!-- Share, Edit, Delete, Details, Slideshow: at the bottom in portrait, a rail on the
+         right in landscape (layout-land) -->
+    <include layout="@layout/bar_photo" />
 </merge>

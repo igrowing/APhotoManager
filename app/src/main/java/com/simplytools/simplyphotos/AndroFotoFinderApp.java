@@ -240,11 +240,9 @@ public class AndroFotoFinderApp extends Application {
 
         ThumbNailUtils.init(this, null);
 
-        //https://github.com/osmdroid/osmdroid/issues/366
-        //super important. Many tile servers, including open street maps, will BAN applications by user
-        //??? OpenStreetMapTileProviderConstants.setUserAgentValue(getAppId() + " https://github.com/k3b/APhotoManager"); // BuildConfig.APPLICATION_ID);
-        // https://github.com/k3b/APhotoManager/issues/143
-        Configuration.getInstance().setUserAgentValue(getAppId() + " https://github.com/k3b/APhotoManager"); // BuildConfig.APPLICATION_ID);
+        // https://github.com/osmdroid/osmdroid/issues/366: the OpenStreetMap tile usage policy
+        // bans apps that do not name themselves; the agent must name this app, not k3b's
+        Configuration.getInstance().setUserAgentValue(getAppId() + " https://github.com/igrowing/APhotoManager");
 
         // #60: configure some of the mapsforge settings first
         MapsForgeSupport.createInstance(this);

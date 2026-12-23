@@ -27,9 +27,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.Loader;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -139,6 +137,10 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     private ImagePagerAdapterFromCursorArray mAdapter = null;
     /** optional histogram over the photo; null in forward mode */
     private HistogramController mHistogram = null;
+    /** Share, Edit, Delete, Details, Slideshow over the photo; null in forward mode */
+    private PhotoToolbar mToolbar = null;
+    /** the options menu: the toolbar buttons run its commands */
+    private Menu mOptionsMenu = null;
     private TagUpdateTask mTagWorflow = null;
 
     private final AndroidFileCommands mFileCommands = new LocalFileCommands();
@@ -202,9 +204,11 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 mActionBarShownAtTapDown = (downBar != null) && downBar.isShowing();
                 mTapDownX = ev.getX();
                 mTapDownY = ev.getY();
-                // a touch on the app bar belongs to the bar, not to the photo
+                // a touch on the app bar or the toolbar belongs to the bar, not to the photo
                 VideoPageController video = (mAdapter != null) ? mAdapter.getPrimaryVideo() : null;
-                mTapCandidate = !isOnActionBar(ev) && ((video == null) || !video.isOnControls(ev.getRawX(), ev.getRawY()));
+                boolean onToolbar = (mToolbar != null) && mToolbar.contains(ev.getRawX(), ev.getRawY());
+                mTapCandidate = !isOnActionBar(ev) && !onToolbar
+                        && ((video == null) || !video.isOnControls(ev.getRawX(), ev.getRawY()));
                 break;
             case MotionEvent.ACTION_MOVE:
                 // a swipe belongs to the pager, not to us
@@ -241,7 +245,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         // the touch hook (onGuiTouched) already showed a hidden bar on ACTION_DOWN,
         // so decide by the state before the touch, else the bar would hide again at once
         if (mActionBarShownAtTapDown) {
-            bar.hide();
+            hideBars();
         } else {
             unhideActionBar(Global.actionBarHideTimeInMilliSecs, "onPhotoTapped");
         }
@@ -335,7 +339,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 int lastMenuId = savedInstanceState.getInt(INSTANCE_STATE_ContextMenuId, 0);
                 if (lastMenuId != 0) {
                     PopupMenu menu = new PopupMenu(this, mViewPager);
-                    onCreateOptionsMenu(menu.getMenu());
+                    defineMenu(menu.getMenu());
                     MenuItem menuItem = menu.getMenu().findItem(lastMenuId);
                     if (menuItem != null) {
                         mContextName = menuItem.getTitle().toString();
@@ -347,6 +351,20 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             }
 
             mViewPager.setAdapter(mAdapter);
+
+            mToolbar = new PhotoToolbar(this, new PhotoToolbar.CommandRunner() {
+                @Override
+                public void runCommand(int menuItemId) {
+                    runMenuCommand(menuItemId);
+                }
+            });
+            mToolbar.setBottomReservedListener(new PhotoToolbar.BottomReservedListener() {
+                @Override
+                public void onBottomReservedChanged(int px) {
+                    keepAboveToolbar(px);
+                }
+            });
+
             mAdapter.setVideoListener(new VideoPageController.Listener() {
                 @Override
                 public void onVideoEnded(VideoPageController video) {
@@ -399,7 +417,11 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             }
             // #17: make actionbar background nearly transparent
             // http://stackoverflow.com/questions/6749261/custom-translucent-android-actionbar
-            getActionBar().setBackgroundDrawable(new ColorDrawable(Color.argb(128, 0, 0, 0)));
+            // portrait: half transparent; landscape: only a shade behind the file name and the menu
+            ActionBar actionBar = getActionBar();
+            actionBar.setBackgroundDrawable(getDrawable(R.drawable.photo_app_bar_background));
+            // the app bar shows only the file name and the menu button
+            actionBar.setDisplayShowHomeEnabled(false);
         }
         unhideActionBar(Global.actionBarHideTimeInMilliSecs, "onCreate");
     }
@@ -422,8 +444,8 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 Log.d(Global.LOG_CONTEXT, mDebugPrefix + "unhiding ActionBar(timer=" + timer +
                         ") " + why);
             }
-            bar.show();
         }
+        showBars();
 
         if (timer) {
             if (mActionBarHideTimer == null) {
@@ -435,8 +457,8 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                             if (Global.debugEnabled) {
                                 Log.d(Global.LOG_CONTEXT, mDebugPrefix + "hiding ActionBar");
                             }
-                            bar.hide();
                         }
+                        hideBars();
                     }
                 };
 
@@ -449,6 +471,44 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 mActionBarHideTimer = null;
             }
         }
+    }
+
+    /** shows the app bar and the toolbar over the photo */
+    private void showBars() {
+        ActionBar bar = getActionBar();
+        if ((bar != null) && !bar.isShowing()) bar.show();
+        if (mToolbar != null) mToolbar.setShown(true);
+    }
+
+    /** hides the app bar and the toolbar, so the photo is seen alone */
+    private void hideBars() {
+        ActionBar bar = getActionBar();
+        if ((bar != null) && bar.isShowing()) bar.hide();
+        if (mToolbar != null) mToolbar.setShown(false);
+    }
+
+    /** the histogram and the controls of a paused video stay above the toolbar at the bottom */
+    private void keepAboveToolbar(int toolbarHeightPx) {
+        View histogram = findViewById(R.id.histogram_overlay);
+        if (histogram != null) {
+            histogram.setPadding(histogram.getPaddingLeft(), histogram.getPaddingTop(),
+                    histogram.getPaddingRight(), toolbarHeightPx);
+        }
+        if ((mAdapter != null) && (mViewPager != null)) {
+            mAdapter.setVideoControlsBottomMargin(toolbarHeightPx, mViewPager);
+        }
+    }
+
+    /** a toolbar button: runs its menu command, so locked mode and the handlers stay in one place */
+    private void runMenuCommand(int menuItemId) {
+        MenuItem item = (mOptionsMenu != null) ? mOptionsMenu.findItem(menuItemId) : null;
+        if (item == null) {
+            // the toolbar shows only buttons whose command is in the menu
+            Log.w(Global.LOG_CONTEXT, mDebugPrefix + "toolbar command is not in the menu: "
+                    + getResources().getResourceEntryName(menuItemId));
+            return;
+        }
+        onOptionsItemSelected(item);
     }
 
     private void copyExtras(Intent dest, Bundle source, String... keys) {
@@ -746,6 +806,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         defineMenu(menu);
+        bindToolbar(menu);
 
         boolean result = super.onCreateOptionsMenu(menu);
         return result;
@@ -797,7 +858,14 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
         }
 
         if (mAdapter != null) mAdapter.setMenu(menu);
+        bindToolbar(menu);
         return super.onPrepareOptionsMenu(menu);
+    }
+
+    /** the toolbar runs the commands of the options menu (not of a popup menu built from it) */
+    private void bindToolbar(Menu optionsMenu) {
+        mOptionsMenu = optionsMenu;
+        if (mToolbar != null) mToolbar.bindMenu(optionsMenu);
     }
 
     @Override
@@ -925,6 +993,9 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                     mSlideShowTimer.removeMessages(SLIDESHOW_HANDLER_ID);
                 }
                 mSlideShowStarted = start;
+                if (mToolbar != null) mToolbar.setSlideshowRunning(start);
+                // the slideshow shows the photos alone; a tap stops it and brings the bars back
+                if (start) hideBars();
 
                 // #24 Prevent sleepmode while slideshow is active
                 if (this.mViewPager != null) this.mViewPager.setKeepScreenOn(start);

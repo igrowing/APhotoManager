@@ -337,5 +337,17 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="system_theme_title">System</string>
     <string name="about_ok">OK</string>
     <string name="about_database_header">App database</string>
+    <!-- tiny labels under the icons of the toolbars over the gallery and the photo -->
+    <string name="bar_share_label">Share</string>
+    <string name="bar_map_label">Map</string>
+    <!-- spoken description of the sort button; %1$s: what the gallery is sorted by -->
+    <string name="sort_button_ascending">Sort: %1$s, ascending</string>
+    <string name="sort_button_descending">Sort: %1$s, descending</string>
+    <!-- map of the photos of the gallery -->
+    <string name="photo_map_title">Photos on map</string>
+    <string name="photo_map_err_no_query">The map cannot be opened: it got no photos to show</string>
+    <string name="my_location_title">My location</string>
+    <string name="my_location_denied">Without location access the map cannot show where you are</string>
+    <string name="my_location_turned_off">Location is turned off on this device. Turn it on to see where you are</string>
+    <string name="my_location_waiting">Looking for your location…</string>
 </resources>
-

@@ -85,6 +85,8 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     private VideoPageController mPrimaryVideo = null;
     private boolean mAutoPlayVideos = false;
     private VideoPageController.Listener mVideoListener = null;
+    /** room the photo toolbar takes at the bottom; the controls of paused videos stay above it */
+    private int mVideoControlsBottomMargin = 0;
 
     /** if true a video starts playing as soon as its page becomes the current one (slideshow) */
     public void setAutoPlayVideos(boolean autoPlay) {
@@ -94,6 +96,21 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     /** notified when a video played to its end or failed */
     public void setVideoListener(VideoPageController.Listener listener) {
         mVideoListener = listener;
+    }
+
+    /**
+     * Keeps the control bar of paused videos above the photo toolbar.
+     *
+     * @param pages the view pager: its video pages that exist already are moved too
+     */
+    public void setVideoControlsBottomMargin(int px, ViewGroup pages) {
+        mVideoControlsBottomMargin = px;
+        for (int i = 0; i < pages.getChildCount(); i++) {
+            Object tag = pages.getChildAt(i).getTag();
+            if (tag instanceof VideoPageController) {
+                ((VideoPageController) tag).setControlsBottomMargin(px);
+            }
+        }
     }
 
     /** true if the page at position shows a video */
@@ -365,12 +382,14 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     private View createVideoPage(ViewGroup container, String fullPhotoPath) {
         LayoutInflater inflater = LayoutInflater.from(container.getContext());
         View root = inflater.inflate(R.layout.pager_item_video, container, false);
-        root.setTag(new VideoPageController(root, fullPhotoPath, new VideoPageController.Listener() {
+        VideoPageController video = new VideoPageController(root, fullPhotoPath, new VideoPageController.Listener() {
             @Override
             public void onVideoEnded(VideoPageController video) {
                 if ((mVideoListener != null) && (video == mPrimaryVideo)) mVideoListener.onVideoEnded(video);
             }
-        }));
+        });
+        video.setControlsBottomMargin(mVideoControlsBottomMargin);
+        root.setTag(video);
         container.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         return root;
     }

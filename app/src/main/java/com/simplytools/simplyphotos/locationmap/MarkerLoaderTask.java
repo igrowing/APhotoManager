@@ -29,7 +29,9 @@ import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.overlay.DefaultOverlayManager;
 import org.osmdroid.views.overlay.OverlayManager;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.R;
@@ -38,6 +40,7 @@ import com.simplytools.simplyphotos.android.osmdroid.ClickableIconOverlay;
 import com.simplytools.simplyphotos.android.osmdroid.IconFactory;
 import com.simplytools.simplyphotos.android.util.ResourceUtils;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
+import com.simplytools.simplyphotos.lib.geo.MapMarkerMerger;
 
 /**
  * Load Marker Overlays in a Background Task.<br>
@@ -71,6 +74,8 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
     protected HashMap<Integer, MARKER> mOldItems;
     protected StringBuffer mStatus = null;
     private int mStatisticsRecycled = 0;
+    /** width of the whole world map in pixels; 0: markers are not merged */
+    private double mMergeMapSizePx = 0;
 
     public MarkerLoaderTask(Activity context, String debugPrefix, HashMap<Integer, MARKER> oldItems, int markerCountLimit) {
         mMarkerCountLimit = markerCountLimit;
@@ -86,6 +91,24 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
     }
 
     protected abstract MARKER createMarker();
+
+    /**
+     * Markers whose icons would overlap are merged into one that carries the sum of the counts.
+     * Must be called before execute(), on the ui thread.
+     *
+     * @param mapSizePx width of the whole world map in pixels at the zoom level of the query
+     */
+    public void mergeOverlappingMarkers(double mapSizePx) {
+        if (!(mapSizePx > 0)) {
+            throw new IllegalArgumentException("mapSizePx must be positive, was " + mapSizePx);
+        }
+        mMergeMapSizePx = mapSizePx;
+    }
+
+    /** @return width of the marker icons in screen pixels */
+    public int getIconWidth() {
+        return mIconFactory.getIconWidth();
+    }
 
     @Override
     protected OverlayManager doInBackground(QueryParameter... queryParameter) {
@@ -119,25 +142,12 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
                         "," + FotoSql.SQL_COL_LAT +
                         " or " + FotoSql.SQL_COL_PK);
             }
-            String markerItemCount = null;
+            List<MapMarkerMerger.Marker> markers = new ArrayList<>(itemCount);
             int increment = PROGRESS_INCREMENT;
             while (cursor.moveToNext()) {
-                int id = cursor.getInt(colIconID);
-                MARKER marker = mOldItems.get(id);
-                if (marker != null) {
-                    // recycle existing with same content
-                    mOldItems.remove(id);
-                    mStatisticsRecycled ++;
-                } else {
-                    marker = createMarker();
-                    GeoPoint point = new GeoPoint(cursor.getDouble(colLat),cursor.getDouble(colLon));
-
-                    if (colCount != -1) markerItemCount = cursor.getString(colCount);
-                    BitmapDrawable icon = createIcon(markerItemCount);
-                    marker.set(id, point, icon,null );
-                }
-
-                result.add(marker);
+                int count = (colCount != -1) ? cursor.getInt(colCount) : 1;
+                markers.add(new MapMarkerMerger.Marker(cursor.getInt(colIconID),
+                        cursor.getDouble(colLat), cursor.getDouble(colLon), Math.max(1, count)));
 
                 itemCount++;
                 if ((--increment) <= 0) {
@@ -147,11 +157,34 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
                     // Escape early if cancel() is called
                     if (isCancelled()) break;
                 }
-                
+
                 if ((mMarkerCountLimit != NO_MARKER_COUNT_LIMIT) && (itemCount >=mMarkerCountLimit))
                 {
                     break;
                 }
+            }
+
+            if (mMergeMapSizePx > 0) {
+                markers = MapMarkerMerger.mergeOverlapping(markers, mMergeMapSizePx,
+                        mIconFactory.getIconWidth(), mIconFactory.getIconHeight());
+            }
+
+            for (MapMarkerMerger.Marker data : markers) {
+                int id = data.getId();
+                MARKER marker = mOldItems.get(id);
+                if ((marker != null) && data.equals(marker.getData())) {
+                    // recycle existing with same content: same place, same count
+                    mOldItems.remove(id);
+                    mStatisticsRecycled ++;
+                } else {
+                    marker = createMarker();
+                    GeoPoint point = new GeoPoint(data.getLatitude(), data.getLongitude());
+                    String markerItemCount = (colCount != -1) ? String.valueOf(data.getCount()) : null;
+                    BitmapDrawable icon = createIcon(markerItemCount);
+                    marker.set(id, point, icon, data);
+                }
+
+                result.add(marker);
             }
             if (this.mStatus != null) {
                 this.mStatus.append("\n\tRecycled : ").append(mStatisticsRecycled);

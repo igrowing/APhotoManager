@@ -26,11 +26,12 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
-import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.directory.DirectoryGui;
@@ -74,6 +75,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
     private SelectedItems mSelectedItems = null;
 
     private Queryable mGalleryGui;
+    /** Slideshow, Show on map and Sort at the bottom */
+    private GalleryToolbar mToolbar = null;
     /** true if the media db was rebuilt during onCreate, so onResume reloads the grid */
     private boolean mMediaDbRebuiltInOnCreate = false;
 
@@ -148,9 +151,67 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             }
         }
 
+        createToolbar();
         if (!isPickIntent()) useTitleAsFolderPicker();
         setTitle();
         reloadGui("onCreate");
+    }
+
+    /** Slideshow, Show on map and Sort at the bottom of the gallery */
+    private void createToolbar() {
+        mToolbar = new GalleryToolbar(this, new GalleryToolbar.Actions() {
+            @Override
+            public void onSlideshow() {
+                GalleryCursorFragment gallery = getGalleryFragment();
+                if (gallery != null) gallery.startSlideshow("toolbar slideshow");
+            }
+
+            @Override
+            public void onShowMap() {
+                GalleryCursorFragment gallery = getGalleryFragment();
+                if (gallery != null) gallery.showOnMap("toolbar map");
+            }
+
+            @Override
+            public void onSortChosen(MenuItem sortItem) {
+                onOptionsItemSelected(sortItem);
+                updateToolbar();
+            }
+        });
+        mToolbar.setBottomReservedListener(new GalleryToolbar.BottomReservedListener() {
+            @Override
+            public void onBottomReservedChanged(int px) {
+                // the last row can be scrolled above the toolbar
+                View grid = findViewById(R.id.gridView);
+                if (grid != null) {
+                    grid.setPadding(grid.getPaddingLeft(), grid.getPaddingTop(), grid.getPaddingRight(), px);
+                    ((ViewGroup) grid).setClipToPadding(false);
+                }
+            }
+        });
+        updateToolbar();
+    }
+
+    private void updateToolbar() {
+        if (mToolbar == null) return;
+        GalleryCursorFragment gallery = getGalleryFragment();
+        GalleryToolbar.Mode mode;
+        if (isPickIntent()) {
+            mode = GalleryToolbar.Mode.PICK;
+        } else if ((gallery != null) && gallery.isMultiSelectionActive()) {
+            mode = GalleryToolbar.Mode.HIDDEN;
+        } else if (LockScreen.isLocked(this)) {
+            mode = GalleryToolbar.Mode.LOCKED;
+        } else {
+            mode = GalleryToolbar.Mode.FULL;
+        }
+        mToolbar.setMode(mode);
+        mToolbar.showSort(getCurrentSortID(), isCurrentSortAscending());
+    }
+
+    /** null if the gallery is not the cursor fragment */
+    private GalleryCursorFragment getGalleryFragment() {
+        return (mGalleryGui instanceof GalleryCursorFragment) ? (GalleryCursorFragment) mGalleryGui : null;
     }
 
     @Override
@@ -229,11 +290,6 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             inflater.inflate(R.menu.menu_gallery_non_selected_only, menu);
             inflater.inflate(R.menu.menu_gallery_non_multiselect, menu);
 
-            /*
-            getActionBar().setListNavigationCallbacks();
-            MenuItem sorter = menu.getItem(R.id.cmd_sort);
-            sorter.getSubMenu().
-            */
             Global.fixMenu(this, menu);
         }
 
@@ -243,13 +299,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        MenuItem sorter = menu.findItem(R.id.cmd_sort);
-
-        if (sorter != null) {
-            CharSequence sortTitle = TextUtils.concat(getString(R.string.sort_menu_title), ": ",
-                    mGalleryQueryParameter.getSortDisplayName(this));
-            sorter.setTitle(sortTitle);
-        }
+        // the menu is prepared again after every sort and when a selection starts or ends
+        updateToolbar();
         AboutDialogPreference.onPrepareOptionsMenu(this, menu);
         return super.onPrepareOptionsMenu(menu);
     }

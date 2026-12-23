@@ -33,10 +33,4 @@
 
 
 
-    <item android:id="@+id/action_slideshow"
-        android:title="@string/slideshow_menu_title"
-        android:visible="true"
-        android:orderInCategory="4"
-        android:showAsAction="never" />
-
 </menu>

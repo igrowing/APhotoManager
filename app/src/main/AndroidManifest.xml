@@ -72,6 +72,10 @@
         Note: if these permissions are missing osmdroid will work but will not download
         any map from internet.
     -->
+    <!-- "my location" on the map, asked only when that button is tapped. Both are asked
+         together, so on android 12+ the user can choose an approximate location -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
@@ -343,6 +347,10 @@
             android:exported="true"
             android:icon="@drawable/ic_geo_edit"
             android:label="@string/geo_edit_menu_title" />
+        <!-- the gallery's photos on a map; opened only by the gallery toolbar -->
+        <activity android:name=".locationmap.PhotoMapActivity"
+            android:exported="false"
+            android:label="@string/photo_map_title" />
         <activity android:name=".locationmap.MapGeoPickerActivity"
             android:exported="true"
             android:icon="@drawable/ic_foto_map"

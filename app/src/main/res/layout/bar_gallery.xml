@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- toolbar over the gallery: Slideshow, Show on map, Sort. It stays at the bottom in every
+     orientation (there is no histogram over the gallery) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/gallery_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:background="@color/bar_background"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/bar_slideshow"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_slideshow"
+        android:focusable="true"
+        android:text="@string/slideshow_menu_title" />
+
+    <TextView
+        android:id="@+id/bar_map"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_map"
+        android:focusable="true"
+        android:text="@string/bar_map_label" />
+
+    <!-- icon: sort direction, label: what the gallery is sorted by -->
+    <TextView
+        android:id="@+id/bar_sort"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_sort_ascending"
+        android:focusable="true"
+        android:text="@string/sort_menu_title" />
+</LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- landscape toolbar over the photo: a rail on the right edge, below the app bar, so the
+     histogram (left third) and the photo keep the full height. The buttons keep their size:
+     when they do not fit (split screen) the rail scrolls -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/photo_bar"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:layout_gravity="end"
+    android:layout_marginTop="?android:attr/actionBarSize"
+    android:background="@color/bar_background"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/bar_share"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_share"
+            android:focusable="true"
+            android:text="@string/bar_share_label" />
+
+        <TextView
+            android:id="@+id/bar_edit"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_edit"
+            android:focusable="true"
+            android:text="@string/edit_menu_title" />
+
+        <TextView
+            android:id="@+id/bar_delete"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_delete"
+            android:focusable="true"
+            android:text="@string/delete_menu_title" />
+
+        <TextView
+            android:id="@+id/bar_details"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_details"
+            android:focusable="true"
+            android:text="@string/details_menu_title" />
+
+        <TextView
+            android:id="@+id/bar_slideshow"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_play"
+            android:focusable="true"
+            android:text="@string/slideshow_menu_title" />
+    </LinearLayout>
+</ScrollView>

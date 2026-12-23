@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the photo toolbar is a rail on the right (landscape) instead of a bar at the bottom -->
+    <bool name="photo_bar_is_rail">false</bool>
+</resources>
