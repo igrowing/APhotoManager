@@ -61,19 +61,28 @@ public final class MediaCopyGpsFiller {
     private MediaCopyGpsFiller() {
     }
 
-    /** {@link #fill(SQLiteDatabase, GpsReader, Object)} with the photos' EXIF */
-    public static int fill(SQLiteDatabase db, Object lock) {
-        return fill(db, EXIF_READER, lock);
+    /**
+     * {@link #fill(SQLiteDatabase, GpsReader, Object, Runnable)} with the photos' EXIF.
+     *
+     * @param onFound run on the calling thread after each part that gave photos a position
+     */
+    public static int fill(SQLiteDatabase db, Object lock, Runnable onFound) {
+        return fill(db, EXIF_READER, lock, onFound);
+    }
+
+    static int fill(SQLiteDatabase db, GpsReader reader, Object lock) {
+        return fill(db, reader, lock, null);
     }
 
     /**
      * Reads the position of every photo in the copy that has none and was not read since it last
      * changed. Slow for a large copy that was never read: run it in the background.
      *
+     * @param onFound   run after each part that gave photos a position, or null
      * @param lock held while writing, so the copy is not changed by a sync at the same time
      * @return how many photos got a position
      */
-    static int fill(SQLiteDatabase db, GpsReader reader, Object lock) {
+    static int fill(SQLiteDatabase db, GpsReader reader, Object lock, Runnable onFound) {
         synchronized (lock) {
             db.execSQL("DELETE FROM " + TABLE + " WHERE _id NOT IN (SELECT _id FROM files)");
         }
@@ -92,7 +101,9 @@ public final class MediaCopyGpsFiller {
                 }
                 positions.add(position);
             }
-            found += write(db, chunk, positions, lock);
+            int foundInChunk = write(db, chunk, positions, lock);
+            found += foundInChunk;
+            if ((foundInChunk > 0) && (onFound != null)) onFound.run();
         }
         if (unreadable > 0) {
             Log.w(MediaDBRepository.LOG_TAG, "gps fill: " + unreadable + " photos could not be read");

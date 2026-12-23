@@ -11,6 +11,8 @@
 
 package com.simplytools.simplyphotos;
 
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import android.view.Menu;
 
 import org.junit.After;
@@ -60,6 +62,15 @@ public class SortTitleTest {
         Shadows.shadowOf(gallery).clickMenuItem(R.id.cmd_sort_file_len);
         ShadowLooper.idleMainLooper();
         assertTitleContains(gallery, gallery.getString(R.string.sort_by_file_size) + " \u2193");
+
+        // testers found the arrow too small to read
+        CharSequence title = Shadows.shadowOf(gallery).getOptionsMenu().findItem(R.id.cmd_sort).getTitle();
+        assertTrue("the title keeps its styling", title instanceof Spanned);
+        Spanned styled = (Spanned) title;
+        ImageSpan[] arrows = styled.getSpans(title.length() - 1, title.length(), ImageSpan.class);
+        assertTrue("the arrow is drawn as an icon", arrows.length == 1);
+        assertTrue("bigger than the text", arrows[0].getDrawable().getBounds().height()
+                > gallery.getResources().getDisplayMetrics().density * 20);
     }
 
     private static void assertTitleContains(FotoGalleryActivity gallery, String sortName) {

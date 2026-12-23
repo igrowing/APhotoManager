@@ -22,6 +22,7 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -56,6 +57,8 @@ public class MediaContent2DBUpdateService {
     private final SQLiteDatabase writableDatabase;
     /** a sync is waiting to start: more requests until then need no second run */
     private final AtomicBoolean mSyncQueued = new AtomicBoolean(false);
+    /** how often a running gps fill refreshes the gallery */
+    private static final long GPS_FILL_REFRESH_MILLIS = 5000;
     private final AtomicBoolean mGpsFillQueued = new AtomicBoolean(false);
     private volatile WeakReference<PhotoChangeNotifyer.PhotoChangedListener> mSyncListener =
             new WeakReference<>(null);
@@ -135,12 +138,28 @@ public class MediaContent2DBUpdateService {
             @Override
             public void run() {
                 mGpsFillQueued.set(false);
-                final int found = MediaCopyGpsFiller.fill(writableDatabase, COPY_LOCK);
+                final long[] lastRefresh = {SystemClock.uptimeMillis()};
+                final boolean[] unshown = {false};
+                final int found = MediaCopyGpsFiller.fill(writableDatabase, COPY_LOCK, new Runnable() {
+                    @Override
+                    public void run() {
+                        // the first read of a large copy takes minutes: show what is there so far
+                        unshown[0] = true;
+                        long now = SystemClock.uptimeMillis();
+                        if (now - lastRefresh[0] < GPS_FILL_REFRESH_MILLIS) return;
+                        lastRefresh[0] = now;
+                        unshown[0] = false;
+                        MediaDBRepository.markChanged("gps fill");
+                        notifyGallery();
+                    }
+                });
                 if (found == 0) return;
 
                 Log.i(MediaDBRepository.LOG_TAG, "gps fill (" + why + "): " + found + " photos got a position");
-                MediaDBRepository.markChanged("gps fill");
-                notifyGallery();
+                if (unshown[0]) {
+                    MediaDBRepository.markChanged("gps fill");
+                    notifyGallery();
+                }
             }
         });
     }

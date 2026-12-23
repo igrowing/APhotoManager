@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -152,8 +153,30 @@ public class MediaCopyGpsFillerTest {
             addRow(id, path, FotoSql.MEDIA_TYPE_IMAGE, 100);
             exif.put(path, new double[]{10, id / 10.0});
         }
-        assertEquals(450, MediaCopyGpsFiller.fill(db, reader, LOCK));
+        final int[] progress = {0};
+        assertEquals(450, MediaCopyGpsFiller.fill(db, reader, LOCK, new Runnable() {
+            @Override
+            public void run() {
+                progress[0]++;
+            }
+        }));
         assertEquals(45.0, lon(450), 1e-9);
+        assertTrue("the gallery can show positions before all photos are read: " + progress[0],
+                progress[0] > 1);
+    }
+
+    /** the real reader on the camera photos in testimages/ */
+    @Test
+    public void exifReader_readsCameraPhotos() throws IOException {
+        File images = new File(System.getProperty("user.dir")).getParentFile();
+        images = new File(images, "testimages");
+        for (String name : new String[]{"IMG_20261210_131435.jpg", "IMG_20261210_135516.jpg",
+                "IMG_20261213_081214.jpg"}) {
+            double[] position = MediaCopyGpsFiller.EXIF_READER.read(new File(images, name).getPath());
+            assertTrue(name + " has a position", MediaCopyGpsFiller.valid(position) != null);
+        }
+        assertNull(MediaCopyGpsFiller.EXIF_READER.read(
+                new File(images, "noexif-lago-maggiore-dusk.jpg").getPath()));
     }
 
     @Test

@@ -25,12 +25,19 @@ import android.app.FragmentManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.TypedArray;
 import android.database.ContentObserver;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.DynamicDrawableSpan;
+import android.text.style.ImageSpan;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
@@ -352,9 +359,30 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          * "Place ↑". Display only: the saved form keeps {@link IGalleryFilter#SORT_DIRECTION_ASCENDING}
          * so old filters, albums and settings still parse.
          */
-        public String getSortDisplayName(Context context) {
-            return FotoSql.getName(context, this.mCurrentSortID) + " "
-                    + ((mCurrentSortAscending) ? SORT_ARROW_ASCENDING : SORT_ARROW_DESCENDING);
+        public CharSequence getSortDisplayName(Context context) {
+            String name = FotoSql.getName(context, this.mCurrentSortID) + " ";
+            SpannableString title = new SpannableString(
+                    name + ((mCurrentSortAscending) ? SORT_ARROW_ASCENDING : SORT_ARROW_DESCENDING));
+            // the arrow character is too thin to read in the app bar: draw the icon over it
+            Drawable arrow = context.getDrawable(
+                    mCurrentSortAscending ? R.drawable.ic_sort_ascending : R.drawable.ic_sort_descending);
+            if (arrow != null) {
+                arrow = arrow.mutate();
+                arrow.setTint(appBarTextColor(context));
+                arrow.setBounds(0, 0, arrow.getIntrinsicWidth(), arrow.getIntrinsicHeight());
+                title.setSpan(new ImageSpan(arrow, DynamicDrawableSpan.ALIGN_BOTTOM), name.length(),
+                        title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            return title;
+        }
+
+        private static int appBarTextColor(Context context) {
+            TypedArray a = context.obtainStyledAttributes(new int[]{android.R.attr.actionMenuTextColor});
+            try {
+                return a.getColor(0, Color.WHITE);
+            } finally {
+                a.recycle();
+            }
         }
 
         public boolean clearPathIfActive() {
