@@ -17,6 +17,17 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class GridZoomTest {
+    /** bug: scrolling got slow because two columns on a phone decoded 1024 px per photo */
+    @Test
+    public void decodeSize_growsOnlyWhenTheSmallerOneWouldBeBlurry() {
+        int[] sizes = {512, 1024, 2048};
+        assertEquals("two columns on a 1080 px phone", 0, GridZoom.decodeSizeIndex(540, sizes));
+        assertEquals(0, GridZoom.decodeSizeIndex(768, sizes));
+        assertEquals("one column", 1, GridZoom.decodeSizeIndex(1080, sizes));
+        assertEquals(2, GridZoom.decodeSizeIndex(2000, sizes));
+        assertEquals("never past the biggest", 2, GridZoom.decodeSizeIndex(9000, sizes));
+    }
+
     @Test
     public void smallPinch_doesNothing() {
         assertEquals(0, new GridZoom().onScale(1.1f));

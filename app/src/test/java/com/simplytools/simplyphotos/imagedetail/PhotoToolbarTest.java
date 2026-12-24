@@ -15,6 +15,7 @@ import android.app.Activity;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -34,17 +35,18 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Feature: Share, Edit, Delete, Details and Slideshow move from the photo menu to a toolbar over
+ * Feature: Share, Edit, Info, Delete and Slideshow move from the photo menu to a toolbar over
  * the photo, at the bottom in portrait and as a rail on the right in landscape.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class PhotoToolbarTest {
     private static final int[] BUTTONS = {
-            R.id.bar_share, R.id.bar_edit, R.id.bar_delete, R.id.bar_details, R.id.bar_slideshow};
+            R.id.bar_share, R.id.bar_edit, R.id.bar_details, R.id.bar_delete, R.id.bar_slideshow};
 
     private Activity activity;
     private final List<Integer> commands = new ArrayList<>();
@@ -66,12 +68,27 @@ public class PhotoToolbarTest {
     public void buttonsRunTheirMenuCommands() {
         for (int button : BUTTONS) activity.findViewById(button).performClick();
 
-        int[] expected = {R.id.menu_item_share, R.id.action_edit, R.id.cmd_delete, R.id.cmd_details,
+        int[] expected = {R.id.menu_item_share, R.id.action_edit, R.id.cmd_details, R.id.cmd_delete,
                 R.id.action_slideshow};
         assertEquals(expected.length, commands.size());
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i], (int) commands.get(i));
         }
+    }
+
+    @Test
+    public void buttonsAreInOrder() {
+        ViewGroup row = (ViewGroup) activity.findViewById(R.id.bar_share).getParent();
+        for (int i = 0; i < BUTTONS.length; i++) {
+            assertEquals(BUTTONS[i], row.getChildAt(i).getId());
+        }
+    }
+
+    @Test
+    public void removedCommandsStayRemoved() {
+        assertNull(menu(R.menu.menu_image_commands).findItem(R.id.cmd_show_geo_as));
+        View page = activity.getLayoutInflater().inflate(R.layout.pager_item_image, null);
+        assertNull("no floating button on top of the photo", page.findViewById(R.id.cmd_any));
     }
 
     @Test

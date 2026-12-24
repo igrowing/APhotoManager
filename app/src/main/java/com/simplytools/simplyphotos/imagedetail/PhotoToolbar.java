@@ -21,7 +21,7 @@ import android.widget.TextView;
 import com.simplytools.simplyphotos.R;
 
 /**
- * The half-transparent toolbar over the photo: Share, Edit, Delete, Details and Slideshow.
+ * The half-transparent toolbar over the photo: Share, Edit, Info, Delete and Slideshow.
  * In portrait it is a bar at the bottom (layout/bar_photo), in landscape a rail on the right
  * (layout-land/bar_photo), so it never covers the histogram.
  *

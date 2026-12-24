@@ -97,13 +97,4 @@
                 android:src="@android:drawable/ic_menu_close_clear_cancel" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- keeps the pager's toolbar-button lookup working; videos have no context button -->
-    <ImageButton
-        android:id="@+id/cmd_any"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:visibility="gone"
-        android:background="@android:color/transparent" />
 </FrameLayout>

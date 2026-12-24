@@ -47,7 +47,8 @@ public class IconOverlay extends Overlay {
     protected IGeoPoint mPosition   = null;
 
     protected float mBearing = 0.0f;
-    protected float mAnchorU = ANCHOR_CENTER , mAnchorV=ANCHOR_CENTER;
+    /** all icons are pins: their tip, at the bottom, marks the position */
+    protected float mAnchorU = ANCHOR_CENTER , mAnchorV=ANCHOR_BOTTOM;
     protected float mAlpha = 1.0f; //opaque
 
     protected boolean mFlat = false; //billboard;

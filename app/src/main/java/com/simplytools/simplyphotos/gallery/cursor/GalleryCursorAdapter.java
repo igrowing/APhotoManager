@@ -46,6 +46,7 @@ import com.simplytools.simplyphotos.queries.MissingMediaCleaner;
 import com.simplytools.simplyphotos.android.util.DBUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.VideoFrames;
+import com.simplytools.simplyphotos.lib.gallery.GridZoom;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedFiles;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedItems;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
@@ -70,8 +71,8 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
     private static final int MAX_IMAGE_DIMENSION = HugeImageLoader.getMaxTextureSize();
 
     /**
-     * Decode sizes: the smallest that covers a cell is used. A cell is a few hundred px, so
-     * decoding at texture size made scrolling crawl; zoomed in to one column it is the screen width.
+     * Decode sizes, see {@link GridZoom#decodeSizeIndex}. A cell is a few hundred px, so decoding
+     * at texture size made scrolling crawl; zoomed in to one column it is the screen width.
      */
     private static final int[] DECODE_SIZES = new int[]{512, 1024, 2048};
 
@@ -80,9 +81,7 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
     /** @param cellWidthPx width of one grid cell, after a zoom or a rotation */
     public void setCellWidth(int cellWidthPx) {
-        int index = 0;
-        while ((index < DECODE_SIZES.length - 1) && (DECODE_SIZES[index] < cellWidthPx)) index++;
-        mDecodeSizeIndex = index;
+        mDecodeSizeIndex = GridZoom.decodeSizeIndex(cellWidthPx, DECODE_SIZES);
     }
 
     private static long cacheKey(long imageId, int decodeSizeIndex) {
@@ -196,11 +195,6 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         // label, so the file name no longer overlays every thumbnail
         holder.description.setVisibility((count > 0) ? View.VISIBLE : View.GONE);
 
-        // "Space between photos": half the gap on each side of the cell, so the space
-        // between two neighbouring thumbnails is exactly gridCellSpacing pixels and the
-        // thumbnail itself shrinks by that amount. 0 makes them touch.
-        int spacing = Math.max(0, Global.gridCellSpacing);
-        view.setPadding(spacing / 2, spacing / 2, spacing - spacing / 2, spacing - spacing / 2);
         holder.icon.setVisibility(((mSelectedItems != null) && (mSelectedItems.contains(imageID))) ? View.VISIBLE : View.GONE);
         holder.imageID = imageID;
 

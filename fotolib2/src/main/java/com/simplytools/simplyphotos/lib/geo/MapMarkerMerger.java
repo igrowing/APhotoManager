@@ -17,10 +17,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Merges photo-count map pins whose icons would overlap on the screen, so that no pin hides
- * another one. The database groups photos into grid cells; at high screen densities the pin
- * icons are bigger than those cells, so neighbouring groups still overlap. This works in the
- * screen pixels of the web mercator projection used by the map (osmdroid, OpenStreetMap).
+ * Merges photo-count map pins that are close together on the screen, so that the map stays easy to
+ * read. The database groups photos into grid cells that are much smaller than the wanted distance
+ * between two pins. This works in the screen pixels of the web mercator projection used by the map (osmdroid, OpenStreetMap).
  *
  * <p>Pins that cross the 180° meridian are not merged with pins on the other side.</p>
  */
@@ -39,12 +38,24 @@ public final class MapMarkerMerger {
         private final double latitude;
         private final double longitude;
         private final int count;
+        private final double latitudeMin;
+        private final double latitudeMax;
+        private final double longitudeMin;
+        private final double longitudeMax;
 
         /**
          * @param id database id of one photo of the group; its thumbnail stands for the pin
          * @param count number of photos in the group, at least 1
+         * @param halfSizeDegrees half the size of the area around the position that holds the photos
          */
-        public Marker(int id, double latitude, double longitude, int count) {
+        public Marker(int id, double latitude, double longitude, int count, double halfSizeDegrees) {
+            this(id, latitude, longitude, count,
+                    latitude - halfSizeDegrees, latitude + halfSizeDegrees,
+                    longitude - halfSizeDegrees, longitude + halfSizeDegrees);
+        }
+
+        private Marker(int id, double latitude, double longitude, int count,
+                       double latitudeMin, double latitudeMax, double longitudeMin, double longitudeMax) {
             if (count < 1) {
                 throw new IllegalArgumentException("count must be at least 1, was " + count);
             }
@@ -52,6 +63,10 @@ public final class MapMarkerMerger {
             this.latitude = latitude;
             this.longitude = longitude;
             this.count = count;
+            this.latitudeMin = latitudeMin;
+            this.latitudeMax = latitudeMax;
+            this.longitudeMin = longitudeMin;
+            this.longitudeMax = longitudeMax;
         }
 
         public int getId() {
@@ -70,6 +85,23 @@ public final class MapMarkerMerger {
             return count;
         }
 
+        /** the area that holds all photos of the pin */
+        public double getLatitudeMin() {
+            return latitudeMin;
+        }
+
+        public double getLatitudeMax() {
+            return latitudeMax;
+        }
+
+        public double getLongitudeMin() {
+            return longitudeMin;
+        }
+
+        public double getLongitudeMax() {
+            return longitudeMax;
+        }
+
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -77,7 +109,11 @@ public final class MapMarkerMerger {
             Marker other = (Marker) o;
             return (id == other.id) && (count == other.count)
                     && (Double.compare(latitude, other.latitude) == 0)
-                    && (Double.compare(longitude, other.longitude) == 0);
+                    && (Double.compare(longitude, other.longitude) == 0)
+                    && (Double.compare(latitudeMin, other.latitudeMin) == 0)
+                    && (Double.compare(latitudeMax, other.latitudeMax) == 0)
+                    && (Double.compare(longitudeMin, other.longitudeMin) == 0)
+                    && (Double.compare(longitudeMax, other.longitudeMax) == 0);
         }
 
         @Override
@@ -149,6 +185,13 @@ public final class MapMarkerMerger {
         return pins;
     }
 
+    /**
+     * @return the text of a pin: short enough to be written on every pin in the same font size
+     */
+    public static String countLabel(int count) {
+        return (count < 10000) ? String.valueOf(count) : (count / 1000) + "k";
+    }
+
     /** @return true if the icons of the two pins overlap on the screen */
     public static boolean overlaps(Marker a, Marker b, double mapSizePx, int iconWidthPx, int iconHeightPx) {
         checkGeometry(mapSizePx, iconWidthPx, iconHeightPx);
@@ -175,7 +218,9 @@ public final class MapMarkerMerger {
         double latitude = (lead.latitude * lead.count + other.latitude * other.count) / count;
         double longitude = (lead.longitude * lead.count + other.longitude * other.count) / count;
         int id = (other.count > lead.count) ? other.id : lead.id;
-        return new Marker(id, latitude, longitude, count);
+        return new Marker(id, latitude, longitude, count,
+                Math.min(lead.latitudeMin, other.latitudeMin), Math.max(lead.latitudeMax, other.latitudeMax),
+                Math.min(lead.longitudeMin, other.longitudeMin), Math.max(lead.longitudeMax, other.longitudeMax));
     }
 
     private static void checkGeometry(double mapSizePx, int iconWidthPx, int iconHeightPx) {

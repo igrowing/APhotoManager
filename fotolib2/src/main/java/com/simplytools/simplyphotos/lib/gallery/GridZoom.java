@@ -72,6 +72,23 @@ public final class GridZoom {
         return limit((int) Math.floor(width / cellWidth + 0.01f));
     }
 
+    /** a decoded photo may be enlarged this much in its cell before the next size is needed */
+    private static final float MAX_UPSCALE = 1.5f;
+
+    /**
+     * A bigger decode costs about four times the time and memory, so it is only taken when the
+     * smaller one would look blurry.
+     *
+     * @param cellWidthPx width of one grid cell
+     * @param decodeSizes the sizes photos can be decoded at, ascending, not empty
+     * @return index of the size to decode at
+     */
+    public static int decodeSizeIndex(int cellWidthPx, int[] decodeSizes) {
+        int index = 0;
+        while ((index < decodeSizes.length - 1) && (decodeSizes[index] * MAX_UPSCALE < cellWidthPx)) index++;
+        return index;
+    }
+
     public static int limit(int columns) {
         return Math.max(MIN_COLUMNS, Math.min(MAX_COLUMNS, columns));
     }

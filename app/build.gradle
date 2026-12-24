@@ -65,7 +65,7 @@ android {
         // 0.8.4.261218 (48)    Android 10+ modernization: AGP 8, AndroidX, scoped storage
 
         versionCode = 48
-        versionName = '0.9.0.10'
+        versionName = '0.9.0.14'
 
         // all supported locales
         // resConfigs "ar","de","es","fr","hi","in","it","ja","nl","pl","ro","ru","tr","uk","zz","pt-rBR","zh-rCN","zh-rTW"

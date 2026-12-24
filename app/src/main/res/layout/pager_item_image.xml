@@ -44,15 +44,4 @@
         android:text="hello line 1\nline2\nline3"
         android:layout_gravity="bottom|start"
         android:background="@color/image_label_background" />
-    <ImageButton
-        android:id="@+id/cmd_any"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="bottom|end"
-        android:visibility="invisible"
-        android:src="@drawable/ic_action_tag"
-        android:layout_gravity="bottom|end"
-        android:background="@android:color/black"
-         />
-
 </FrameLayout>

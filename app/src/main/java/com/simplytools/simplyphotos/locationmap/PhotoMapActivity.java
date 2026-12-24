@@ -40,7 +40,7 @@ import java.util.concurrent.Executors;
 /**
  * Where the photos of the gallery were taken: pins with the number of photos they stand for,
  * which never overlap. Only two buttons: back in the app bar and "my location" over the map.
- * Tap a pin to see one of its photos, long-press it for the photos it stands for.
+ * Tap a pin to open the photos it stands for, long-press it for more choices.
  */
 public class PhotoMapActivity extends LocalizedActivity {
     private static final String LOG_TAG = "PhotoMapActivity";
@@ -81,6 +81,7 @@ public class PhotoMapActivity extends LocalizedActivity {
 
         mMap = findMapFragment();
         mMap.hideZoomControls();
+        mMap.openGalleryOnMarkerClick();
         findViewById(R.id.cmd_my_location).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

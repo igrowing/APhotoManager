@@ -133,7 +133,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private static final String INSTANCE_STATE_LAST_VISIBLE_POSITION = "lastVisiblePosition";
     private static final String INSTANCE_STATE_SELECTED_ITEM_IDS = "selectedItems";
     private static final String INSTANCE_STATE_OLD_TITLE = "oldTitle";
-    private static final String INSTANCE_STATE_SEL_ONLY = "selectedOnly";
     private static final String INSTANCE_STATE_LOADER_ID = "loaderID";
 
     private static final int MODE_VIEW_PICKER_NONE = 0;
@@ -165,7 +164,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private FastScrollOverlay mFastScroll = null;
     /** sort value per row, in the same order as the adapter, built once per query */
     private final FastScrollLabelCache mFastScrollLabels = new FastScrollLabelCache();
-    private int mGridCellSpacing = -1;
 
     private OnGalleryInteractionListener mGalleryListener;
     private QueryParameter mGalleryContentQuery;
@@ -178,9 +176,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     // multi selection support
     private final SelectedItems mSelectedItems = new SelectedItems();
     private String mOldTitle = null;
-    private boolean mShowSelectedOnly = false;
     private final AndroidFileCommands mFileCommands = new LocalFileCommands();
-    private MenuItem mShareOnlyToggle;
 
     /* false: prevent showing error message again */
     private boolean mNoShareError = true;
@@ -298,7 +294,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             mSelectedItems.clear();
             mSelectedItems.parse(savedInstanceState.getString(INSTANCE_STATE_SELECTED_ITEM_IDS, old));
             this.mOldTitle = savedInstanceState.getString(INSTANCE_STATE_OLD_TITLE, this.mOldTitle);
-            this.mShowSelectedOnly = savedInstanceState.getBoolean(INSTANCE_STATE_SEL_ONLY, this.mShowSelectedOnly);
             if (isMultiSelectionActive()) {
                 mMustReplaceMenue = true;
                 getActivity().invalidateOptionsMenu();
@@ -321,7 +316,16 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         outState.putInt(INSTANCE_STATE_LOADER_ID, loaderID);
         outState.putString(INSTANCE_STATE_SELECTED_ITEM_IDS, this.mSelectedItems.toString());
         outState.putString(INSTANCE_STATE_OLD_TITLE, this.mOldTitle);
-        outState.putBoolean(INSTANCE_STATE_SEL_ONLY, this.mShowSelectedOnly);
+    }
+
+    /**
+     * "Space between photos": the grid puts it between neighbouring cells only, so the outer
+     * photos stay at the edges of the screen.
+     */
+    static void applyPhotoSpacing(GridView grid, int spacingPx) {
+        int spacing = Math.max(0, spacingPx);
+        grid.setHorizontalSpacing(spacing);
+        grid.setVerticalSpacing(spacing);
     }
 
     @Override
@@ -332,6 +336,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         // Inflate the layout for this fragment
         View result = inflater.inflate(R.layout.fragment_gallery, container, false);
         mGalleryView = (GridView) result.findViewById(R.id.gridView);
+        applyPhotoSpacing(mGalleryView, Global.gridCellSpacing);
         // pinch to show bigger or smaller photos; it lives as long as the grid that holds it
         new GalleryZoomController(mGalleryView, new GalleryZoomController.Listener() {
             @Override
@@ -501,12 +506,8 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
 
         if (mFastScroll != null) mFastScroll.bringToFront();
 
-        // "Space between photos" is applied per cell while binding, so cells already on
-        // screen kept the old gap until they happened to be rebound (i.e. after scrolling)
-        if (mGridCellSpacing != Global.gridCellSpacing) {
-            mGridCellSpacing = Global.gridCellSpacing;
-            if (mAdapter != null) mAdapter.notifyDataSetChanged();
-        }
+        // the setting may have changed while the gallery was in the background
+        applyPhotoSpacing(mGalleryView, Global.gridCellSpacing);
 
         final boolean locked = LockScreen.isLocked(this.getActivity());
         if (this.locked != locked) {
@@ -678,9 +679,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
 
     private QueryParameter getCurrentQuery(QueryParameter rootQuery) {
         QueryParameter selFilter = new QueryParameter(rootQuery);
-        if (mShowSelectedOnly) {
-            FotoSql.setWhereSelectionPks(selFilter, mSelectedItems);
-        }
         selFilter.replaceFrom(FotoSql.SQL_TABLE_EXTERNAL_CONTENT_URI_FILE.toString());
         return selFilter;
     }
@@ -875,7 +873,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         // multi selection not active yet: start multi selection
         mOldTitle = getActivity().getTitle().toString();
         mMustReplaceMenue = true;
-        mShowSelectedOnly = false;
         getActivity().invalidateOptionsMenu();
     }
 
@@ -925,11 +922,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                         inflater.inflate(R.menu.menu_gallery_multiselect_rename, menu);
                     }
 
-                    mShareOnlyToggle = menu.findItem(R.id.cmd_selected_only);
-                    if (mShowSelectedOnly && (mShareOnlyToggle != null)) {
-                        mShareOnlyToggle.setIcon(android.R.drawable.checkbox_on_background);
-                        mShareOnlyToggle.setChecked(true);
-                    }
                     MenuItem shareItem = menu.findItem(R.id.menu_item_share);
                     shareItem.setActionProvider(mShareActionProvider);
                     // multiSelectionUpdateShareIntent();
@@ -964,7 +956,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             this.mMustReplaceMenue = true;
             multiSelectionCancel();
             this.getActivity().invalidateOptionsMenu();
-            if (mShareOnlyToggle != null) mShareOnlyToggle.setVisible(false);
 
             return true;
         }
@@ -984,8 +975,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                     return true;
             case R.id.cmd_ok:
                 return onPickOk();
-            case R.id.cmd_selected_only:
-                return multiSelectionToggle();
             case R.id.cmd_backup:
                 BackupActivity.showActivity(" menu " + menuItem.getTitle(),
                         getActivity(), selectedFiles, null,
@@ -1283,15 +1272,6 @@ showActivity(String debugContext, Activity context,
         return resultUri;
     }
 
-    private boolean multiSelectionToggle() {
-        mShowSelectedOnly = !mShowSelectedOnly;
-        mMustReplaceMenue = true;
-        getActivity().invalidateOptionsMenu();
-
-        requery("multiSelectionToggle");
-        return true;
-    }
-
     private boolean multiSelectionCancel() {
         clearSelections();
         multiSelectionUpdateActionbar("multiSelectionCancel");
@@ -1322,12 +1302,6 @@ showActivity(String debugContext, Activity context,
     private void multiSelectionUpdateActionbar(String why) {
         String newTitle = null;
         if (!isMultiSelectionActive()) {
-
-            // lost last selection. revert mShowSelectedOnly if neccessary
-            if (mShowSelectedOnly) {
-                mShowSelectedOnly = false;
-                requery(why + "-lost multisel");
-            }
 
             // lost last selection. revert title if neccessary
             if (mOldTitle != null) {
@@ -1493,8 +1467,8 @@ showActivity(String debugContext, Activity context,
         @Override
         protected void onPostProcess(String what, int opCode, SelectedFiles selectedFiles, int modifyCount, int itemCount, String[] oldPathNames, String[] newPathNames) {
             if (Global.clearSelectionAfterCommand || (opCode == OP_DELETE) || (opCode == OP_MOVE)) {
-                mShowSelectedOnly = true;
                 multiSelectionCancel();
+                requery(what + "-selection cleared");
             }
 
             super.onPostProcess(what, opCode, selectedFiles, modifyCount, itemCount, oldPathNames, newPathNames);

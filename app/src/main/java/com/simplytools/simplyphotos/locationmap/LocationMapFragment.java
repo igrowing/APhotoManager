@@ -83,6 +83,7 @@ import com.simplytools.simplyphotos.android.osmdroid.forge.MapsForgeSupport;
 import com.simplytools.simplyphotos.android.util.IntentUtil;
 import com.simplytools.simplyphotos.android.util.ResourceUtils;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
+import com.simplytools.simplyphotos.lib.geo.MapMarkerMerger;
 import de.k3b.geo.api.GeoPointDto;
 import de.k3b.geo.api.IGeoInfoHandler;
 import de.k3b.geo.api.IGeoPointInfo;
@@ -153,10 +154,13 @@ public class LocationMapFragment extends DialogFragment {
     private double mMinZoomLevel;
     private double mMaxZoomLevel;
 
-    /** width of the photo markers in screen pixels; 0 until the first markers are loaded */
-    private int mMarkerIconWidthPx = 0;
+    /** the photo marker whose context menu was opened last; null if it was no photo marker */
+    private MapMarkerMerger.Marker mMenuMarker = null;
     /** the device position, once the user asked for it; null before */
     private MyLocationNewOverlay mMyLocation = null;
+
+    /** a tap on a photo marker opens the photos it stands for, instead of a preview of one */
+    private boolean mOpenGalleryOnMarkerClick = false;
 
     public LocationMapFragment() {
         // Required empty public constructor
@@ -372,6 +376,11 @@ public class LocationMapFragment extends DialogFragment {
     public void hideZoomControls() {
         mZoomBar.setVisibility(View.GONE);
         mMapView.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);
+    }
+
+    /** a tap on a photo marker opens a gallery with the photos it counts */
+    public void openGalleryOnMarkerClick() {
+        mOpenGalleryOnMarkerClick = true;
     }
 
     /**
@@ -764,9 +773,9 @@ public class LocationMapFragment extends DialogFragment {
     private void reloadFotoMarker(QueryParameter query, List<Overlay> oldItems) {
 
         mCurrentFotoMarkerLoader = new FotoMarkerLoaderTask(createHashMap(oldItems));
-        // markers never hide each other: overlapping ones become one with the sum of the counts
-        mCurrentFotoMarkerLoader.mergeOverlappingMarkers(mMapView.getProjection().getWorldMapSize());
-        mMarkerIconWidthPx = mCurrentFotoMarkerLoader.getIconWidth();
+        // nearby markers become one with the sum of the counts; zooming in separates them
+        mCurrentFotoMarkerLoader.mergeNearbyMarkers(mMapView.getProjection().getWorldMapSize(),
+                0.5 / getGroupingFactor(mLastZoom));
         mCurrentFotoMarkerLoader.execute(query);
     }
 
@@ -921,18 +930,25 @@ public class LocationMapFragment extends DialogFragment {
      * @return true if click was handeled.
      */
     protected boolean onFotoMarkerClicked(IconOverlay marker, int markerId, IGeoPoint geoPosition, Object markerData) {
+        if (mOpenGalleryOnMarkerClick && (markerData instanceof MapMarkerMerger.Marker)) {
+            mMenuMarker = (MapMarkerMerger.Marker) markerData;
+            showGallery("marker tap", geoPosition);
+            return true;
+        }
+        showPreview(marker, markerId, geoPosition, markerData);
+        return true;
+    }
 
+    private void showPreview(IconOverlay marker, int markerId, IGeoPoint geoPosition, Object markerData) {
         ThumbNailUtils.getThumb(markerId, mCurrentPhoto);
 
         this.mCurrentPhoto.setVisibility(View.VISIBLE);
 
         updateMarker(marker, markerId, geoPosition, markerData);
-
-        return true; // TODO
     }
 
     protected boolean onFotoMarkerLongPress(IconOverlay marker, int markerId, IGeoPoint geoPosition, Object markerData) {
-        onFotoMarkerClicked(marker, markerId, geoPosition, markerData);
+        showPreview(marker, markerId, geoPosition, markerData);
         return showContextMenu(this.mMapView, markerId, geoPosition, markerData);
     }
 
@@ -1098,6 +1114,7 @@ public class LocationMapFragment extends DialogFragment {
                                         final IGeoPoint geoPosition,
                                         final Object markerData) {
         closePopup();
+        mMenuMarker = (markerData instanceof MapMarkerMerger.Marker) ? (MapMarkerMerger.Marker) markerData : null;
         MenuInflater inflater = getActivity().getMenuInflater();
 
         mTempPopupMenuParentView = OsmdroidUtil.openMapPopupView(mMapView, 0,
@@ -1144,7 +1161,8 @@ public class LocationMapFragment extends DialogFragment {
             case R.id.cmd_photo:
                 return showPhoto(menuItem, geoPosition);
             case R.id.cmd_gallery:
-                return showGallery(menuItem, geoPosition);
+                showGallery("menu " + menuItem.getTitle(), geoPosition);
+                return true;
             case R.id.cmd_zoom:
                 return zoomToFit(geoPosition);
 
@@ -1193,10 +1211,9 @@ public class LocationMapFragment extends DialogFragment {
         return true;
     }
 
-    private boolean showGallery(MenuItem menuItem, IGeoPoint geoPosition) {
-        FotoGalleryActivity.showActivity(" menu " + menuItem.getTitle() +
-                "[18]:" + geoPosition, this.getActivity(), getQueryForPositionRectangle(geoPosition), 0);
-        return true;
+    private void showGallery(String why, IGeoPoint geoPosition) {
+        FotoGalleryActivity.showActivity(" " + why + "[18]:" + geoPosition, this.getActivity(),
+                getQueryForPositionRectangle(geoPosition), 0);
     }
 
     private boolean zoomToFit(IGeoPoint geoCenterPoint, Object... dbgContext) {
@@ -1249,11 +1266,14 @@ public class LocationMapFragment extends DialogFragment {
     }
 
     private GeoRectangle getRectangleFrom(GeoRectangle result, IGeoPoint geoPosition) {
-        // a marker can stand for photos up to about one icon away: overlapping ones were merged
-        double iconDelta = mMarkerIconWidthPx * 360.0 / mMapView.getProjection().getWorldMapSize();
-        double delta = Math.max(getMarkerDelta(), iconDelta);
-
         result.setNonGeoOnly(false);
+        if (mMenuMarker != null) {
+            // exactly the area whose photos the marker counts
+            result.setLatitude(mMenuMarker.getLatitudeMin(), mMenuMarker.getLatitudeMax());
+            result.setLogitude(mMenuMarker.getLongitudeMin(), mMenuMarker.getLongitudeMax());
+            return result;
+        }
+        double delta = getMarkerDelta();
         result.setLatitude(geoPosition.getLatitude() - delta, geoPosition.getLatitude() + delta);
         result.setLogitude(geoPosition.getLongitude() - delta, geoPosition.getLongitude() + delta);
 

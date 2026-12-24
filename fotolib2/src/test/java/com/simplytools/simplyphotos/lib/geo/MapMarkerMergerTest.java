@@ -36,8 +36,8 @@ public class MapMarkerMergerTest {
 
     @Test
     public void farApartPins_stayAsTheyAre() {
-        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 48.0, 11.0, 3);
-        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 200 * DEG_PER_PX, 5);
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 48.0, 11.0, 3, 0);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 200 * DEG_PER_PX, 5, 0);
 
         List<MapMarkerMerger.Marker> result = merge(a, b);
 
@@ -47,9 +47,29 @@ public class MapMarkerMergerTest {
     }
 
     @Test
+    public void mergedPin_coversTheAreaOfAllItsPhotos() {
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 48.0, 11.0, 1, 0.001);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 20 * DEG_PER_PX, 3, 0.001);
+
+        MapMarkerMerger.Marker merged = merge(a, b).get(0);
+
+        assertEquals(47.999, merged.getLatitudeMin(), 1e-9);
+        assertEquals(48.001, merged.getLatitudeMax(), 1e-9);
+        assertEquals(10.999, merged.getLongitudeMin(), 1e-9);
+        assertEquals(11.001 + 20 * DEG_PER_PX, merged.getLongitudeMax(), 1e-9);
+    }
+
+    @Test
+    public void countLabel_staysShortForHugeCounts() {
+        assertEquals("7", MapMarkerMerger.countLabel(7));
+        assertEquals("9999", MapMarkerMerger.countLabel(9999));
+        assertEquals("12k", MapMarkerMerger.countLabel(12345));
+    }
+
+    @Test
     public void overlappingPins_becomeOnePinWithTheSumOfTheCounts() {
-        MapMarkerMerger.Marker small = new MapMarkerMerger.Marker(1, 48.0, 11.0, 1);
-        MapMarkerMerger.Marker big = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 20 * DEG_PER_PX, 3);
+        MapMarkerMerger.Marker small = new MapMarkerMerger.Marker(1, 48.0, 11.0, 1, 0);
+        MapMarkerMerger.Marker big = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 20 * DEG_PER_PX, 3, 0);
 
         List<MapMarkerMerger.Marker> result = merge(small, big);
 
@@ -64,8 +84,8 @@ public class MapMarkerMergerTest {
 
     @Test
     public void iconsTouchingOnlyAtTheirEdge_doNotOverlap() {
-        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 0.0, 0.0, 1);
-        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 0.0, ICON_W * DEG_PER_PX, 1);
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 0.0, 0.0, 1, 0);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 0.0, ICON_W * DEG_PER_PX, 1, 0);
 
         assertEquals(2, merge(a, b).size());
     }
@@ -75,8 +95,8 @@ public class MapMarkerMergerTest {
         // 50 px apart vertically: more than the width (40), less than the height (60)
         double lat = 48.0;
         double latBelow = latitudeAtPixelOffset(lat, 50);
-        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, lat, 11.0, 1);
-        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, latBelow, 11.0, 1);
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, lat, 11.0, 1, 0);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, latBelow, 11.0, 1, 0);
 
         assertEquals(1, merge(a, b).size());
     }
@@ -84,9 +104,9 @@ public class MapMarkerMergerTest {
     @Test
     public void aMergedPinThatNowOverlapsAThirdOne_isMergedAgain() {
         // a-c do not overlap (55 px): after merging a+b at 17.5 px, that pin overlaps c (37.5 px)
-        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 0.0, 0.0, 1);
-        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 0.0, 35 * DEG_PER_PX, 1);
-        MapMarkerMerger.Marker c = new MapMarkerMerger.Marker(3, 0.0, 55 * DEG_PER_PX, 1);
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 0.0, 0.0, 1, 0);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 0.0, 35 * DEG_PER_PX, 1, 0);
+        MapMarkerMerger.Marker c = new MapMarkerMerger.Marker(3, 0.0, 55 * DEG_PER_PX, 1, 0);
 
         List<MapMarkerMerger.Marker> result = merge(a, b, c);
 
@@ -102,7 +122,7 @@ public class MapMarkerMergerTest {
         for (int row = 0; row < 30; row++) {
             for (int col = 0; col < 30; col++) {
                 input.add(new MapMarkerMerger.Marker(id, latitudeAtPixelOffset(48.0, row * 13),
-                        11.0 + col * 13 * DEG_PER_PX, 1 + (id % 7)));
+                        11.0 + col * 13 * DEG_PER_PX, 1 + (id % 7), 0));
                 id++;
             }
         }
@@ -125,8 +145,8 @@ public class MapMarkerMergerTest {
 
     @Test
     public void zoomingIn_separatesPinsAgain() {
-        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 48.0, 11.0, 1);
-        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 20 * DEG_PER_PX, 1);
+        MapMarkerMerger.Marker a = new MapMarkerMerger.Marker(1, 48.0, 11.0, 1, 0);
+        MapMarkerMerger.Marker b = new MapMarkerMerger.Marker(2, 48.0, 11.0 + 20 * DEG_PER_PX, 1, 0);
 
         assertEquals(1, MapMarkerMerger.mergeOverlapping(Arrays.asList(a, b), MAP_SIZE_Z10, ICON_W, ICON_H).size());
         assertEquals(2, MapMarkerMerger.mergeOverlapping(Arrays.asList(a, b), MAP_SIZE_Z10 * 4, ICON_W, ICON_H).size());

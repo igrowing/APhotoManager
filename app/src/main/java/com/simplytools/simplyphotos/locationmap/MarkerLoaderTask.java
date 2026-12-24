@@ -34,11 +34,9 @@ import java.util.HashMap;
 import java.util.List;
 
 import com.simplytools.simplyphotos.Global;
-import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.android.osmdroid.ClickableIconOverlay;
 import com.simplytools.simplyphotos.android.osmdroid.IconFactory;
-import com.simplytools.simplyphotos.android.util.ResourceUtils;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.lib.geo.MapMarkerMerger;
 
@@ -66,6 +64,8 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
     public static final int NO_MARKER_COUNT_LIMIT = 0;
     // every 500 items the progress indicator is advanced
     private static final int PROGRESS_INCREMENT = 500;
+    /** pins closer than this are merged: much more than the size of a pin, so that the map stays clear */
+    private static final int PIN_SPACING_DP = 80;
 
     private final Activity mContext;
     protected final String mDebugPrefix;
@@ -74,8 +74,11 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
     protected HashMap<Integer, MARKER> mOldItems;
     protected StringBuffer mStatus = null;
     private int mStatisticsRecycled = 0;
+    private final int mPinSpacingPx;
     /** width of the whole world map in pixels; 0: markers are not merged */
     private double mMergeMapSizePx = 0;
+    /** half the size of the cells that the query groups photos into */
+    private double mCellHalfSizeDegrees = 0;
 
     public MarkerLoaderTask(Activity context, String debugPrefix, HashMap<Integer, MARKER> oldItems, int markerCountLimit) {
         mMarkerCountLimit = markerCountLimit;
@@ -87,27 +90,25 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
         this.mContext = context;
         this.mDebugPrefix = debugPrefix;
         mOldItems = oldItems;
-        mIconFactory = new IconFactory(context.getResources(), ResourceUtils.getDrawable(context, R.drawable.marker_green));
+        mIconFactory = new IconFactory(context.getResources());
+        mPinSpacingPx = Math.round(PIN_SPACING_DP * context.getResources().getDisplayMetrics().density);
     }
 
     protected abstract MARKER createMarker();
 
     /**
-     * Markers whose icons would overlap are merged into one that carries the sum of the counts.
+     * Markers that are close together are merged into one that carries the sum of the counts.
      * Must be called before execute(), on the ui thread.
      *
      * @param mapSizePx width of the whole world map in pixels at the zoom level of the query
+     * @param cellHalfSizeDegrees half the size of the cells that the query groups photos into
      */
-    public void mergeOverlappingMarkers(double mapSizePx) {
+    public void mergeNearbyMarkers(double mapSizePx, double cellHalfSizeDegrees) {
         if (!(mapSizePx > 0)) {
             throw new IllegalArgumentException("mapSizePx must be positive, was " + mapSizePx);
         }
         mMergeMapSizePx = mapSizePx;
-    }
-
-    /** @return width of the marker icons in screen pixels */
-    public int getIconWidth() {
-        return mIconFactory.getIconWidth();
+        mCellHalfSizeDegrees = cellHalfSizeDegrees;
     }
 
     @Override
@@ -147,7 +148,8 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
             while (cursor.moveToNext()) {
                 int count = (colCount != -1) ? cursor.getInt(colCount) : 1;
                 markers.add(new MapMarkerMerger.Marker(cursor.getInt(colIconID),
-                        cursor.getDouble(colLat), cursor.getDouble(colLon), Math.max(1, count)));
+                        cursor.getDouble(colLat), cursor.getDouble(colLon), Math.max(1, count),
+                        mCellHalfSizeDegrees));
 
                 itemCount++;
                 if ((--increment) <= 0) {
@@ -166,7 +168,7 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
 
             if (mMergeMapSizePx > 0) {
                 markers = MapMarkerMerger.mergeOverlapping(markers, mMergeMapSizePx,
-                        mIconFactory.getIconWidth(), mIconFactory.getIconHeight());
+                        mPinSpacingPx, mPinSpacingPx);
             }
 
             for (MapMarkerMerger.Marker data : markers) {
@@ -179,7 +181,7 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
                 } else {
                     marker = createMarker();
                     GeoPoint point = new GeoPoint(data.getLatitude(), data.getLongitude());
-                    String markerItemCount = (colCount != -1) ? String.valueOf(data.getCount()) : null;
+                    String markerItemCount = (colCount != -1) ? MapMarkerMerger.countLabel(data.getCount()) : null;
                     BitmapDrawable icon = createIcon(markerItemCount);
                     marker.set(id, point, icon, data);
                 }

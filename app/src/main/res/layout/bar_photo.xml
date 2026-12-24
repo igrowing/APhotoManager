@@ -15,6 +15,7 @@
      It hides and shows together with the app bar. Landscape: layout-land/bar_photo.xml -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/photo_bar"
+    android:saveEnabled="false"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom"
@@ -43,16 +44,6 @@
         android:text="@string/edit_menu_title" />
 
     <TextView
-        android:id="@+id/bar_delete"
-        style="@style/BarButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:drawableTop="@drawable/ic_bar_delete"
-        android:focusable="true"
-        android:text="@string/delete_menu_title" />
-
-    <TextView
         android:id="@+id/bar_details"
         style="@style/BarButton"
         android:layout_width="0dp"
@@ -61,6 +52,16 @@
         android:drawableTop="@drawable/ic_bar_details"
         android:focusable="true"
         android:text="@string/details_menu_title" />
+
+    <TextView
+        android:id="@+id/bar_delete"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_delete"
+        android:focusable="true"
+        android:text="@string/delete_menu_title" />
 
     <TextView
         android:id="@+id/bar_slideshow"

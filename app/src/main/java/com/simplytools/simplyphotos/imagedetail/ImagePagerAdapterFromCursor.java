@@ -23,18 +23,13 @@ import android.app.Activity;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.graphics.drawable.Drawable;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.nostra13.universalimageloader.core.DisplayImageOptions;
 import com.nostra13.universalimageloader.core.ImageLoader;
@@ -48,7 +43,6 @@ import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.android.util.DBUtils;
 import com.simplytools.simplyphotos.android.util.GarbageCollector;
-import com.simplytools.simplyphotos.android.util.MenuUtils;
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.ResourceUtils;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesBulkUpdateService;
@@ -77,9 +71,6 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     private Cursor mCursor = null; // the content of the page
 
     protected DisplayImageOptions mDisplayImageOptions;
-    private Menu mMenu = null;
-
-    private ImageButtonControllerImpl mImageButtonController = null;
 
     /** the video of the page that is currently shown, null if that page is a photo */
     private VideoPageController mPrimaryVideo = null;
@@ -129,7 +120,6 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
         Global.debugMemory(mDebugPrefix, "ctor");
         mMaxTitleLength = context.getResources().getInteger(R.integer.title_length_in_chars);
 
-        mImageButtonController = new ImageButtonControllerImpl();
         mDisplayImageOptions = new DisplayImageOptions.Builder()
                 .showImageOnLoading(R.drawable.image_loading)
                 .showImageForEmptyUri(R.drawable.image_loading)
@@ -143,10 +133,6 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
         if (Global.debugEnabled) {
             Log.i(Global.LOG_CONTEXT, mDebugPrefix + "()");
         }
-    }
-
-    public void setMenu(Menu menu) {
-        mMenu = menu;
     }
 
     /**
@@ -322,7 +308,6 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
             root = inflater.inflate(R.layout.pager_item_image, container, false);
 
             photoView = (PhotoViewEx) root.findViewById(R.id.image);
-            mImageButtonController.create((ImageButton) root.findViewById(R.id.cmd_any));
             contextTextView = (TextView) root.findViewById(R.id.text);
 
         } else {
@@ -460,81 +445,7 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
         mPrimaryVideo = video;
         if (video != null) {
             if (changed && mAutoPlayVideos) video.play();
-        } else if (object != null) {
-            mImageButtonController.create((ImageButton) ((View) object).findViewById(R.id.cmd_any));
         }
-    }
-
-    public void setIconResourceName(String name) {
-        mImageButtonController.setContext(name);
-    }
-
-    private class ImageButtonControllerImpl {
-        private MenuItem mMenuItem = null ;
-        private View.OnClickListener mClickListener;
-        private final View.OnLongClickListener mLongClickListener;
-
-        public ImageButtonControllerImpl() {
-            mClickListener = new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if ((mMenuItem != null) && (mMenu != null)) {
-                        mMenu.performIdentifierAction(mMenuItem.getItemId(), Menu.FLAG_ALWAYS_PERFORM_CLOSE);
-                    }
-                }
-            };
-            mLongClickListener = new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    if ((mActivity != null) && (mMenuItem != null)) {
-                        Toast.makeText(mActivity, mMenuItem.getTitle(), Toast.LENGTH_SHORT).show();
-                    }
-                    return true;
-                }
-            };
-        }
-
-        public void create(ImageButton btn) {
-            if (btn != null) {
-                Drawable icon = null;
-
-                // only even orderIDs will become a button
-                // to allow hiding items
-                if ((mMenuItem != null) && (mMenuItem.getOrder() % 2 == 0)) {
-                    icon = mMenuItem.getIcon();
-                }
-
-                if (icon != null) {
-                    btn.setImageDrawable(icon);
-                    btn.setVisibility(View.VISIBLE);
-                } else {
-                    btn.setVisibility(View.INVISIBLE);
-                }
-                btn.setOnClickListener(mClickListener);
-                btn.setOnLongClickListener(mLongClickListener);
-            }
-        }
-
-        public void setContext(MenuItem context) {
-            this.mMenuItem = context;
-        }
-        public void setContext(String name) {
-            setContext(MenuUtils.findByTitle(mMenu, name, 2));
-        }
-        public String getContext() {
-            CharSequence icon = (mMenuItem == null) ? null : mMenuItem.getTitle();
-            if (icon == null) return null;
-            return icon.toString();
-        }
-        public int getMenuId() {
-            return (mMenuItem == null) ? 0 : mMenuItem.getItemId();
-        }
-    }
-    public int getMenuId() {
-        return (mImageButtonController == null) ? 0 : mImageButtonController.getMenuId();
-    }
-    public void setContext(MenuItem context) {
-        if (mImageButtonController != null) mImageButtonController.setContext(context);
     }
 
     /**

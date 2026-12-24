@@ -40,10 +40,8 @@ import android.view.MotionEvent;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.widget.PopupMenu;
 import android.widget.Toast;
 
-import org.osmdroid.api.IGeoPoint;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -76,8 +74,6 @@ import com.simplytools.simplyphotos.android.widget.ActivityWithAutoCloseDialogs;
 import com.simplytools.simplyphotos.android.widget.ActivityWithCallContext;
 import com.simplytools.simplyphotos.android.widget.Dialogs;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
-import de.k3b.geo.api.GeoPointDto;
-import de.k3b.geo.io.GeoUri;
 import com.simplytools.simplyphotos.lib.io.FileProcessor;
 import com.simplytools.simplyphotos.lib.io.FileUtils;
 import com.simplytools.simplyphotos.lib.io.GalleryFilterParameter;
@@ -100,7 +96,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     private static final String INSTANCE_STATE_LAST_SCROLL_POSITION = "lastScrollPosition";
     /** #70: remember on config change (screen rotation) */
     private static final String INSTANCE_STATE_ContextName = "ContextName";
-    private static final String INSTANCE_STATE_ContextMenuId = "ContextMenuId";
 
     /** #70: part of sql column expression for ExtraDetailExpression used to find old defintion ot delete */
     private static final String CONTEXT_COLUMN_ALIAS = " as " + ImagePagerAdapterFromCursor.CONTEXT_COLUMN_FIELD;
@@ -137,7 +132,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     private ImagePagerAdapterFromCursorArray mAdapter = null;
     /** optional histogram over the photo; null in forward mode */
     private HistogramController mHistogram = null;
-    /** Share, Edit, Delete, Details, Slideshow over the photo; null in forward mode */
+    /** Share, Edit, Info, Delete, Slideshow over the photo; null in forward mode */
     private PhotoToolbar mToolbar = null;
     /** the options menu: the toolbar buttons run its commands */
     private Menu mOptionsMenu = null;
@@ -336,17 +331,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
                 mContextName = savedInstanceState.getString(INSTANCE_STATE_ContextName, mContextName);
 
-                int lastMenuId = savedInstanceState.getInt(INSTANCE_STATE_ContextMenuId, 0);
-                if (lastMenuId != 0) {
-                    PopupMenu menu = new PopupMenu(this, mViewPager);
-                    defineMenu(menu.getMenu());
-                    MenuItem menuItem = menu.getMenu().findItem(lastMenuId);
-                    if (menuItem != null) {
-                        mContextName = menuItem.getTitle().toString();
-                        mAdapter.setContext(menuItem);
-                    }
-                }
-
                 setContextMode(mContextName);
             }
 
@@ -384,7 +368,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
             if (savedInstanceState != null) {
                 mInitialScrollPosition = savedInstanceState.getInt(INSTANCE_STATE_LAST_SCROLL_POSITION, this.mInitialScrollPosition);
-                mModifyCount = savedInstanceState.getInt(INSTANCE_STATE_ContextMenuId, mModifyCount);
+                mModifyCount = savedInstanceState.getInt(INSTANCE_STATE_MODIFY_COUNT, mModifyCount);
             } else {
                 mModifyCount = 0;
             }
@@ -823,7 +807,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             Global.fixMenu(this, menu);
         }
         mMenuSlideshow = menu.findItem(R.id.action_slideshow);
-        if (mAdapter != null) mAdapter.setMenu(menu);
         getOrCreateContextTextController().setMenu(menu);
     }
 
@@ -851,13 +834,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             item.setVisible(hasCurrentGeo());
         }
 
-        item = menu.findItem(R.id.cmd_show_geo_as);
-
-        if (item != null) {
-            item.setVisible(hasCurrentGeo());
-        }
-
-        if (mAdapter != null) mAdapter.setMenu(menu);
         bindToolbar(menu);
         return super.onPrepareOptionsMenu(menu);
     }
@@ -1113,23 +1089,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                             this, getCurrentFoto(), null, null, 0);
                     break;
 
-                case R.id.cmd_show_geo_as: {
-                    final long imageId = getCurrentImageId();
-                    IGeoPoint _geo = FotoSql.execGetPosition(null,
-                            null, imageId, mDebugPrefix, "on cmd_show_geo_as");
-                    final String currentFilePath = getCurrentFilePath();
-                    GeoPointDto geo = new GeoPointDto(_geo.getLatitude(), _geo.getLongitude(), GeoPointDto.NO_ZOOM);
-
-                    geo.setDescription(currentFilePath);
-                    geo.setId("" + imageId);
-                    geo.setName("#" + imageId);
-                    GeoUri PARSER = new GeoUri(GeoUri.OPT_PARSE_INFER_MISSING);
-                    String uri = PARSER.toUriString(geo);
-
-                    IntentUtil.cmdStartIntent("cmd_show_geo_as", this, null, uri, null, Intent.ACTION_VIEW, R.string.geo_show_as_menu_title, R.string.geo_picker_err_not_found, 0);
-                    break;
-                }
-
                 case R.id.cmd_edit_tags: {
                     SelectedFiles selectedItem = getCurrentFoto();
                     tagsShowEditDialog(selectedItem);
@@ -1167,7 +1126,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     /**
      * #70: Gui has changed ContextExpression
      *
-     * @param modeName                   property name. if starting with "auto"  then the image detail quick-botton is redefined.
+     * @param modeName                   property name. remembered across screen rotation.
      * @param contextSqlColumnExpression if not empy the result of this expression is shown as context data in image detail view.
      */
     private void onDefineContext(String modeName, String contextSqlColumnExpression) {
@@ -1184,9 +1143,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
         if (modeName != null) {
             this.mContextName = modeName;
-            if (this.mAdapter != null) {
-                this.mAdapter.setIconResourceName(modeName);
-            }
         }
 
     }
@@ -1369,9 +1325,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
             outState.putString(EXTRA_QUERY, mGalleryContentQuery.toReParseableString());
         }
         outState.putString(INSTANCE_STATE_ContextName, mContextName);
-        if (mAdapter != null) {
-            outState.putInt(INSTANCE_STATE_ContextMenuId, mAdapter.getMenuId());
-        }
 
         if (isViewPagerActive()) {
             outState.putInt(INSTANCE_STATE_LAST_SCROLL_POSITION, mViewPager.getCurrentItem());

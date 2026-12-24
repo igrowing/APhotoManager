@@ -24,71 +24,77 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
+import android.util.DisplayMetrics;
 
 /**
- * Creates Icon with text.
+ * Creates the photo pin of the map: an upside-down drop whose tip marks the position, with the
+ * number of photos in its round head.
  *
  * Created by k3b on 16.07.2015.
  */
 public class IconFactory {
-    private final Resources resources;
-    /** cluster icon anchor */
-    /** anchor point to draw the number of markers inside the cluster icon */
-    private float mTextAnchorU = ClickableIconOverlay.ANCHOR_CENTER, mTextAnchorV = ClickableIconOverlay.ANCHOR_CENTER;
+    private static final float WIDTH_DP = 40;
+    private static final float HEIGHT_DP = 50;
+    private static final float BORDER_DP = 2;
+    /** the same for every pin: the longest label must fit into the head */
+    private static final float TEXT_SIZE_DP = 14;
+    private static final int PIN_COLOR = 0xffe65100;
 
+    private final Resources mResources;
     private final Bitmap mBackground;
-    private Paint mTextPaint;
-    private final float mTextSize;
+    private final Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     /** must be called from the gui-Thread */
-    public IconFactory(Resources resources, Drawable background) {
-        this(resources, ((BitmapDrawable) background).getBitmap());
-    }
+    public IconFactory(Resources resources) {
+        mResources = resources;
+        DisplayMetrics metrics = resources.getDisplayMetrics();
+        mBackground = createPin(metrics);
 
-    /** must be called from the gui-Thread */
-    public IconFactory(Resources resources, Bitmap background) {
-        this.resources = resources;
-        mTextPaint = new Paint();
         mTextPaint.setColor(Color.WHITE);
-        // the marker bitmap is scaled to the screen density; the number must grow with it
-        mTextSize = 15.0f * resources.getDisplayMetrics().density;
-        mTextPaint.setTextSize(mTextSize);
+        mTextPaint.setTextSize(TEXT_SIZE_DP * metrics.density);
         mTextPaint.setFakeBoldText(true);
         mTextPaint.setTextAlign(Paint.Align.CENTER);
-        mTextPaint.setAntiAlias(true);
-
-        mBackground = background;
     }
 
-    /** width of the icons in screen pixels */
-    public int getIconWidth() {
-        return mBackground.getWidth();
+    private static Bitmap createPin(DisplayMetrics metrics) {
+        float density = metrics.density;
+        int width = Math.round(WIDTH_DP * density);
+        int height = Math.round(HEIGHT_DP * density);
+        float border = BORDER_DP * density;
+        float center = width / 2f;
+        float radius = center - border;
+        float tip = height - border;
+
+        // the head is a circle; its two tangents through the tip make the drop
+        double tangentAngle = Math.toDegrees(Math.acos(radius / (tip - center)));
+        Path drop = new Path();
+        drop.moveTo(center, tip);
+        drop.arcTo(new RectF(center - radius, center - radius, center + radius, center + radius),
+                (float) (90 + tangentAngle), (float) (360 - 2 * tangentAngle));
+        drop.close();
+
+        Bitmap pin = Bitmap.createBitmap(metrics, width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(pin);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(PIN_COLOR);
+        canvas.drawPath(drop, paint);
+        paint.setColor(Color.WHITE);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(border);
+        canvas.drawPath(drop, paint);
+        return pin;
     }
 
-    /** height of the icons in screen pixels */
-    public int getIconHeight() {
-        return mBackground.getHeight();
-    }
-
-    // inspired by org.osmdroid.bonuspack.clustering.MarkerClusterer.
     public BitmapDrawable createIcon(String text) {
-        Bitmap finalIcon = Bitmap.createBitmap(mBackground.getWidth(), mBackground.getHeight(), mBackground.getConfig());
-        Canvas iconCanvas = new Canvas(finalIcon);
-        iconCanvas.drawBitmap(mBackground, 0, 0, null);
+        Bitmap finalIcon = mBackground.copy(Bitmap.Config.ARGB_8888, true);
         if ((text != null) && (text.length() > 0)) {
-            // big counts get a smaller font, so that every digit stays on the marker
-            mTextPaint.setTextSize(mTextSize);
-            float maxWidth = finalIcon.getWidth() * 0.9f;
-            float width = mTextPaint.measureText(text);
-            if (width > maxWidth) mTextPaint.setTextSize(mTextSize * maxWidth / width);
-            int textHeight = (int) (mTextPaint.descent() + mTextPaint.ascent());
-            iconCanvas.drawText(text,
-                    mTextAnchorU * finalIcon.getWidth(),
-                    mTextAnchorV * finalIcon.getHeight() - textHeight / 2,
-                    mTextPaint);
+            // the middle of the round head, which is as high as the pin is wide
+            float centerY = finalIcon.getWidth() / 2f - (mTextPaint.descent() + mTextPaint.ascent()) / 2;
+            new Canvas(finalIcon).drawText(text, finalIcon.getWidth() / 2f, centerY, mTextPaint);
         }
-        return new BitmapDrawable(resources,  finalIcon);
+        return new BitmapDrawable(mResources, finalIcon);
     }
 }

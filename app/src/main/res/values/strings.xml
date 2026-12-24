@@ -41,7 +41,7 @@
     <string name="delete_result_format">Deleted %1$d/%2$d files</string>
     <string name="destination_copy">Copy destination</string>
     <string name="destination_move">Move destination</string>
-    <string name="details_menu_title">Details</string>
+    <string name="details_menu_title">Info</string>
     <string name="details_name">Name</string>
     <string name="details_path">Path</string>
     <string name="details_size">Size</string>
@@ -121,7 +121,6 @@
     <string name="scanner_update_result_format">Updated %1$d Media Database Items</string>
     <string name="selection_status_format">%1$d Selected</string>
     <string name="selection_none_hint">Select folder to load pictures from and click ok</string>
-    <string name="selected_only_menu_title">Selected only</string>
     <string name="selection_add_all_menu_title">Selection: Add all visible</string>
     <string name="selection_remove_menu_title">Selection: Remove all visible</string>
 
