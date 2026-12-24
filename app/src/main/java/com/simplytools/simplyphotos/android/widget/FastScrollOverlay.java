@@ -60,6 +60,7 @@ public class FastScrollOverlay extends View {
     private boolean mDragging = false;
     private float mRatio = 0f;
     private String mLabel = "";
+    private int mLabelIndex = 0;
     private int mTotal = 0;
     private ScrollCallback mScrollCallback = null;
 
@@ -134,7 +135,13 @@ public class FastScrollOverlay extends View {
         invalidate();
     }
 
+    /** Call when the label provider has new labels while the list stands still. */
+    public void refreshLabel() {
+        setLabelFor(mLabelIndex, mList.getCount());
+    }
+
     private void setLabelFor(int index, int total) {
+        mLabelIndex = index;
         String label = "";
         if ((mLabelProvider != null) && (index >= 0) && (index < total)) {
             label = mLabelProvider.getLabel(index);

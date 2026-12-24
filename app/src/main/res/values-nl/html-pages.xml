@@ -21,36 +21,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-<h1>A Photo Manager (Een Foto Beheerder)</h1>
-<br />
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Jouw foto's. Jouw telefoon. Niemand anders.</h2>
+<p>SimplyPhoto brengt het plezier in je fotoverzameling terug: vind elk moment in seconden, beleef je reizen opnieuw op een kaart en houd alles op orde. Geen account, geen reclame, geen tracking.</p>
 
-Beheer van lokale foto's: zoeken/kopieren/Exif-bewerken en weergave in galerij of op kaart.
-
-Beschikt over:
-
+<h3>Gevonden met één woord</h3>
 <ul>
-<li>Snelzoeken foto's met labels (keywords), (sub-)map, datum, geo, titel, ...</li>
-<li>Resultaat weergeven in galerij of op landkaarten van OpenStreetMap.</li>
-<li>Detail weergavefuncties: zoomen, vegen voor volgende/vorige beeld.</li>
-<li>Ingebouwd bestandsbeheer voor foto's: zoeken, sorteren, weergeven, kopieren, verwijderen, delen,....</li>
-<li>Bewerk Exif-metadata: datum, titel, beschrijving, label(keyword), geo, waardering,...</li>
-<li>Optioneel automatisch, 'map-regel' gebaseerd, foto's hernoemen en geo, labels, titel,... geven bij kopieren/verplaatsen</li>
-<li>Markeer beelden als 'Particulier' om ze te verbergen voor andere galerij-/foto-apps.</li>
-<li>In "beschermde/vastgepinde modus" worden potentieel gevaarlijke app-opdrachten als bewerken/kopieren/verwijderen/delen/instellingen/"afbeelding wijzigen" uitgeschakeld, zodat je veilig je telefoon uit handen kunt geven</li>
-<li>Kan grote beeldcollecties (20000 + beelden in 1000+ mappen) hanteren.</li>
-<li>Gebruikt Androids afbeeldingsinhoud-provider. Vereist geen initiele scan van afbeeldingen.</li>
-<li>Uitgebreide fotomediascanner voor Exif, IPTC, XMP</li>
+<li><b>Zoek</b> op “dog beach italy” en zie de foto's waar alle woorden bij passen: je labels, dingen op de foto, plaatsen, map- en bestandsnamen.</li>
+<li><b>Automatische labels</b> herkennen wat er op je foto's staat, gewoon op je telefoon (vanaf Android 7, in het Engels).</li>
+<li><b>Favorieten</b>: tik op de ster. Houd die ingedrukt om je eigen labels te geven.</li>
+<li><b>Filter</b> op map, datum, label, beoordeling of gebied en bewaar het resultaat als virtueel album.</li>
 </ul>
 
-Vereiste Android machtigingen:
-
+<h3>Bekijk het op jouw manier</h3>
 <ul>
-<li>INTERNET: om kaartgegevens van OpenStreetMap Server  te downloaden</li>
-<li>ACCESS_NETWORK_STATE en ACCESS_WIFI_STATE: controleren of wifi/internet online is om download geodata te starten</li>
-<li>WRITE_EXTERNAL_STORAGE cache voor gedownloade kaartdata  en voor foto behandeling</li>
-<li>READ_LOGS voor lezen en opslaan mogelijke crash-logs in een tekstbestand.</li>
+<li><b>Galerij</b>: knijp om van één grote foto naar tien op een rij te gaan en vlieg door de jaren met de schuifbalk.</li>
+<li><b>Kaart</b>: zie waar je foto's zijn gemaakt, tik op een speld om ze te openen en spring op naam naar een plaats, regio of land.</li>
+<li><b>Volledig scherm</b>: veeg, zoom, start een diavoorstelling, speel video's af of bekijk het histogram.</li>
+<li><b>Licht of donker</b>: kies een thema of laat de app je telefoon volgen.</li>
 </ul>
-<br />
+
+<h3>Houd het op orde</h3>
+<ul>
+<li><b>Ordenen</b>: kopieer, verplaats, hernoem, verwijder en deel, één foto of honderden tegelijk.</li>
+<li><b>Details bewerken</b>: datum, titel, beschrijving, labels, beoordeling en positie. Ze worden bij de foto bewaard, dus andere apps kunnen ze ook lezen.</li>
+<li><b>Mapregels</b> geven foto's een naam en labels als je ze naar een map kopieert of verplaatst.</li>
+<li><b>Back-up naar zip</b> bewaart je foto's met alle details, en de volgende keer alleen wat nieuw is.</li>
+</ul>
+
+<h3>Privé vanaf het begin</h3>
+<ul>
+<li>Je foto's, en alles wat de app erover leert, blijven op je telefoon. De app gaat alleen online om kaartbeelden van OpenStreetMap te laden.</li>
+<li>Markeer foto's als privé om ze voor andere galerij-apps te verbergen.</li>
+<li>Geef je je telefoon uit handen? Zet de app vast in Android; bewerken, verwijderen en instellingen zijn dan buiten bereik.</li>
+</ul>
+<hr />
+<h3>Waarom de app om rechten vraagt</h3>
+<ul>
+<li><b>Bestanden, foto's en video's</b>: om je verzameling te tonen en te ordenen.</li>
+<li><b>Locatie</b>: alleen voor de knop “Mijn locatie” op de kaart. De app werkt ook zonder.</li>
+<li><b>Meldingen</b>: om de voortgang van de automatische labels te tonen.</li>
+<li><b>Internet en netwerkstatus</b>: om kaartbeelden te laden.</li>
+<li><b>Werken op de achtergrond</b>: om de automatische labels af te maken, ook na een herstart van de telefoon.</li>
+<li><b>Logboeken</b>: om een rapport op je telefoon te bewaren als de app crasht.</li>
+</ul>
 "]]></string>
 </resources>

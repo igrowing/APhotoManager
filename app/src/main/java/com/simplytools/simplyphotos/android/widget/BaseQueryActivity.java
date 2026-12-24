@@ -276,6 +276,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
 
         private static final String STATE_MODE_BEFORE_SEARCH = "subFilterModeBeforeSearch";
         private static final String STATE_FAVORITES_ONLY = "favoritesOnly";
+        private static final String STATE_FAVORITES_BEFORE_SEARCH = "favoritesOnlyBeforeSearch";
 
         /**
          * mCurrentSubFilterMode = SUB_FILTER_MODE_XXX: which filter addon is currently active
@@ -297,6 +298,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         private int mCurrentSubFilterMode = SUB_FILTER_MODE_NONE;
         /** what the gallery showed before the search, and shows again afterwards */
         private int mSubFilterModeBeforeSearch = SUB_FILTER_MODE_NONE;
+        private boolean mFavoritesOnlyBeforeSearch = false;
         /** shows only the favorites of the folder, album, search... that is selected */
         private boolean mFavoritesOnly = false;
         private String mAlbumName = null;
@@ -374,7 +376,26 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          * combine root-query plus current selected directoryRoot/geo/tags
          */
         public QueryParameter calculateEffectiveGalleryContentQuery() {
-            return calculateEffectiveGalleryContentQuery(mGalleryContentBaseQuery);
+            return calculateEffectiveGalleryContentQuery(getContentBaseQuery());
+        }
+
+        /** the base query limits everything but a search of all photos */
+        private QueryParameter getContentBaseQuery() {
+            boolean searchAll = searchesAllPhotos() && (mCurrentSubFilterMode == SUB_FILTER_MODE_SEARCH_BAR);
+            return searchAll ? FotoSql.queryDetail : mGalleryContentBaseQuery;
+        }
+
+        /** @return all photos in the order of the gallery */
+        private QueryParameter getAllPhotosQuery() {
+            QueryParameter result = new QueryParameter(FotoSql.queryDetail);
+            addSort(result);
+            return result;
+        }
+
+        private void addSort(QueryParameter query) {
+            if (mCurrentSortID != IGalleryFilter.SORT_BY_NONE) {
+                FotoSql.setSort(query, mCurrentSortID, mCurrentSortAscending);
+            }
         }
 
         /**
@@ -388,9 +409,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                 TagSql.addWhereTagsIncluded(result, Collections.singletonList(Favorites.TAG), false);
             }
 
-            if (mCurrentSortID != IGalleryFilter.SORT_BY_NONE) {
-                FotoSql.setSort(result, mCurrentSortID, mCurrentSortAscending);
-            }
+            addSort(result);
             return result;
         }
 
@@ -446,7 +465,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         /** @return what limits the photos of the gallery, each with a short name */
         private List<MapFilter> getMapFilters() {
             List<MapFilter> filters = new ArrayList<>();
-            QueryParameter base = FotoSql.getConditions(mGalleryContentBaseQuery);
+            QueryParameter base = FotoSql.getConditions(getContentBaseQuery());
             QueryParameter sub = new QueryParameter();
             addSubFilter(sub);
             if (mCurrentSubFilterMode == SUB_FILTER_MODE_ALBUM) {
@@ -593,6 +612,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                 this.mSubFilterModeBeforeSearch =
                         savedInstanceState.getInt(STATE_MODE_BEFORE_SEARCH, SUB_FILTER_MODE_NONE);
                 this.mFavoritesOnly = savedInstanceState.getBoolean(STATE_FAVORITES_ONLY, false);
+                this.mFavoritesOnlyBeforeSearch =
+                        savedInstanceState.getBoolean(STATE_FAVORITES_BEFORE_SEARCH, false);
             }
 
             // all parameters loaded: either album, filter or path
@@ -648,6 +669,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             savedInstanceState.putInt(STATE_SUB_FILTR_MODE, this.mCurrentSubFilterMode);
             savedInstanceState.putInt(STATE_MODE_BEFORE_SEARCH, this.mSubFilterModeBeforeSearch);
             savedInstanceState.putBoolean(STATE_FAVORITES_ONLY, this.mFavoritesOnly);
+            savedInstanceState.putBoolean(STATE_FAVORITES_BEFORE_SEARCH, this.mFavoritesOnlyBeforeSearch);
 
             if ((mGalleryQueryParameter != null) && (mGalleryQueryParameter.mGalleryContentBaseQuery != null)) {
                 savedInstanceState.putString(EXTRA_QUERY, mGalleryQueryParameter.mGalleryContentBaseQuery.toReParseableString());
@@ -1373,6 +1395,16 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         return StringUtils.isNullOrEmpty(text) ? null : text;
     }
 
+    /** @return true if a search ignores the filter the activity was opened with */
+    protected boolean searchesAllPhotos() {
+        return false;
+    }
+
+    /** @return what the search screen searches, in the order of the gallery */
+    protected QueryParameter getAllPhotosQuery() {
+        return mGalleryQueryParameter.getAllPhotosQuery();
+    }
+
     /** the search screen was closed; null or an empty text ends the search */
     protected void search(String text) {
         if (StringUtils.isNullOrEmpty(text)) {
@@ -1381,7 +1413,10 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         }
         if (getSearchText() == null) {
             mGalleryQueryParameter.mSubFilterModeBeforeSearch = mGalleryQueryParameter.mCurrentSubFilterMode;
+            mGalleryQueryParameter.mFavoritesOnlyBeforeSearch = mGalleryQueryParameter.mFavoritesOnly;
         }
+        // the search finds all photos; the favorites of the result can be chosen afterwards
+        if (isFavoritesOnly()) toggleFavoritesOnly();
         showSearchbarResult(text, "search screen");
         setTitle();
     }
@@ -1395,8 +1430,12 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         if (getSearchText() == null) return false;
         mGalleryQueryParameter.getCurrentSubFilterSettings().setInAnyField(null);
         mGalleryQueryParameter.mCurrentSubFilterMode = mGalleryQueryParameter.mSubFilterModeBeforeSearch;
+        // favorites that were chosen for the result stay chosen
+        if (mGalleryQueryParameter.mFavoritesOnlyBeforeSearch) mGalleryQueryParameter.mFavoritesOnly = true;
         reloadGui("search cleared");
         setTitle();
+        // the favorites button shows its state
+        invalidateOptionsMenu();
         return true;
     }
 

@@ -22,52 +22,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-<h1>Un gestionador de Imágenes</h1>con &#39;Un mapa de fotos&#39; en &#39;AndroFotoFinder&#39;
-  <br />
-<!-- Esto también sera traducido 'short_description.txt' en fdroid -->
-<h2>
-Gestionar fotos locales: Encontrar/Copiar/Editar-Exif y mostrarlas en la galería o el mapa.
-</h2>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Tus fotos. Tu teléfono. Nadie más.</h2>
+<p>SimplyPhoto te devuelve la alegría de tu colección de fotos: encuentra cualquier momento en segundos, revive tus viajes en un mapa y mantén todo en orden. Sin cuenta, sin anuncios, sin rastreo.</p>
 
-<!-- Esto (sin los hipervínculos) también será traducido 'full_description.txt' en fdroid y parte de github-wiki -->
-Características:
-
+<h3>Encuéntralo con una palabra</h3>
 <ul>
-     <li>Rápido <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>
-		Encontrar Fotos</a> por
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		Etiquetas(palabras claves)</a>,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>
-		(sub-)carpeta</a>, fecha,
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		mapa geográfico</a>, título,valoración, ...
-</li><li>Mostrar resultado en
-		<a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>
-		galeria</a> o
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		mapa geográfico</a> desde el mapa de calle público.
-</li><li><a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>
-		Vista detallada</a> características del enfoque, deslizar para imagen siguiente/anterior.
-</li><li>Creando el gestionador de archivos para fotos: encontrar, ordenar, ver, copiar,
-		eliminar, enviar, ... .
-</li><li><a href='https://github.com/k3b/AndroFotoFinder/wiki/Exif-Edit'>
-		Editar metadata de exif</a>: fecha, título, descripción,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		etiquetas(palabras claves)</a>, geo, valoración, ....
-</li><li>Puede manejar grandes colecciones de imágenes (20000+ imágenes en 1000+ carpetas).
-</li><li>Usa el proveedor de contenido de imágenes de Android. No es necesario un escaneo inicial de imágenes.
-</li><li>Escaneo extendido de multimedia de imágenes para Exif, IPTC, XMP
-</li></ul>
+<li><b>Busca</b> «dog beach italy» y verás las fotos que coinciden con todas las palabras: tus etiquetas, las cosas de la imagen, lugares, nombres de carpetas y archivos.</li>
+<li><b>Las etiquetas automáticas</b> reconocen lo que hay en tus fotos, en el propio teléfono (Android 7 o posterior, en inglés).</li>
+<li><b>Favoritas</b>: toca la estrella. Mantenla pulsada para poner tus propias etiquetas.</li>
+<li><b>Filtra</b> por carpeta, fecha, etiqueta, valoración o zona y guarda el resultado como álbum virtual.</li>
+</ul>
 
-Permisos requeridos de Android:
-
+<h3>Míralo a tu manera</h3>
 <ul>
-     <li>INTERNET: para descargar el mapa de datos  del servidor público de Streetmap
-</li><li>ACCESS_NETWORK_STATE y ACCESS_WIFI_STATE: para determinar si está conectado al  wifi/internet para comenzar a descargar los datos geográficos
-</li><li>WRITE_EXTERNAL_STORAGE para guardar los datos del mapa descargado en el sistema de archivos local y realizar operaciones de archivos con las fotos
-</li><li>READ_LOGS para leer y salvar los registros de fallas potenciales en un archivo de texto.
-</li></ul>
-  <br />
+<li><b>Galería</b>: pellizca para pasar de una foto grande a diez por fila y recorre los años con la barra de desplazamiento.</li>
+<li><b>Mapa</b>: mira dónde se hicieron tus fotos, toca un marcador para abrirlas y salta a una ciudad, región o país por su nombre.</li>
+<li><b>Pantalla completa</b>: desliza, amplía, inicia una presentación, reproduce vídeos o consulta el histograma.</li>
+<li><b>Claro u oscuro</b>: elige un tema o deja que la app siga a tu teléfono.</li>
+</ul>
+
+<h3>Mantenlo en orden</h3>
+<ul>
+<li><b>Organiza</b>: copia, mueve, renombra, borra y comparte, una foto o cientos a la vez.</li>
+<li><b>Edita los detalles</b>: fecha, título, descripción, etiquetas, valoración y posición. Se guardan con la foto, así que otras apps también pueden leerlos.</li>
+<li><b>Las reglas de carpeta</b> nombran y etiquetan las fotos por ti cuando las copias o mueves a una carpeta.</li>
+<li><b>La copia de seguridad en zip</b> guarda tus fotos con todos sus detalles y, la próxima vez, solo lo nuevo.</li>
+</ul>
+
+<h3>Privada por diseño</h3>
+<ul>
+<li>Tus fotos, y todo lo que la app aprende de ellas, se quedan en tu teléfono. La app solo se conecta para cargar imágenes del mapa de OpenStreetMap.</li>
+<li>Marca fotos como privadas para ocultarlas a otras apps de galería.</li>
+<li>¿Vas a prestar tu teléfono? Fija la app en Android: editar, borrar y los ajustes quedan fuera de alcance.</li>
+</ul>
+<hr />
+<h3>Por qué la app pide permisos</h3>
+<ul>
+<li><b>Archivos, fotos y vídeos</b>: para mostrar y organizar tu colección.</li>
+<li><b>Ubicación</b>: solo para el botón «Mi ubicación» del mapa. La app funciona sin ella.</li>
+<li><b>Notificaciones</b>: para mostrar el progreso de las etiquetas automáticas.</li>
+<li><b>Internet y estado de la red</b>: para cargar imágenes del mapa.</li>
+<li><b>Ejecución en segundo plano</b>: para terminar las etiquetas automáticas, también después de reiniciar el teléfono.</li>
+<li><b>Registros</b>: para guardar un informe en tu teléfono si la app falla.</li>
+</ul>
 "]]></string>
 </resources>

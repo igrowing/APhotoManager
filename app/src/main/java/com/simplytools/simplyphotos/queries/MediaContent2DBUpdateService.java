@@ -28,6 +28,7 @@ import android.widget.Toast;
 
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.StorageAccess;
+import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.autotag.AutoTagger;
 import com.simplytools.simplyphotos.autotag.PlaceTagger;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
@@ -202,7 +203,7 @@ public class MediaContent2DBUpdateService {
         }
         MediaDBRepository.markChanged("rebuild");
         start = (new Date().getTime() - start) / 1000;
-        final String text = "load db " + start + " secs";
+        final String text = context.getString(R.string.load_db_done, start);
         if (progessListener != null) progessListener.onProgress(0, 0, text);
         return text;
     }

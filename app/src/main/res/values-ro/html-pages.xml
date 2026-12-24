@@ -20,48 +20,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-  <h1>A Photo Manager</h1>cu A Photo Map in
-&#39;AndroFotoFinder&#39;</h1>
-<br/>Caracteristici:
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Fotografiile tale. Telefonul tău. Nimeni altcineva.</h2>
+<p>SimplyPhoto îți redă bucuria colecției de fotografii: găsește orice moment în câteva secunde, retrăiește călătoriile pe hartă și păstrează totul în ordine. Fără cont, fără reclame, fără urmărire.</p>
+
+<h3>Găsește cu un cuvânt</h3>
 <ul>
-  <li>Poti manevra colectii mari de imagini (15000+ imagini in 1000+ fisiere)</li>
-  <li>Utilizeaza&#39;furnizorul de continut imagini Android.Nu este necesara o scanare initiala.
-</li>
-  <li>
-  <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>Gaseste imagini </a>aici
-  <ul>
-    <li>fisier (dupa ierarhia
-<a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>Fisier Depozit</a>)</li>
-   <li>metacaractere care te duc la fisier/nume fisier</li>
-   <li>date</li>
-   <li>in zona
-   <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>harta geografica</a>(daca imaginea are informatii GPS stabilite)</li>
-   </ul></li>
-   <li>Arata rezultate in derularea
-<a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>galeriei vizitata</a>cu
-   <ul>
-     <li>sustinerea fotografiilor selectate</li>
-     <li> Operatiile in fisier de Copiere,Mutare,Stergere,Distribuire</li>
-    </ul></li>
-    <li>
-    <a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>Vizualizare detalii fotografii</a>cu
-   <ul>
-    <li>marire imagine</li>
-    <li>apasa pentru a merge la urmatoarea/precedenta imagine</li>
-    <li>arata informatii desfasurate ale imaginii(Exif, IPTC, XMP, ICC)</li>
-    <li>operatiile fisierului de Copiere,Mutare,Stergere,Redenumire,Distribuire</li>
-   </ul></li>
-   <li><a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>harta geografica</a>arata marcaje unde au fost facute fotografiile</li>
-   <li>Operatiile fisierului</li>
-   <li>
-     <ul>
-        <li>va face apdatarea bazei de date a furnizorului de continut Android&#39;s</li>
-         <li>apdateaza fisierele xmp-sidecar</li>
-         <li>stocheaza datele fisierului daca are suport Android.</li>
-        </ul>
-       </li>
-      </ul>
-     <br/>
+<li><b>Caută</b> „dog beach italy” și vezi fotografiile care se potrivesc cu toate cuvintele: etichetele tale, lucrurile din imagine, locurile, numele de foldere și fișiere.</li>
+<li><b>Etichetele automate</b> recunosc ce este în fotografii, chiar pe telefon (Android 7 sau mai nou, în engleză).</li>
+<li><b>Favorite</b>: atinge steaua. Ține apăsat pentru a adăuga propriile etichete.</li>
+<li><b>Filtrează</b> după folder, dată, etichetă, evaluare sau zonă și salvează rezultatul ca album virtual.</li>
+</ul>
+
+<h3>Vezi totul în felul tău</h3>
+<ul>
+<li><b>Galerie</b>: apropie degetele pentru a trece de la o fotografie mare la zece pe rând și străbate anii cu bara de derulare.</li>
+<li><b>Hartă</b>: vezi unde au fost făcute fotografiile, atinge un marcaj ca să le deschizi și mergi la un oraș, o regiune sau o țară după nume.</li>
+<li><b>Ecran complet</b>: glisează, mărește, pornește o prezentare, redă videoclipuri sau verifică histograma.</li>
+<li><b>Luminos sau întunecat</b>: alege o temă sau lasă aplicația să urmeze telefonul.</li>
+</ul>
+
+<h3>Păstrează ordinea</h3>
+<ul>
+<li><b>Organizează</b>: copiază, mută, redenumește, șterge și distribuie, o fotografie sau sute deodată.</li>
+<li><b>Editează detaliile</b>: dată, titlu, descriere, etichete, evaluare și poziție. Sunt salvate cu fotografia, deci le pot citi și alte aplicații.</li>
+<li><b>Regulile de folder</b> dau nume și etichete fotografiilor când le copiezi sau le muți într-un folder.</li>
+<li><b>Copia de rezervă în zip</b> îți salvează fotografiile cu toate detaliile, iar data viitoare doar ce este nou.</li>
+</ul>
+
+<h3>Privat de la început</h3>
+<ul>
+<li>Fotografiile tale și tot ce află aplicația despre ele rămân pe telefon. Aplicația se conectează doar pentru a încărca hărți din OpenStreetMap.</li>
+<li>Marchează fotografii ca private ca să le ascunzi de alte aplicații de galerie.</li>
+<li>Dai telefonul altcuiva? Fixează aplicația în Android, iar editarea, ștergerea și setările nu mai sunt la îndemână.</li>
+</ul>
+<hr />
+<h3>De ce cere aplicația permisiuni</h3>
+<ul>
+<li><b>Fișiere, fotografii și videoclipuri</b>: pentru a arăta și organiza colecția ta.</li>
+<li><b>Locație</b>: doar pentru butonul „Poziția mea” de pe hartă. Aplicația funcționează și fără.</li>
+<li><b>Notificări</b>: pentru a arăta progresul etichetării automate.</li>
+<li><b>Internet și starea rețelei</b>: pentru a încărca hărți.</li>
+<li><b>Rulare în fundal</b>: pentru a termina etichetarea automată, și după repornirea telefonului.</li>
+<li><b>Jurnale</b>: pentru a salva un raport pe telefon dacă aplicația se blochează.</li>
+</ul>
 "]]></string>
 </resources>

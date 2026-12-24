@@ -21,49 +21,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-	<h1>A Photo Manager</h1>ve 'A Photo Map' 'AndroFotoFinder' içerisinde
-  <br />Özellikler:
-  <ul>
-    <li>Büyük görüntü yığınlarının üstesinden gelebilir (1000+ dizinde 15000+ görüntü)</li>
-    <li>Android'in görüntü içerik sağlayıcısını kullanır. Önden görüntü taramaya gerek yoktur.</li>
-    <li>
-    <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>Görüntüleri</a> şu yollarla bulur
-    <ul>
-      <li>joker karakterler kullanarak Dizin, Dosya adı, Görüntü başlığı, Görüntü tanımı, Etiketler (Anahtar kelimeler) içerisinde bulun (0.6.0 sürümünde yeni)</li>
-      <li>dizin (hiyerarşik
-      <a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>dizin seçici ile</a>)</li>
-      <li>joker karakterler ile eşleşen dizin/dosya adı</li>
-      <li>tarih</li>
-	  <li>joker karakterler ile dahil edilen/hariç tutulan etiketler (anahtar kelimeler) (0.6.0 sürümünde yeni)</li>
-      <li>konum
-      <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>coğrafik haritada</a> (eğer görüntünün GPS Exif bilgisi varsa)</li>
-    </ul></li>
-    <li>Sonuçları kaydırılabilir
-    <a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>galeri görüntüsü</a> olarak aşağıdakilerle destekleyerek gösterir
-    <ul>
-      <li>çoklu fotoğraf seçimi</li>
-      <li>dosya işlemleri Kopyala, Taşı, Sil, Paylaş, Jeo Ata, Etiketleri Ata</li>
-    </ul></li>
-    <li>
-    <a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>Foto-ayrıntı-görünümü</a>
-    <ul>
-      <li>görüntü yakınlaştırma</li>
-      <li>önceki/sonraki görüntüye gitmek için kaydırma</li>
-      <li>kapsamlı görüntü bilgisi gösterir (Exif, IPTC, XMP, ICC)</li>
-      <li>dosya işlemleri Kopyala, Taşı, Sil, Yeniden Adlandır, Paylaş, Jeo Ata, Etiketleri Ata</li>
-    </ul></li>
-    <li>
-    <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>Coğrafik harita</a> fotoğrafların çekildiği yerlerde imleçler gösterir</li>
-    <li>Fotoğraf üstverilerindeki (Exif-Jeo, Etiketler (Anahtar kelimeler), Yol, Dosya adı, ...) değişiklikler
-    <a href='https://github.com/k3b/APhotoManager/wiki/sync'>Android ve MS Windows PC arasında senkronize edilebilir</a>.(0.6.0 sürümünde yeni)</li>
-    <li>Dosya işlemleri
-      <ul>
-        <li>ayrıca Android'in görüntü içerik sağlayıcı veritabanını da güncelleştirir</li>
-        <li>xmp-sidecar dosyalarını güncelleştirir</li>
-      </ul>
-    </li>
-  </ul>
-  <br />
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Sizin fotoğraflarınız. Sizin telefonunuz. Başka kimse yok.</h2>
+<p>SimplyPhoto fotoğraf koleksiyonunuzun keyfini geri getirir: her anı saniyeler içinde bulun, gezilerinizi haritada yeniden yaşayın ve her şeyi düzenli tutun. Hesap yok, reklam yok, takip yok.</p>
+
+<h3>Tek kelimeyle bulun</h3>
+<ul>
+<li><b>Arama</b>: “dog beach italy” yazın ve tüm kelimelere uyan fotoğrafları görün: etiketleriniz, resimdeki şeyler, yerler, klasör ve dosya adları.</li>
+<li><b>Otomatik etiketler</b> fotoğraflarınızda ne olduğunu doğrudan telefonda tanır (Android 7 veya üstü, İngilizce).</li>
+<li><b>Favoriler</b>: yıldıza dokunun. Kendi etiketlerinizi vermek için basılı tutun.</li>
+<li><b>Filtreleyin</b>: klasör, tarih, etiket, puan veya alana göre süzün ve sonucu sanal albüm olarak kaydedin.</li>
+</ul>
+
+<h3>İstediğiniz gibi görün</h3>
+<ul>
+<li><b>Galeri</b>: iki parmakla tek büyük fotoğraftan bir satırda ona geçin ve kaydırma çubuğuyla yıllar arasında uçun.</li>
+<li><b>Harita</b>: fotoğrafların nerede çekildiğini görün, açmak için bir iğneye dokunun ve adıyla bir şehre, bölgeye veya ülkeye gidin.</li>
+<li><b>Tam ekran</b>: kaydırın, yakınlaştırın, slayt gösterisi başlatın, video oynatın veya histograma bakın.</li>
+<li><b>Açık veya koyu</b>: bir tema seçin ya da uygulama telefonunuza uysun.</li>
+</ul>
+
+<h3>Düzenli tutun</h3>
+<ul>
+<li><b>Düzenleyin</b>: tek bir fotoğrafı veya yüzlercesini birden kopyalayın, taşıyın, yeniden adlandırın, silin ve paylaşın.</li>
+<li><b>Ayrıntıları değiştirin</b>: tarih, başlık, açıklama, etiketler, puan ve konum. Fotoğrafla birlikte kaydedilir, böylece başka uygulamalar da okuyabilir.</li>
+<li><b>Klasör kuralları</b>, fotoğrafları bir klasöre kopyaladığınızda veya taşıdığınızda onlara ad ve etiket verir.</li>
+<li><b>Zip yedeği</b> fotoğraflarınızı tüm ayrıntılarıyla saklar, bir sonraki sefer yalnızca yenileri ekler.</li>
+</ul>
+
+<h3>Baştan beri gizli</h3>
+<ul>
+<li>Fotoğraflarınız ve uygulamanın onlar hakkında öğrendiği her şey telefonunuzda kalır. Uygulama yalnızca OpenStreetMap harita görüntülerini yüklemek için internete bağlanır.</li>
+<li>Diğer galeri uygulamalarından saklamak için fotoğrafları özel olarak işaretleyin.</li>
+<li>Telefonunuzu birine mi veriyorsunuz? Uygulamayı Android'de sabitleyin; düzenleme, silme ve ayarlar erişilemez olur.</li>
+</ul>
+<hr />
+<h3>Uygulama neden izin istiyor</h3>
+<ul>
+<li><b>Dosyalar, fotoğraflar ve videolar</b>: koleksiyonunuzu göstermek ve düzenlemek için.</li>
+<li><b>Konum</b>: yalnızca haritadaki “Konumum” düğmesi için. Uygulama onsuz da çalışır.</li>
+<li><b>Bildirimler</b>: otomatik etiketlemenin ilerlemesini göstermek için.</li>
+<li><b>İnternet ve ağ durumu</b>: harita görüntülerini yüklemek için.</li>
+<li><b>Arka planda çalışma</b>: telefon yeniden başlasa bile otomatik etiketlemeyi bitirmek için.</li>
+<li><b>Günlükler</b>: uygulama çökerse telefonunuza bir rapor kaydetmek için.</li>
+</ul>
 "]]></string>
 </resources>

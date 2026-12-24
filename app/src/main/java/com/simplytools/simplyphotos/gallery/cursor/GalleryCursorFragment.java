@@ -169,7 +169,12 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private GalleryCursorAdapterFromArray mAdapter = null;
     private FastScrollOverlay mFastScroll = null;
     /** sort value per row, in the same order as the adapter, built once per query */
-    private final FastScrollLabelCache mFastScrollLabels = new FastScrollLabelCache();
+    private final FastScrollLabelCache mFastScrollLabels = new FastScrollLabelCache(new Runnable() {
+        @Override
+        public void run() {
+            if (mFastScroll != null) mFastScroll.refreshLabel();
+        }
+    });
 
     private OnGalleryInteractionListener mGalleryListener;
     private QueryParameter mGalleryContentQuery;
@@ -481,13 +486,11 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     }
 
     private String labelForFastScroll(int index) {
-        final Cursor cursor = (mAdapter == null) ? null : mAdapter.getCursor();
-        final int sortId = currentSortId();
+        final int total = (mAdapter == null) ? 0 : mAdapter.getCount();
         String label = FastScrollLabel.forDisplay(getActivity(),
-                mFastScrollLabels.get(getActivity(), cursor, sortId, index), sortId);
+                mFastScrollLabels.get(index, total), currentSortId());
         if ((label != null) && (label.length() > 0)) return label;
         // fallback so the label is never blank while scrolling
-        int total = (mAdapter == null) ? 0 : mAdapter.getCount();
         return (index + 1) + " / " + total;
     }
 
@@ -601,6 +604,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         mFileCommands.closeAll();
         mGalleryContentQuery = null;
         mAdapter = null;
+        mFastScrollLabels.clear();
         System.gc();
         Global.debugMemory(mDebugPrefix, "after onDestroy");
         // RefWatcher refWatcher = AndroFotoFinderApp.getRefWatcher(getActivity());
@@ -1587,6 +1591,11 @@ showActivity(String debugContext, Activity context,
             mUpdateId = FotoSql.getMediaDBApi().getCurrentUpdateId();
             // do change the data
             mAdapter.swapCursor(data);
+            if (data == null) {
+                mFastScrollLabels.clear();
+            } else {
+                mFastScrollLabels.load(context, ((CursorLoaderWithException) _loader).getQuery(), currentSortId());
+            }
 
             final int resultCount = (data == null) ? 0 : data.getCount();
             if (Global.debugEnabled) {

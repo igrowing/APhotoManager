@@ -30,30 +30,53 @@
   <!-- Optional: This becomes .../fastlane/metadata/android/title.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Name
     Example: If spanish title="Manejador de fotos" then the App name/title in F-Droid-store becomes "A Photo Manager (Manejador de fotos)" -->
-  <string name="title">Manejador de fotos</string>
+  <string name="title">SimplyPhoto</string>
   <!-- This becomes .../fastlane/metadata/android/short_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Summary -->
-  <string name="short_description">Gestiona fotos locales: Encontrar/Copiar/Editar-Exif y mostrar en Galería o Mapa.</string>
+  <string name="short_description">Encuentra, etiqueta y ordena tus fotos y míralas en el mapa. Privada y gratis.</string>
   <!-- This becomes .../fastlane/metadata/android/full_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Description -->
   <string name="full_description"><![CDATA["
-    Características:
+Tus fotos. Tu teléfono. Nadie más.
 
-    * Encontrar rápido fotos por etiquetas(palabras claves), (sub-)carpeta, fecha, mapa geográfico, título, ...
-    * Mostrar resultado en galería o mapa geográfico desde el mapa de calle público.
-    * Vista detallada características del enfoque, deslizar para imagen siguiente/anterior.
-    * Creando el manejador de archivos para fotos: encontrar, ordenar, ver, copiar, eliminar, enviar, ... .
-    * Editar metadata de exif: fecha, título, descripción, etiquetas(palabras claves), geo, valoración, ....
-    * Puede manejar grandes colecciones de imágenes (20000+ imágenes en 1000+ carpetas).
-    * Usa el proveedor de contenido de imágenes de Android. No es necesario un escaneo inicial de imágenes.
-    * Escaneo extendido de multimedia de imágenes para Exif, IPTC, XMP
+SimplyPhoto te devuelve la alegría de tu colección de fotos: encuentra cualquier momento en segundos, revive tus viajes en un mapa y mantén todo en orden. Sin cuenta, sin anuncios, sin rastreo.
 
-    Permisos requeridos de Android:
+Encuéntralo con una palabra:
 
-    * INTERNET: para descargar el mapa de datos del servidor público de Streetmap
-    * ACCESS_NETWORK_STATE y ACCESS_WIFI_STATE: para determinar si esta conectado al  wifi/internet para comenzar a descargar la datos geográficos
-    * WRITE_EXTERNAL_STORAGE para guardar los datos del mapa descargado en el sistema de archivos local y realizar operaciones de archivos con las fotos
-    * READ_LOGS para leer y salvar los registros de fallas potenciales en un archivo de texto.
-    .
+* Busca «dog beach italy» y verás las fotos que coinciden con todas las palabras: tus etiquetas, las cosas de la imagen, lugares, nombres de carpetas y archivos.
+* Las etiquetas automáticas reconocen lo que hay en tus fotos, en el propio teléfono (Android 7 o posterior, en inglés).
+* Favoritas: toca la estrella. Mantenla pulsada para poner tus propias etiquetas.
+* Filtra por carpeta, fecha, etiqueta, valoración o zona y guarda el resultado como álbum virtual.
+
+Míralo a tu manera:
+
+* Galería: pellizca para pasar de una foto grande a diez por fila y recorre los años con la barra de desplazamiento.
+* Mapa: mira dónde se hicieron tus fotos, toca un marcador para abrirlas y salta a una ciudad, región o país por su nombre.
+* Pantalla completa: desliza, amplía, inicia una presentación, reproduce vídeos o consulta el histograma.
+* Claro u oscuro: elige un tema o deja que la app siga a tu teléfono.
+
+Mantenlo en orden:
+
+* Organiza: copia, mueve, renombra, borra y comparte, una foto o cientos a la vez.
+* Edita los detalles: fecha, título, descripción, etiquetas, valoración y posición. Se guardan con la foto, así que otras apps también pueden leerlos.
+* Las reglas de carpeta nombran y etiquetan las fotos por ti cuando las copias o mueves a una carpeta.
+* La copia de seguridad en zip guarda tus fotos con todos sus detalles y, la próxima vez, solo lo nuevo.
+
+Privada por diseño:
+
+* Tus fotos, y todo lo que la app aprende de ellas, se quedan en tu teléfono. La app solo se conecta para cargar imágenes del mapa de OpenStreetMap.
+* Marca fotos como privadas para ocultarlas a otras apps de galería.
+* ¿Vas a prestar tu teléfono? Fija la app en Android: editar, borrar y los ajustes quedan fuera de alcance.
+
+Por qué la app pide permisos:
+
+* Archivos, fotos y vídeos: para mostrar y organizar tu colección.
+* Ubicación: solo para el botón «Mi ubicación» del mapa. La app funciona sin ella.
+* Notificaciones: para mostrar el progreso de las etiquetas automáticas.
+* Internet y estado de la red: para cargar imágenes del mapa.
+* Ejecución en segundo plano: para terminar las etiquetas automáticas, también después de reiniciar el teléfono.
+* Registros: para guardar un informe en tu teléfono si la app falla.
+
+SimplyPhoto es libre y de código abierto (GPL v3 o posterior), basada en A Photo Manager de k3b.
 "]]></string>
 </resources>

@@ -159,6 +159,11 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         reloadGui("onCreate");
     }
 
+    @Override
+    protected boolean searchesAllPhotos() {
+        return true;
+    }
+
     /** Slideshow, Show on map and Sort at the bottom of the gallery */
     private void createToolbar() {
         mToolbar = new GalleryToolbar(this, new GalleryToolbar.Actions() {
@@ -181,7 +186,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
 
             @Override
             public void onSearch() {
-                SearchActivity.showActivity(FotoGalleryActivity.this, getSearchText(), REQUEST_SEARCH);
+                SearchActivity.showActivity(FotoGalleryActivity.this, getSearchText(), getAllPhotosQuery(),
+                        REQUEST_SEARCH);
             }
 
             @Override

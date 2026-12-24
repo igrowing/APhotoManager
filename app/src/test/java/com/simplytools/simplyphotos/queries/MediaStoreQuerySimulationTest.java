@@ -216,9 +216,12 @@ public class MediaStoreQuerySimulationTest {
     // ------------------------------------------------------------------ helpers
 
     private Cursor run(QueryParameter query) {
+        // the predefined queries keep the address they were created with, maybe by an earlier test
+        QueryParameter simulated = new QueryParameter(query)
+                .replaceFrom(FotoSqlBase.SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME);
         StringBuilder debug = new StringBuilder();
         Cursor cursor = FotoSql.getMediaDBApi().createCursorForQuery(
-                debug, "MediaStoreQuerySimulationTest", query, null, null);
+                debug, "MediaStoreQuerySimulationTest", simulated, null, null);
         // the app logs this only when debug logging is on; print it so a failing run says why
         System.out.println("[query debug] " + debug);
         return cursor;

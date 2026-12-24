@@ -22,15 +22,15 @@
  */
  -->
 <resources>
-    <string name="about_summary">О \"A Photo Manager%1$s\"</string>
+    <string name="about_summary">О приложении \"SimplyPhoto%1$s\" от SimplyTools</string>
     <string name="area_menu_title">Выберите область карты</string>
     <string name="background">Фон</string>
     <string name="bookmark">Альбом</string>
-    <string name="bookmark_delete_answer_format">Удаленные закладки %1$s.</string>
-    <string name="bookmark_delete_error_format">Невозможно удалить закладку %1$s.</string>
-    <string name="bookmark_delete_question">Удалить закладку?</string>
+    <string name="bookmark_delete_answer_format">Альбом %1$s удалён.</string>
+    <string name="bookmark_delete_error_format">Не удалось удалить альбом %1$s.</string>
+    <string name="bookmark_delete_question">Удалить этот альбом?</string>
     <string name="bookmark_file_comment_format">Сформировано на %3$s с \'%1$s\' версии %2$s. Смотри https://github.com/k3b/APhotoManager/wiki/intentapi#sql</string>
-    <string name="bookmark_save_as_menu_title">Сохранить как &#8230;</string>
+    <string name="bookmark_save_as_menu_title">Сохранить альбом как…</string>
     <string name="btn_change">Изменить</string>
     <string name="btn_pause">Пауза</string>
     <string name="copy_result_format">Скопировано %1$d/%2$d файлов</string>
@@ -43,7 +43,7 @@
     <string name="delete_result_format">Удалено %1$d/%2$d файлов</string>
     <string name="destination_copy">Копирование направления</string>
     <string name="destination_move">Переместить пункт назначения</string>
-    <string name="details_menu_title">Детали</string>
+    <string name="details_menu_title">Инфо</string>
     <string name="edit_chooser_title">Выберите редактор фотографий</string>
     <string name="edit_err_editor_not_found">Редактор фотографий не найден</string>
     <string name="edit_menu_title">Редактировать</string>
@@ -81,7 +81,6 @@
     <string name="mk_dir_menu_title">Создать папку</string>
     <string name="mk_err_failed_format">Невозможно создать %1$s</string>
     <string name="mk_success_format">Создано %1$s</string>
-    <string name="more_menu_title">Подробнее&#8230;</string>
     <string name="move_menu_title">Переместить</string>
     <string name="move_result_format">Перемещенные файлы %1$d/%2$d</string>
     <string name="osm_cright_title">Карта плитки © <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> авторы</string>
@@ -94,31 +93,13 @@
     <string name="scanner_update_result_format">Обновлено %1$d Объекты базы данных мультимедиа</string>
     <string name="selection_status_format">Выбрано %1$d</string>
     <string name="selection_none_hint">Выберите папку для загрузки изображений и нажмите Ок</string>
-    <string name="selected_only_menu_title">Только выбранные</string>
-    <string name="selection_add_all_menu_title">Выбор: добавить все видимые</string>
-    <string name="selection_remove_menu_title">Выбор: Удалить все видимые</string>
     <string name="settings_group_debug_title">Диагностика</string>
-    <string name="settings_debug_sql_summary">&#8230; содержащий выполненный SQL.</string>
-    <string name="settings_debug_view_item_summary">&#8230; содержащие элементы gridview/listview.</string>
-    <string name="settings_debug_memory_title">Логировать потребление памяти</string>
-    <string name="settings_debug_meta_io">Чтение/запись метаданных LogCat jpg/xmp</string>
-    <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-    <string name="settings_debug_title">LogCat разное.</string>
-    <string name="settings_debug_summary">&#8230; содержащие другие сообщения журнала.</string>
     <string name="settings_debug_clear_title">Очистить лог</string>
-    <string name="settings_debug_save_title">Сохранить лог в файл</string>
-    <string name="settings_log_folder_title">Ошибка журнала ошибок папки</string>
-    <string name="settings_image_hide_time_title">Автоматическое скрытие панели действий после миллисекунды</string>
-    <string name="settings_image_initialImageDetailResolutionHigh_summary">Первоначальный фото-просмотр в лучшем качестве (медленный, требуется больше памяти)</string>
-    <string name="settings_image_initialImageDetailResolutionHigh_title">Улучшение начального качества фотосъемки</string>
+    <string name="settings_image_hide_time_title">Скрывать верхнюю панель через (мс)</string>
     <string name="settings_image_slideshow_intervall_title">Интервал слайд-шоу в миллисекундах</string>
     <string name="settings_locale_title">Язык</string>
     <string name="settings_locale_os_language">По умолчанию</string>
-    <string name="settings_map_selmarker_max_title">Максимум выбранных маркеров на карте</string>
-    <string name="settings_geo_history_max_title">Задать счет геоистории</string>
-    <string name="settings_geo_history_file_title">Установить файл геоинформации</string>
-    <string name="settings_multisel_clear_title">Очистить мултивыбор после действия</string>
-    <string name="settings_multisel_clear_summary">Копировать, переместить, переименовать и т. Д.</string>
+    <string name="settings_multisel_clear_title">Снимать выделение после действия</string>
     <string name="settings_title">Настройки</string>
     <string name="share_err_not_found">Не найдено ни одного поставщика отправки</string>
     <string name="share_err_to_many">Слишком много элементов, выбранных для совместного использования</string>
@@ -134,12 +115,6 @@
     <string name="sort_menu_title">Сортировать</string>
     <string name="update_result_format">Обновление %1$d/%2$d файлов</string>
     <string name="zoom_to_fit_menu_title">Масштаб по размеру</string>
-    <string name="settings_image_thumb_if_bigger_than_title">Показать эскиз для больших изображений</string>
-    <string name="settings_image_thumb_if_bigger_than_summary">Показывать эскиз изображения в изображении, если ширина или высота изображения больше этого значения (в пикселях). Память эффективная, быстрая, но низкая.</string>
-    <string name="settings_image_thumb_dir_title">Режим миниатюр</string>
-    <string name="settings_maps_forge_enable_tile">Использовать оффлайн-карту Mapsforge</string>
-    <string name="settings_maps_forge_enable_summary">... которую вы вручную загрузили с ПК</string>
-    <string name="settings_maps_forge_dir_title">Оффлайн папка Mapsforge</string>
     <string name="show_photo">Показать фото(ы)</string>
     <string name="fix_link_menu_title">Восстановить дубликаты</string>
     <string name="geo_picker_from_photo_title">Выберите Геопозицию из фото</string>
@@ -160,9 +135,7 @@
     <string name="tags_add_default">новый_тег</string>
     <string name="tags_delete_children_title">Удаление дочерних объектов</string>
     <string name="tags_update_photos">Обновление тегов в затронутых фотографиях</string>
-    <string name="tags_hint">Долгое нажатие открывает меню имени тега</string>
     <string name="tags_defaults">Виды деятельности, Люди, Места, Темы, Проекты</string>
-    <string name="settings_media_update_strategy_title">Внести изменения в</string>
     <string name="settings_media_update_strategy_jpg">только jpg файл</string>
     <string name="settings_media_update_strategy_xmp">только xmp файл</string>
     <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
@@ -188,16 +161,12 @@
     <!-- new in 0.6.3 edit exif images can have visibility private or public -->
     <string name="lbl_image_visibility">Видимость</string>
     <!-- #105 Appplication-pinning, aka "Kiosk Mode", "LockTask": disable dangerous menu-items -->
-    <string name="menu_title_app_pinnend">Приложение защищено/закреплено</string>
     <string name="menu_title_app_unpinnend">Приложение незащищено/откреплено</string>
     <!-- #100: private images get the extension ".jpg-p" which hides them from other gallery-apps and image pickers.  -->
-    <string name="settings_rename_private_jpg_title">Переименуйте приватное *.jpg в *.jpg-p</string>
     <string name="clear_menu_title">Очистить</string>
     <string name="show_in_filemanager_menu_title">Открыть в файловом менеджере</string>
     <!-- #1113: Searchbar  -->
     <string name="searchbar_menu_title">Панель поиска</string>
-    <string name="settings_pick_date_decade4year_title">Выбор даты: используйте десятилетия</string>
-    <string name="settings_pick_date_decade4year_summary">I.E. Положите 2010, 2011,... 2019 ниже 2010 *</string>
     <string name="date_picker_menu_title">По дате</string>
     <!-- #115: Virtual album -->
     <string name="filter_menu_title_album">Редактировать виртуальный альбом</string>
@@ -208,7 +177,6 @@
         <string name="bookmark_load_from_menu_title">Load album from &#8230;</string>
 	note: with ver 0.7.0 'bookmark' will become 'virtual album'
     -->
-    <string name="settings_bookmark_dir_title">Закладки</string>
     <!-- #108: Backup to Zip-file -->
     <!-- when should backup start ? -->
     <!-- #108 Zip-file export/backup will be implemented later
@@ -219,4 +187,125 @@
     <string name="settings_category_appearance_title">Внешний вид</string>
     <string name="dark_theme_title">Тёмная</string>
     <string name="light_theme_title">Светлая</string>
+
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">О приложении</string>
+    <string name="details_name">Имя</string>
+    <string name="details_path">Путь</string>
+    <string name="details_size">Размер</string>
+    <string name="details_modified">Изменено</string>
+    <string name="details_taken">Дата съёмки</string>
+    <string name="details_dimensions">Размеры</string>
+    <string name="details_camera">Камера</string>
+    <string name="details_exposure">Выдержка</string>
+    <string name="details_aperture">Диафрагма</string>
+    <string name="details_focal_length">Фокусное расстояние</string>
+    <string name="details_location">Координаты</string>
+    <string name="details_place">Место</string>
+    <string name="details_duration">Длительность</string>
+    <string name="details_bitrate">Битрейт</string>
+    <string name="details_frame_rate">Частота кадров</string>
+    <string name="details_container">Контейнер</string>
+    <string name="details_video_codec">Сжатие видео</string>
+    <string name="details_audio_codec">Сжатие звука</string>
+    <string name="details_copied">Скопировано: %1$s</string>
+    <string name="video_play">Воспроизвести видео</string>
+    <string name="video_back">Назад на 10 секунд</string>
+    <string name="video_forward">Вперёд на 10 секунд</string>
+    <string name="video_stop">Остановить и закрыть видео</string>
+    <string name="settings_show_videos_title">Показывать также видео</string>
+    <string name="settings_show_videos_summary">Показывать видео в галерее и воспроизводить их при просмотре и в слайд-шоу</string>
+    <string name="gallery_root_title">Все папки</string>
+    <string name="show_in_new_menu_title">Показать в…</string>
+    <string name="fast_scroll_no_location">Без места</string>
+    <string name="folder_hide_images_question_message_format">Вы уверены?\n\nСделать все медиафайлы (фото, видео, аудио) в папке\n\n    %1$s\n\nневидимыми для базы медиаданных, приложений-галерей и медиасканера?\n\nЧтобы снова показать их, удалите файл .nomedia в этой папке.</string>
+    <string name="settings_media_update_strategy_jpg_xmp_create">jpg и xmp (создать, если нет)</string>
+    <string name="settings_media_update_strategy_jpg_xmp_update">jpg (и xmp, если есть)</string>
+    <string name="photo_autoprocessing_edit_menu_title">Изменить данные нескольких фото</string>
+    <string name="settings_grid_cell_spacing_title">Расстояние между фото</string>
+    <string name="lbl_exif">Свойства фото (Exif)</string>
+    <string name="preview_message_format">%1$s: %2$d фото\n\t%3$s (%4$s), …\nВ %5$s\n\t%6$s</string>
+    <string name="backup_title">Резервная копия в zip</string>
+    <string name="lbl_zip_out">Куда: файл zip</string>
+    <string name="lbl_zip_name">Файл</string>
+    <string name="lbl_zip_dir">Папка</string>
+    <string name="lbl_zip_rel_path">Создавать подпапки zip внутри</string>
+    <string name="lbl_when">Когда:</string>
+    <string name="load_db_menu_title">(Пере)загрузить базу медиаданных</string>
+    <string name="load_db_started">База медиаданных строится заново…</string>
+    <string name="load_db_done">База медиаданных построена заново за %1$d с</string>
+    <string name="histogram_menu_title">Гистограмма</string>
+    <string name="folder_commands_title">Действия с папкой</string>
+    <string name="histogram_red_description">Красный</string>
+    <string name="histogram_green_description">Зелёный</string>
+    <string name="histogram_blue_description">Синий</string>
+    <string name="histogram_luminance_description">Яркость</string>
+    <string name="settings_group_maintenance_title">Обслуживание</string>
+    <string name="settings_group_auto_tag_title">Автоматические теги</string>
+    <string name="settings_auto_tag_title">Распознавать фото</string>
+    <string name="settings_auto_tag_summary">Находит на фото, например, собаку, еду или пляж, чтобы их можно было искать (по-английски: dog, food, beach). Работает только на телефоне. Начинает при открытии приложения; при низком заряде ждёт зарядки. Ваши фото и ваши теги не меняются.</string>
+    <string name="auto_tag_progress_title">Распознавание фото</string>
+    <string name="settings_auto_tag_only_charging_title">Теги только при зарядке</string>
+    <string name="settings_auto_tag_status_title">Ход работы</string>
+    <string name="auto_tag_scanned">Обработано фото: %1$d из %2$d.</string>
+    <string name="auto_tag_complete">Всё готово.</string>
+    <string name="auto_tag_scanning">Идёт обработка…</string>
+    <string name="auto_tag_continues_soon">Скоро продолжится.</string>
+    <string name="auto_tag_waits_for_charger">Продолжится, пока телефон заряжается.</string>
+    <string name="auto_tag_waits_for_cooling">Продолжится, когда телефон остынет.</string>
+    <string name="auto_tag_blocked">Настройки батареи телефона останавливают приложение в фоне. Нажмите здесь, откройте «Батарея» и выберите работу без ограничений.</string>
+    <string name="auto_tag_failed">На этом телефоне нельзя распознавать фото.</string>
+    <string name="details_favorite">Избранное</string>
+    <string name="details_favorite_yes">Да</string>
+    <string name="details_favorite_no">Нет</string>
+    <string name="details_auto_tags">Распознано</string>
+    <string name="long_task_channel">Ход долгих задач</string>
+    <string name="long_task_move">Перемещение фото</string>
+    <string name="long_task_copy">Копирование фото</string>
+    <string name="long_task_delete">Удаление фото</string>
+    <string name="long_task_update">Изменение фото</string>
+    <string name="backup_done">Резервная копия готова</string>
+    <string name="backup_failed">Резервная копия не создана или отменена</string>
+    <string name="settings_rebuild_media_db_title">Построить базу медиаданных заново</string>
+    <string name="settings_rebuild_media_db_summary">Нужно, только если фото отсутствуют или показаны неверно. Галерея обновляется сама.</string>
+    <string name="settings_rebuild_media_db_warning">Галерея обновляется сама, поэтому это требуется редко.\n\nВсе фото и видео будут заново прочитаны из Android. Теги, рейтинги, описания и координаты, которые хранит только это приложение, могут быть стёрты.\n\nПостроить заново?</string>
+    <string name="settings_rebuild_media_db_confirm">Построить</string>
+    <string name="system_theme_title">Как в системе</string>
+    <string name="about_database">База данных приложения\nФото: %1$d\nВидео: %2$d\nВсего: %3$d</string>
+    <string name="about_database_error">База данных приложения недоступна: %1$s</string>
+    <string name="storage_access_title">Доступ к вашим файлам</string>
+    <string name="storage_access_message">SimplyPhoto работает с вашими фото как с обычными файлами: переименовывает, перемещает, копирует, удаляет, создаёт резервные копии и меняет данные. Начиная с Android 11, это возможно только с доступом ко всем файлам.\n\nНажмите «Настройки» и включите доступ для SimplyPhoto.</string>
+    <string name="storage_access_later">Не сейчас</string>
+    <string name="bar_share_label">Отправить</string>
+    <string name="bar_map_label">Карта</string>
+    <string name="bar_favorites_label">Избранное</string>
+    <string name="bar_search_label">Поиск</string>
+    <string name="search_hint">Например: dog beach italy</string>
+    <string name="search_all_words">Искать все слова</string>
+    <string name="search_history">Прошлые запросы</string>
+    <string name="search_words_loading">Чтение слов ваших фото…</string>
+    <string name="search_words_none">В списке нет подходящего слова. Его всё равно можно искать.</string>
+    <string name="bar_favorite_label">Избр./Тег</string>
+    <string name="star_empty">Нет тегов</string>
+    <string name="star_lit">Избранное или с тегами</string>
+    <string name="favorite_added">Добавлено в избранное</string>
+    <string name="favorite_removed">Удалено из избранного</string>
+    <string name="favorites_none">Здесь нет избранного. Нажмите звезду на фото, чтобы добавить его.</string>
+    <string name="favorites_button_off">Показать только избранное</string>
+    <string name="favorites_button_on">Показано только избранное. Показать все фото</string>
+    <string name="favorite_failed">Не удалось изменить фото</string>
+    <string name="sort_button_ascending">Сортировка: %1$s, по возрастанию</string>
+    <string name="sort_button_descending">Сортировка: %1$s, по убыванию</string>
+    <string name="photo_map_title">Фото на карте</string>
+    <string name="photo_map_err_no_query">Не удалось открыть карту: нет фото для показа</string>
+    <string name="photo_map_search_hint">Город, регион или страна</string>
+    <string name="photo_map_place_not_found">Место не найдено: %1$s</string>
+    <string name="photo_map_no_location">Ни у одного из этих фото нет координат</string>
+    <string name="map_filter_remove">%1$s. Нажмите, чтобы убрать этот фильтр с карты</string>
+    <string name="map_filter_undo">Вернуть: %1$s</string>
+    <string name="map_filter_area">Область карты</string>
+    <string name="my_location_title">Моё местоположение</string>
+    <string name="my_location_denied">Без доступа к местоположению карта не может показать, где вы</string>
+    <string name="my_location_turned_off">Определение местоположения выключено. Включите его, чтобы увидеть, где вы</string>
+    <string name="my_location_waiting">Поиск вашего местоположения…</string>
 </resources>

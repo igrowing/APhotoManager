@@ -22,38 +22,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-<h1>A Photo Manager</h1>dengan 'A Photo Map' di 'AndroFotoFinder'<br/>
-<br/>Fitur:
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Foto Anda. Ponsel Anda. Tidak ada yang lain.</h2>
+<p>SimplyPhoto mengembalikan kegembiraan koleksi foto Anda: temukan momen apa pun dalam hitungan detik, kenang perjalanan di peta, dan jaga semuanya tetap rapi. Tanpa akun, tanpa iklan, tanpa pelacakan.</p>
+
+<h3>Temukan dengan satu kata</h3>
 <ul>
-    <li>Dapat menangani koleksi gambar berukuran besar (15000+ gambar dalam 1000+ folder)</li>
-    <li>Menggunakan penyedia konten gambar Android. Aplikasi usabla tanpa pemindaian gambar awal.</li>
-    <li><a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>Temukan gambar</a> via <ul>
-      <li>Quicksearch di Folder, Filename, Imagetitle, Imagedescription, Tags (Kata Kunci) dengan wildcard</li>
-      <li>folder (dengan hierarkis <a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>pemilih peta</a> )</li>
-      <li>wildcard yang cocok dengan folder / nama file</li>
-      <li>tanggal</li>
-      <li>Termasuk / Tag yang Dikecualikan (Kata Kunci) dengan wildcard</li>
-      <li>area di <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>peta geografis</a> (jika gambar memiliki info GPS Exif)</li>
-      <li>rating</li>
-    </ul></li>
-    <li>Menunjukkan hasilnya bisa digulir <a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>tampilan galeri</a> dengan <ul>
-      <li>mendukung beberapa pilihan foto</li>
-      <li>operasi file Salin, Pindahkan, Hapus, Bagi, Setel Geo, Tetapkan Tag, Edit Exif</li>
-    </ul></li>
-    <li><a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>Foto-detail-lihat</a> dengan <ul>
-      <li>zoom gambar</li>
-      <li>gesek untuk pergi ke gambar berikutnya / sebelumnya</li>
-      <li>menunjukkan info gambar yang diperluas (Exif, IPTC, XMP, ICC)</li>
-      <li>operasi file Copy, Move, Delete, Rename, Share, Set Geo, Set Tags, Edit Exif</li>
-    </ul></li>
-    <li><a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>peta geografis</a> menunjukkan penanda di tempat foto diambil</li>
-    <li>Perubahan dalam Foto-Metadata (Exif-Geo, Tag (Kata Kunci), Path, Filename, ...) dapat menjadi <a href='https://github.com/k3b/APhotoManager/wiki/sync'>Disinkronkan antara Android dan PC MS Windows</a>.</li>
-    <li>Operasi file <ul>
-      <li>juga akan memperbarui database penyedia konten gambar Android</li>
-      <li>perbarui berkas xmp-sespan</li>
-    </ul></li>
-  </ul>
-  <br />
+<li><b>Cari</b> “dog beach italy” dan lihat foto yang cocok dengan semua kata: tag Anda, benda di gambar, tempat, nama folder dan file.</li>
+<li><b>Tag otomatis</b> mengenali isi foto Anda, langsung di ponsel (Android 7 atau lebih baru, dalam bahasa Inggris).</li>
+<li><b>Favorit</b>: ketuk bintang. Tahan untuk memberi tag Anda sendiri.</li>
+<li><b>Filter</b> menurut folder, tanggal, tag, rating, atau area, lalu simpan hasilnya sebagai album virtual.</li>
+</ul>
+
+<h3>Lihat dengan cara Anda</h3>
+<ul>
+<li><b>Galeri</b>: cubit untuk beralih dari satu foto besar ke sepuluh sebaris, dan jelajahi tahun demi tahun dengan bilah gulir.</li>
+<li><b>Peta</b>: lihat tempat foto Anda diambil, ketuk pin untuk membukanya, dan lompat ke kota, wilayah, atau negara menurut nama.</li>
+<li><b>Layar penuh</b>: geser, perbesar, mulai tayangan slide, putar video, atau periksa histogram.</li>
+<li><b>Terang atau gelap</b>: pilih tema, atau biarkan aplikasi mengikuti ponsel.</li>
+</ul>
+
+<h3>Jaga tetap rapi</h3>
+<ul>
+<li><b>Tata</b>: salin, pindahkan, ganti nama, hapus, dan bagikan, satu foto atau ratusan sekaligus.</li>
+<li><b>Edit detail</b>: tanggal, judul, deskripsi, tag, rating, dan posisi. Semuanya disimpan bersama foto, sehingga aplikasi lain juga bisa membacanya.</li>
+<li><b>Aturan folder</b> memberi nama dan tag pada foto saat Anda menyalin atau memindahkannya ke sebuah folder.</li>
+<li><b>Cadangan ke zip</b> menyimpan foto beserta semua detailnya, dan berikutnya hanya yang baru.</li>
+</ul>
+
+<h3>Pribadi sejak awal</h3>
+<ul>
+<li>Foto Anda, dan semua yang dipelajari aplikasi tentangnya, tetap di ponsel. Aplikasi hanya terhubung ke internet untuk memuat gambar peta dari OpenStreetMap.</li>
+<li>Tandai foto sebagai pribadi untuk menyembunyikannya dari aplikasi galeri lain.</li>
+<li>Meminjamkan ponsel? Sematkan aplikasi di Android, maka edit, hapus, dan pengaturan tidak dapat dijangkau.</li>
+</ul>
+<hr />
+<h3>Mengapa aplikasi meminta izin</h3>
+<ul>
+<li><b>File, foto, dan video</b>: untuk menampilkan dan menata koleksi Anda.</li>
+<li><b>Lokasi</b>: hanya untuk tombol “Lokasi saya” di peta. Aplikasi tetap berfungsi tanpanya.</li>
+<li><b>Notifikasi</b>: untuk menampilkan kemajuan tag otomatis.</li>
+<li><b>Internet dan status jaringan</b>: untuk memuat gambar peta.</li>
+<li><b>Berjalan di latar belakang</b>: untuk menyelesaikan tag otomatis, juga setelah ponsel dinyalakan ulang.</li>
+<li><b>Log</b>: untuk menyimpan laporan di ponsel jika aplikasi mogok.</li>
+</ul>
 "]]></string>
 </resources>

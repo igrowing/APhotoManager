@@ -21,7 +21,7 @@
  */
  -->
 <resources>
-  <string name="about_summary">Über \"A Photo Manager%1$s\"</string>
+  <string name="about_summary">Über \"SimplyPhoto%1$s\" von SimplyTools</string>
   <string name="area_menu_title">Karten-Filter</string>
   <string name="background">Hintergrund</string>
   <string name="bookmark">Album</string>
@@ -42,7 +42,7 @@
   <string name="delete_result_format">%1$d/%2$d Dateien gelöscht</string>
   <string name="destination_copy">Kopieren nach</string>
   <string name="destination_move">Verschieben nach</string>
-  <string name="details_menu_title">Informationen</string>
+  <string name="details_menu_title">Info</string>
   <string name="edit_chooser_title">Auswahl: Fotoeditor</string>
   <string name="edit_err_editor_not_found">Habe keinen Fotoeditor gefunden</string>
   <string name="edit_menu_title">Bearbeiten</string>
@@ -79,7 +79,6 @@
   <string name="mk_err_failed_format">%1$s kann nicht erstellt werden</string>
   <string name="mk_success_format">Erstellte %1$s</string>
   <string name="move_menu_title">Verschieben</string>
-  <string name="more_menu_title">Mehr ...</string>
   <string name="move_result_format">%1$d/%2$d Dateien verschobenen</string>
   <string name="osm_cright_title">Karte (c) <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> Mitwirkende</string>
   <string name="overwrite_question_title">Überschreiben?</string>
@@ -91,33 +90,14 @@
   <string name="scanner_update_result_format">%1$d Media Datenbankelemente aktualisiert</string>
   <string name="selection_status_format">%1$d ausgewählt</string>
   <string name="selection_none_hint">Wählen Sie einen Ordner mit Bildern aus, um OK zu aktivieren</string>
-  <string name="selected_only_menu_title">Nur ausgewählte</string>
-  <string name="selection_add_all_menu_title">Auswahl: alle sichtbaren</string>
-  <string name="selection_remove_menu_title">Auswahl: alle sichtbaren abwählen</string>
-  <string name="settings_debug_libs_summary">&#8230; Fremdkomponenten.</string>
-  <string name="settings_debug_memory_title">LogCat Speicherverbrauch</string>
 
-  <string name="settings_debug_meta_io">LogCat jpg/xmp metadata read/write</string>
-
-  <string name="settings_debug_sql_summary">... ausgeführtes SQL.</string>
-  <string name="settings_debug_summary">... mit anderen Log-Nachrichten.</string>
-  <string name="settings_debug_title">LogCat Sonstiges.</string>
-  <string name="settings_debug_view_item_summary">..., Grid/Listview Elemente.</string>
   <string name="settings_debug_clear_title">LogCat löschen</string>
-  <string name="settings_debug_save_title">LogCat speichern</string>
   <string name="settings_group_debug_title">Diagnose</string>
-  <string name="settings_image_hide_time_title">Actionbar ausblenden nach ... Millisekunden</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_summary">Auflösung Photo-View höhere Qualität (langsamer, höherer Speicherverbrauch)</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_title">Verbesserte Anfangsqualität Photo-View</string>
+  <string name="settings_image_hide_time_title">Obere Leiste ausblenden nach (Millisekunden)</string>
   <string name="settings_image_slideshow_intervall_title">Diashow-Intervall in Millisekunden</string>
   <string name="settings_locale_title">Sprache</string>
   <string name="settings_locale_os_language">(Sprache des Gerätes)</string>
-  <string name="settings_log_folder_title">Ordner für Log-Meldungen</string>
-  <string name="settings_map_selmarker_max_title">Max. Anzahl Mehrfach-Marker in der Karte</string>
-  <string name="settings_geo_history_max_title">Geo History Größe</string>
-  <string name="settings_geo_history_file_title">Geo History Datei</string>
-  <string name="settings_multisel_clear_summary">... nach Kopieren/Verschieben/Umbenennen /...</string>
-  <string name="settings_multisel_clear_title">Mehrfachauswahl deaktivieren</string>
+  <string name="settings_multisel_clear_title">Auswahl nach der Aktion aufheben</string>
 
   <string name="settings_title">Einstellungen</string>
   <string name="share_err_not_found">Kein Teilen/Senden Anbieter gefunden</string>
@@ -125,7 +105,7 @@
   <string name="share_menu_title">Teilen/Senden</string>
   <string name="show_in_gallery_menu_title">In neuer Galerie anzeigen</string>
   <string name="show_in_new_menu_title">Anzeigen in ....</string>
-  <string name="slideshow_menu_title">Slideshow</string>
+  <string name="slideshow_menu_title">Diashow</string>
   <string name="sort_by_date">Datum</string>
   <string name="sort_by_folder">Ordner</string>
   <string name="sort_by_name">Name</string>
@@ -136,13 +116,6 @@
   <string name="update_result_format">%1$d/%2$d Dateien aktualisiert</string>
 
   <string name="zoom_to_fit_menu_title">Zoom ausfüllen</string>
-  <string name="settings_image_thumb_if_bigger_than_title">Breite/Höhe für große Photos</string>
-  <string name="settings_image_thumb_if_bigger_than_summary">Zeige in der Detailansicht als Thumbnail wenn das Photo größer ist. (speicher schonend, schnell, aber geringe Qualität)</string>
-  <string name="settings_image_thumb_dir_title">Ordner für Thumbnails</string>
-
-  <string name="settings_maps_forge_enable_tile">Mapsforge offline Karten</string>
-  <string name="settings_maps_forge_enable_summary">die zuvor manuell per PC heruntergladen worden sind.</string>
-  <string name="settings_maps_forge_dir_title">Mapsforge offline Ordner</string>
 
   <string name="show_photo">Zeige Foto(s)</string>
   <string name="fix_link_menu_title">Duplikate reparieren</string>
@@ -151,21 +124,9 @@
   <string name="geo_picker_from_map_title">Wähle Geo aus Landkarte</string>
 
   <string name="folder_hide_images_menu_title">Bilder verstecken</string>
-  <string name="folder_hide_images_question_message_format">"Sind Sie sicher?
-
-Wollen Sie alle Medien-Dateien (Foto, Video, Audio) unterhalb von
-
-    %1$s
-
-unsichtbar machen für Medien-Datenbank, Gallery-Apps und den Media-Scanner?
-
-Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht werden."</string>
-
-
-  <string name="filter_path_hint">Teil von Ordner oder Dateiname. %=Wildcard</string>
+  <string name="folder_hide_images_question_message_format">Sind Sie sicher?\n\nSollen alle Mediendateien (Foto, Video, Audio) unter\n\n    %1$s\n\nfür die Mediendatenbank, Galerie-Apps und den Medienscanner unsichtbar werden?\n\nUm sie wieder anzuzeigen, löschen Sie die Datei .nomedia in diesem Ordner.</string>
 
   <string name="lbl_any">Suche</string>
-  <string name="filter_any_hint">in Tags, Title, Beschreibung oder Pfad</string>
 
   <string name="lbl_images_public">Öffentliches Bild</string>
   <string name="lbl_images_private">Privates Bild</string>
@@ -184,18 +145,12 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
   <string name="tags_add_default">neues_tag</string>
   <string name="tags_delete_children_title">Unter-Tags löschen</string>
   <string name="tags_update_photos">Tags in betroffenen photos aktualisieren</string>
-  <string name="tags_hint">Long-Tap tagname öffnet das Menu</string>
   <string name="tags_defaults">Aktivitaeten,Menschen,Orte,Themen,Projekte</string>
-
-  <string name="settings_media_update_strategy_title">Änderungen speichern in</string>
 
   <string name="settings_media_update_strategy_jpg_xmp_create">jpg und xmp (ggf neu erzeugen)</string>
   <string name="settings_media_update_strategy_jpg_xmp_update">jpg (und xmp falls vorhanden)</string>
   <string name="settings_media_update_strategy_jpg">nur im jpg</string>
   <string name="settings_media_update_strategy_xmp">nur im xmp</string>
-
-  <string name="settings_xmp_file_schema_title">Langer Xmp Dateiname?</string>
-  <string name="settings_xmp_file_schema_summary">Lang: file.jpg.xmp; kurz: file.xmp</string>
 
   <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
   <string name="view_context_menu_title">Lade Kontext ...</string>
@@ -211,7 +166,7 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
   <string name="sort_by_modification">letzte Änderung</string>
 
   <!-- #93: edit-exif: image title, description, rating -->
-  <string name="photo_autoprocessing_edit_menu_title">Automatische processing bearbeiten</string>
+  <string name="photo_autoprocessing_edit_menu_title">Fotodetails gemeinsam bearbeiten</string>
   <string name="lbl_file_name_pattern">Umbenennungsmuster</string>
   <string name="lbl_exif">Bildeigenschaften (Exif)</string>
 
@@ -230,11 +185,9 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
   <string name="lbl_image_visibility">Sichbarkeit</string>
 
   <!-- #105 Appplication-pinning, aka "Kiosk Mode", "LockTask": disable dangerous menu-items -->
-  <string name="menu_title_app_pinnend">App Geschützt/Fixiert</string>
   <string name="menu_title_app_unpinnend">Schutz/Fixierung aufheben</string>
   
   <!-- #100: private images get the extension ".jpg-p" which hides them from other gallery-apps and image pickers.  -->
-  <string name="settings_rename_private_jpg_title">Private *.jpg wird zu *.jpg-p  </string>
 
   <string name="clear_menu_title">Leeren</string>
 
@@ -243,12 +196,10 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
     <!-- #1113: Searchbar  -->
     <string name="searchbar_menu_title">Schnellsuche</string>
 
-    <string name="settings_pick_date_decade4year_title">Datum Picker: nach Jahrzehnten gruppieren.</string>
-    <string name="settings_pick_date_decade4year_summary">Bsp: 2010, 2011,...2019 unterhalb von 2010*</string>
     <string name="date_picker_menu_title">Datum Filter</string>
 
   <!-- #115: Virtual album -->
-  <string name="filter_menu_title_album">Virtelles Album bearbeiten</string>
+  <string name="filter_menu_title_album">Virtuelles Album bearbeiten</string>
 
   <!--  depricated tags_update_result_format
 			replaced by android.R.string.xxx @android:string/xxx : btn_cancel btn_no btn_yes btn_okcopy_menu_title
@@ -257,8 +208,6 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
         <string name="bookmark_load_from_menu_title">Load album from &#8230;</string><br/>
 	settings_bookmark_dir_title		obsolete
     -->
-
-  <string name="settings_bookmark_dir_title">Ordner für Lesezeichen</string>
 
   <!-- #108: Backup to Zip-file -->
   <string name="backup_title">Datensicherung in Zip-Datei</string>
@@ -281,6 +230,112 @@ Verstecken kann über das 'Media-Scanner' Gallery-Menü rückgängig gemacht wer
     <string name="light_theme_title">Hell</string>
 
     <!-- #155: android10 -->
-    <string name="load_db_menu_title">Photo.Datenbank (neu) laden</string>
+    <string name="load_db_menu_title">Mediendatenbank (neu) laden</string>
 
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">Über</string>
+    <string name="details_name">Name</string>
+    <string name="details_path">Pfad</string>
+    <string name="details_size">Größe</string>
+    <string name="details_modified">Geändert</string>
+    <string name="details_taken">Aufnahmedatum</string>
+    <string name="details_dimensions">Abmessungen</string>
+    <string name="details_camera">Kamera</string>
+    <string name="details_exposure">Belichtungszeit</string>
+    <string name="details_aperture">Blende</string>
+    <string name="details_focal_length">Brennweite</string>
+    <string name="details_location">Position</string>
+    <string name="details_place">Ort</string>
+    <string name="details_duration">Dauer</string>
+    <string name="details_bitrate">Bitrate</string>
+    <string name="details_frame_rate">Bildrate</string>
+    <string name="details_container">Container</string>
+    <string name="details_video_codec">Videokompression</string>
+    <string name="details_audio_codec">Audiokompression</string>
+    <string name="details_copied">Kopiert: %1$s</string>
+    <string name="video_play">Video abspielen</string>
+    <string name="video_back">10 Sekunden zurück</string>
+    <string name="video_forward">10 Sekunden vor</string>
+    <string name="video_stop">Video beenden und schließen</string>
+    <string name="settings_show_videos_title">Auch Videos anzeigen</string>
+    <string name="settings_show_videos_summary">Videos in der Galerie auflisten und in der Einzelansicht und der Diashow abspielen</string>
+    <string name="gallery_root_title">Alle Ordner</string>
+    <string name="fast_scroll_no_location">Kein Ort</string>
+    <string name="settings_grid_cell_spacing_title">Abstand zwischen Fotos</string>
+    <string name="load_db_started">Mediendatenbank wird neu aufgebaut…</string>
+    <string name="load_db_done">Mediendatenbank in %1$d Sekunden neu aufgebaut</string>
+    <string name="histogram_menu_title">Histogramm</string>
+    <string name="folder_commands_title">Ordnerbefehle</string>
+    <string name="histogram_red_description">Rot</string>
+    <string name="histogram_green_description">Grün</string>
+    <string name="histogram_blue_description">Blau</string>
+    <string name="histogram_luminance_description">Helligkeit</string>
+    <string name="settings_group_maintenance_title">Wartung</string>
+    <string name="settings_group_auto_tag_title">Automatische Tags</string>
+    <string name="settings_auto_tag_title">Fotos erkennen</string>
+    <string name="settings_auto_tag_summary">Findet Dinge wie Hund, Essen oder Strand in Ihren Fotos, damit die Suche sie findet (auf Englisch: dog, food, beach). Arbeitet nur auf dem Telefon. Startet beim Öffnen der App; bei niedrigem Akkustand wird auf das Ladegerät gewartet. Ihre Fotos und Ihre eigenen Tags bleiben unverändert.</string>
+    <string name="auto_tag_progress_title">Fotos werden erkannt</string>
+    <string name="settings_auto_tag_only_charging_title">Tags nur beim Laden</string>
+    <string name="settings_auto_tag_status_title">Fortschritt</string>
+    <string name="auto_tag_scanned">%1$d von %2$d Fotos durchsucht.</string>
+    <string name="auto_tag_complete">Alles erledigt.</string>
+    <string name="auto_tag_scanning">Suche läuft…</string>
+    <string name="auto_tag_continues_soon">Geht gleich weiter.</string>
+    <string name="auto_tag_waits_for_charger">Geht weiter, während das Telefon lädt.</string>
+    <string name="auto_tag_waits_for_cooling">Geht weiter, wenn das Telefon abgekühlt ist.</string>
+    <string name="auto_tag_blocked">Die Akku-Einstellungen des Telefons stoppen die App im Hintergrund. Hier tippen, Akku öffnen und die uneingeschränkte Nutzung wählen.</string>
+    <string name="auto_tag_failed">Auf diesem Telefon können keine Fotos erkannt werden.</string>
+    <string name="details_favorite">Favorit</string>
+    <string name="details_favorite_yes">Ja</string>
+    <string name="details_favorite_no">Nein</string>
+    <string name="details_auto_tags">Erkannt</string>
+    <string name="long_task_channel">Fortschritt langer Aufgaben</string>
+    <string name="long_task_move">Fotos werden verschoben</string>
+    <string name="long_task_copy">Fotos werden kopiert</string>
+    <string name="long_task_delete">Fotos werden gelöscht</string>
+    <string name="long_task_update">Fotos werden geändert</string>
+    <string name="backup_done">Datensicherung ist fertig</string>
+    <string name="backup_failed">Datensicherung fehlgeschlagen oder abgebrochen</string>
+    <string name="settings_rebuild_media_db_title">Mediendatenbank neu aufbauen</string>
+    <string name="settings_rebuild_media_db_summary">Nur nötig, wenn Fotos fehlen oder falsch sind. Die Galerie hält sich selbst aktuell.</string>
+    <string name="settings_rebuild_media_db_warning">Die Galerie aktualisiert sich selbst, ein Neuaufbau ist selten nötig.\n\nDabei werden alle Fotos und Videos neu von Android gelesen. Tags, Bewertungen, Beschreibungen und Positionen, die nur diese App kennt, können verloren gehen.\n\nJetzt neu aufbauen?</string>
+    <string name="settings_rebuild_media_db_confirm">Neu aufbauen</string>
+    <string name="system_theme_title">System</string>
+    <string name="about_database">App-Datenbank\nFotos: %1$d\nVideos: %2$d\nGesamt: %3$d</string>
+    <string name="about_database_error">App-Datenbank ist nicht verfügbar: %1$s</string>
+    <string name="storage_access_title">Zugriff auf Ihre Dateien</string>
+    <string name="storage_access_message">SimplyPhoto verwaltet Ihre Fotos als echte Dateien: umbenennen, verschieben, kopieren, löschen, sichern und Details bearbeiten. Ab Android 11 geht das nur mit Zugriff auf alle Dateien.\n\nTippen Sie auf Einstellungen und erlauben Sie ihn für SimplyPhoto.</string>
+    <string name="storage_access_later">Nicht jetzt</string>
+    <string name="bar_share_label">Teilen</string>
+    <string name="bar_map_label">Karte</string>
+    <string name="bar_favorites_label">Favoriten</string>
+    <string name="bar_search_label">Suche</string>
+    <string name="search_hint">Zum Beispiel: dog beach italy</string>
+    <string name="search_all_words">Alle Wörter suchen</string>
+    <string name="search_history">Frühere Suchen</string>
+    <string name="search_words_loading">Die Wörter Ihrer Fotos werden gelesen…</string>
+    <string name="search_words_none">Kein passendes Wort in der Liste. Sie können trotzdem danach suchen.</string>
+    <string name="bar_favorite_label">Fav./Tag</string>
+    <string name="star_empty">Keine Tags</string>
+    <string name="star_lit">Favorit oder mit Tags</string>
+    <string name="favorite_added">Zu Favoriten hinzugefügt</string>
+    <string name="favorite_removed">Aus Favoriten entfernt</string>
+    <string name="favorites_none">Hier sind keine Favoriten. Tippen Sie auf den Stern eines Fotos, um es hinzuzufügen.</string>
+    <string name="favorites_button_off">Nur Favoriten anzeigen</string>
+    <string name="favorites_button_on">Nur Favoriten werden angezeigt. Alle Fotos anzeigen</string>
+    <string name="favorite_failed">Das Foto konnte nicht geändert werden</string>
+    <string name="sort_button_ascending">Sortierung: %1$s, aufsteigend</string>
+    <string name="sort_button_descending">Sortierung: %1$s, absteigend</string>
+    <string name="photo_map_title">Fotos auf der Karte</string>
+    <string name="photo_map_err_no_query">Die Karte kann nicht geöffnet werden: Es gibt keine Fotos zum Anzeigen</string>
+    <string name="photo_map_search_hint">Ort, Region oder Land</string>
+    <string name="photo_map_place_not_found">Ort nicht gefunden: %1$s</string>
+    <string name="photo_map_no_location">Keines dieser Fotos hat eine Position</string>
+    <string name="map_filter_remove">%1$s. Tippen, um diesen Filter von der Karte zu entfernen</string>
+    <string name="map_filter_undo">Rückgängig: %1$s</string>
+    <string name="map_filter_area">Kartenbereich</string>
+    <string name="my_location_title">Mein Standort</string>
+    <string name="my_location_denied">Ohne Zugriff auf den Standort kann die Karte nicht zeigen, wo Sie sind</string>
+    <string name="my_location_turned_off">Der Standort ist auf diesem Gerät ausgeschaltet. Schalten Sie ihn ein, um zu sehen, wo Sie sind</string>
+    <string name="my_location_waiting">Ihr Standort wird gesucht…</string>
 </resources>

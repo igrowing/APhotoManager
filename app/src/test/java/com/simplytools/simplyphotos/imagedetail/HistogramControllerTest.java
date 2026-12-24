@@ -97,6 +97,14 @@ public class HistogramControllerTest {
                 ((LinearLayout) overlay).getChildAt(1).getId());
     }
 
+    /** Bug: the "Y" of the last switch touched the right edge of the screen and looked cut off */
+    @Test
+    @Config(qualifiers = "port")
+    public void portrait_lastSwitchKeepsADistanceToTheEdge() {
+        View channels = (View) activity.findViewById(R.id.histogram_luminance).getParent();
+        assertTrue("padding " + channels.getPaddingEnd(), channels.getPaddingEnd() > 0);
+    }
+
     @Test
     @Config(qualifiers = "land")
     public void landscape_leftThird() {

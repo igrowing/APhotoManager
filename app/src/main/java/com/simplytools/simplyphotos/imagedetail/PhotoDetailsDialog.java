@@ -322,7 +322,7 @@ public class PhotoDetailsDialog {
         ImageButton copy = new ImageButton(mActivity);
         copy.setImageResource(R.drawable.ic_copy);
         copy.setBackgroundColor(0);
-        copy.setContentDescription(mActivity.getString(R.string.details_copy));
+        copy.setContentDescription(mActivity.getString(android.R.string.copy));
         copy.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         copy.setOnClickListener(new View.OnClickListener() {
             @Override

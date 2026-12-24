@@ -99,35 +99,4 @@ public class FastScrollLabelTest {
         assertEquals("", FastScrollLabel.format(context, c, FotoSql.SORT_BY_FILE_LEN));
         assertEquals("", FastScrollLabel.format(context, c, FotoSql.SORT_BY_RATING));
     }
-
-    @Test
-    public void cacheFollowsANewCursorWithTheSameCount() {
-        MatrixCursor descending = new MatrixCursor(COLUMNS);
-        descending.addRow(row(2, "/p/b.jpg", JUN_2024, 1L, 0));
-        descending.addRow(row(1, "/p/a.jpg", JAN_2020, 1L, 0));
-        MatrixCursor ascending = new MatrixCursor(COLUMNS);
-        ascending.addRow(row(1, "/p/a.jpg", JAN_2020, 1L, 0));
-        ascending.addRow(row(2, "/p/b.jpg", JUN_2024, 1L, 0));
-
-        FastScrollLabelCache cache = new FastScrollLabelCache();
-        assertEquals(day(JUN_2024), cache.get(context, descending, FotoSql.SORT_BY_DATE, 0));
-        // re-sorted: a new cursor with the same row count must not reuse the old labels
-        assertEquals(day(JAN_2020), cache.get(context, ascending, FotoSql.SORT_BY_DATE, 0));
-    }
-
-    @Test
-    public void cacheFollowsASortChange() {
-        MatrixCursor c = oneRow();
-        FastScrollLabelCache cache = new FastScrollLabelCache();
-        assertEquals(day(JAN_2020), cache.get(context, c, FotoSql.SORT_BY_DATE, 0));
-        assertEquals("Camera/IMG_1.jpg", cache.get(context, c, FotoSql.SORT_BY_NAME, 0));
-    }
-
-    @Test
-    public void cacheKeepsTheCursorPosition() {
-        MatrixCursor c = oneRow();
-        c.moveToPosition(-1);
-        new FastScrollLabelCache().get(context, c, FotoSql.SORT_BY_DATE, 0);
-        assertEquals(-1, c.getPosition());
-    }
 }

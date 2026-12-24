@@ -22,52 +22,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-  <h1>照片管理器</h1>&#39; 集成照片地圖功能 &#39; 在 &#39; AndroFotoFinder &#39;
-  <br />特點：
-  <ul>
-    <li>可以處理大量圖片 （超過1000 文件夾中的超過15000 張圖片）</li>
-    <li>使用 Android &#39; s 標準圖像服務，無需進行初始圖片掃描。</li>
-    <li style="list-style: none">通過
-    <ul>
-      <li>可通過文件夾、 文件名、 圖片主題、 圖片描述、 標簽(關鍵字) 與通配符
-      （0.6.0或更新版本）快速檢索圖片</li>
-      <li>文件夾 （與遞歸 
-      <a href="https://github.com/k3b/APhotoManager/wiki/Folder-Picker">文件夾選取器</a>）</li>
-      <li>通配符匹配文件夾/文件名</li>
-      <li>日期</li>
-      <li>包含/排除 標簽(關鍵字)支持通配符 （0.6.0或更新版本）</li>
-      <li>在
-      <a href="https://github.com/k3b/APhotoManager/wiki/geographic-map">地圖中使用圖片的地理信息</a>
-      （如果圖像有 GPS Exif 信息） 中的</li>
-    </ul>
-    <a href="https://github.com/k3b/APhotoManager/wiki/Filter-View">篩選圖片</a></li>
-    <li>
-    <a href="https://github.com/k3b/APhotoManager/wiki/Gallery-View">圖庫視圖支持滾動條</a> 與
-    <ul>
-      <li>支持多選照片</li>
-      <li>圖片文件復制、 移動、 刪除、 共享，設置地理信息，設置標簽</li>
-    </ul></li>
-    <li style="list-style: none; display: inline">
-    <a href="https://github.com/k3b/APhotoManager/wiki/Image-View">照片詳細信息視圖</a> 與
-    <ul>
-      <li>圖像縮放</li>
-      <li>滑動手勢切換下壹個/上壹個圖像</li>
-      <li>顯示擴展的圖像信息 （Exif、 IPTC、 XMP，ICC）</li>
-      <li>支持文件的復制、 移動、 刪除、 重命名，共享，設置地理信息，設置標簽等操作</li>
-    </ul></li>
-    <li>
-    <a href="https://github.com/k3b/APhotoManager/wiki/geographic-map">地理地圖</a> 顯示照片拍攝地</li>
-    <li style="list-style: none">對照片元數據 （Exif-地理信息，標簽(關鍵字)，路徑，文件名，...）</li>
-    <li>的修改可以在 
-    <a href="https://github.com/k3b/APhotoManager/wiki/sync">Android 和 MS Windows PC
-    之間同步</a>。（0.6.0或更新版本）</li>
-    <li>文件操作
-    <ul>
-      <li>同步更新 Android &#39; s 系統圖像服務數據庫</li>
-      <li>更新 xmp 附屬文件</li>
-    </ul></li>
-  </ul>
-  <br />
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>您的相片。您的手機。僅此而已。</h2>
+<p>SimplyPhoto 讓您重拾相片收藏的樂趣：幾秒內找到任何瞬間，在地圖上重溫旅程，讓一切井然有序。無需帳號，沒有廣告，不追蹤。</p>
+
+<h3>一個詞就能找到</h3>
+<ul>
+<li><b>搜尋</b>「dog beach italy」，即可看到符合所有字詞的相片：您的標籤、畫面中的事物、地點、資料夾名稱和檔案名稱。</li>
+<li><b>自動標籤</b>直接在手機上辨識相片內容（Android 7 或更新版本，使用英文）。</li>
+<li><b>最愛</b>：輕觸星號。長按可加上自己的標籤。</li>
+<li><b>篩選</b>：依資料夾、日期、標籤、評分或區域篩選，並將結果儲存為虛擬相簿。</li>
+</ul>
+
+<h3>隨心瀏覽</h3>
+<ul>
+<li><b>圖庫</b>：雙指縮放，從一張大圖到一列十張，用捲軸飛越多年時光。</li>
+<li><b>地圖</b>：查看相片的拍攝地點，輕觸圖釘開啟相片，依名稱前往城市、地區或國家。</li>
+<li><b>全螢幕</b>：滑動、縮放、播放投影片和影片，或查看直方圖。</li>
+<li><b>淺色或深色</b>：選擇主題，或讓應用程式跟隨手機。</li>
+</ul>
+
+<h3>井然有序</h3>
+<ul>
+<li><b>整理</b>：複製、移動、重新命名、刪除和分享，一張或數百張一次完成。</li>
+<li><b>編輯詳細資料</b>：日期、標題、說明、標籤、評分和位置。它們隨相片儲存，其他應用程式也能讀取。</li>
+<li><b>資料夾規則</b>：將相片複製或移動到資料夾時，自動命名並加上標籤。</li>
+<li><b>備份至 zip</b>：儲存相片及其所有詳細資料，下次只備份新的內容。</li>
+</ul>
+
+<h3>私密為本</h3>
+<ul>
+<li>您的相片以及應用程式從中得知的一切都留在手機上。應用程式僅在載入 OpenStreetMap 地圖圖片時連線。</li>
+<li>將相片標記為私人，即可對其他圖庫應用程式隱藏。</li>
+<li>要把手機交給別人？在 Android 中固定此應用程式，編輯、刪除和設定便無法使用。</li>
+</ul>
+<hr />
+<h3>應用程式為何要求權限</h3>
+<ul>
+<li><b>檔案、相片和影片</b>：顯示和整理您的收藏。</li>
+<li><b>位置</b>：僅用於地圖上的「我的位置」按鈕。沒有它應用程式也能使用。</li>
+<li><b>通知</b>：顯示自動標籤的進度。</li>
+<li><b>網際網路和網路狀態</b>：載入地圖圖片。</li>
+<li><b>背景執行</b>：完成自動標籤，手機重新啟動後也會繼續。</li>
+<li><b>記錄</b>：應用程式當機時在手機上儲存報告。</li>
+</ul>
 "]]></string>
 </resources>

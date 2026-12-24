@@ -1,22 +1,41 @@
-​​Recursos:
+Suas fotos. Seu celular. Mais ninguém.
 
- * Rápido encontrar fotos por tags (palavras-chave), (sub) pasta, data, geo, título,...
- * Exibir resultado em  galeria ou mapa geográfico a partir do openstreetmap.
- * Recursos de exibição de detalhes ampliando, deslizando para a imagem seguinte/anterior.
- * Gerenciador de arquivos Buildin para fotos: localizar, classificar, visualizar, copiar, excluir, enviar,...
- * Editar metadados exif: data,  título, descrição, tags (palavras-chave), geo, classificação,...
- * Autoprocessamento baseado em regras de pasta opcional: As fotos são automaticamente renomeadas e recebem tags, geo, title, ... quando você copia/move-as
- * Marcar imagens como  "PRIVADO" para ocultá-los de outros aplicativos da Galeria e seletores de imagens.
- * No "Modo Protegido/Fixado", comandos de aplicativos potencialmente perigosos, como editar/copiar/excluir/compartilhar/configurações/ "alterar seleção de imagem", são desativados para que você possa  entregar seu telefone para outra pessoa
- * Pode manipular grandes coleções de imagens (mais de 20000 imagens em mais de 1.000 pastas).
- * Usa o provedor de conteúdo de imagem do Android.
-  * Scanner de mídia de foto estendida para Exif, IPTC, XMP
+O SimplyPhoto traz de volta a alegria da sua coleção de fotos: encontre qualquer momento em segundos, reviva suas viagens em um mapa e mantenha tudo em ordem. Sem conta, sem anúncios, sem rastreamento.
 
- Exigido Android Permissões:
+Encontre com uma palavra:
 
- * INTERNET: para baixar dados do mapa do Open Streetmap Server
- * ACCESS_NETWORK_STATE e ACCESS_WIFI_STATE: para descobrir se wifi / internet está online para iniciar o download geodata
- * WRITE_EXTERNAL_STORAGE para cache baixado do mapa  dados no sistema de arquivos local e para fazer operações de arquivo com as fotos
- * READ_LOGS para ler e salvar registros de falhas em potencial em um arquivo de texto.  .
- 
-.
+* Busque “dog beach italy” e veja as fotos que correspondem a todas as palavras: suas tags, coisas na imagem, lugares, nomes de pastas e arquivos.
+* As tags automáticas reconhecem o que há nas suas fotos, direto no celular (Android 7 ou mais recente, em inglês).
+* Favoritas: toque na estrela. Segure-a para dar suas próprias tags à foto.
+* Filtre por pasta, data, tag, avaliação ou área e salve o resultado como álbum virtual.
+
+Veja do seu jeito:
+
+* Galeria: faça o gesto de pinça para ir de uma foto grande a dez por linha e atravesse os anos com a barra de rolagem.
+* Mapa: veja onde suas fotos foram tiradas, toque em um marcador para abri-las e vá a uma cidade, região ou país pelo nome.
+* Tela cheia: deslize, amplie, inicie uma apresentação, reproduza vídeos ou confira o histograma.
+* Claro ou escuro: escolha um tema ou deixe o app seguir o celular.
+
+Mantenha em ordem:
+
+* Organize: copie, mova, renomeie, exclua e compartilhe, uma foto ou centenas de uma vez.
+* Edite os detalhes: data, título, descrição, tags, avaliação e posição. Eles são salvos com a foto, então outros apps também podem lê-los.
+* As regras de pasta dão nome e tags às fotos quando você as copia ou move para uma pasta.
+* O backup em zip salva suas fotos com todos os detalhes e, da próxima vez, só o que é novo.
+
+Privado por natureza:
+
+* Suas fotos, e tudo o que o app aprende sobre elas, ficam no seu celular. O app só se conecta para carregar imagens de mapa do OpenStreetMap.
+* Marque fotos como privadas para escondê-las de outros apps de galeria.
+* Vai emprestar o celular? Fixe o app no Android: edição, exclusão e configurações ficam fora de alcance.
+
+Por que o app pede permissões:
+
+* Arquivos, fotos e vídeos: para mostrar e organizar sua coleção.
+* Localização: só para o botão “Minha localização” no mapa. O app funciona sem ela.
+* Notificações: para mostrar o progresso das tags automáticas.
+* Internet e estado da rede: para carregar imagens de mapa.
+* Execução em segundo plano: para terminar as tags automáticas, também depois de reiniciar o celular.
+* Registros: para salvar um relatório no celular se o app falhar.
+
+O SimplyPhoto é livre e de código aberto (GPL v3 ou posterior), baseado no A Photo Manager de k3b.

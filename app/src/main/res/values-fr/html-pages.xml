@@ -20,42 +20,50 @@
  */
  -->
 <resources>
-	<string name="about_content_about"><![CDATA["
-  <h1>A Photo Manager</h1>avec &#39;A Photo Map&#39; sur &#39;AndroFotoFinder&#39;App et page d&#39;
-  ---
-  <br />Caractéristiques:
-  <ul>
-    <li>Peut gérer de grandes collections d&#39;images (15000+ images dans plus de 1000 dossiers)</li>
-    <li>Utilise contenu de l&#39;image de fournisseur d&#39;Android. Pas de scan de l&#39;image initiale nécessaire.</li>
-    <li>
-    <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>Trouver des images</a> via
-    <ul>
-      <li>dossier (avec hiérarchique
-      <a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>dossier Picker</a> )</li>
-      <li>jokers qui correspondent dossier / nom de fichier</li>
-      <li>Date</li>
-      <li>Tags</li>
-      <li>zone
-      <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>carte géographique</a> (si l&#39;image a des infos Exif
-      GPS)</li>
-    </ul></li>
-    <li>Afficher le résultat dans un défilement
-    <a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>Photo-détail-vue</a> avec
-    <ul>
-      <li>glisser pour aller à l&#39;image suivante / précédente</li>
-      <li>les opérations de fichiers copier, déplacer, supprimer, renommer, partagez</li>
-    </ul></li>
-    <li>Le
-    <a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>carte géographique</a> montre marqueurs à des endroits où
-    les photos ont été prises</li>
-    <li>Opérations sur les fichiers
-    <ul>
-      <li>va également mettre à jour la base de données image de fournisseur de contenu d&#39;Android</li>
-      <li>les fichiers XMP sidecar-mise à jour</li>
-    </ul></li>
-  </ul>
-  <br />
-  <br />
-  <br />
-  	"]]></string>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Vos photos. Votre téléphone. Personne d'autre.</h2>
+<p>SimplyPhoto vous rend le plaisir de votre collection de photos : retrouvez chaque instant en quelques secondes, revivez vos voyages sur une carte et gardez tout en ordre. Sans compte, sans publicité, sans pistage.</p>
+
+<h3>Trouver en un mot</h3>
+<ul>
+<li><b>Recherche</b> : tapez « dog beach italy » et voyez les photos qui correspondent à tous les mots : vos tags, les choses dans l'image, les lieux, les noms de dossiers et de fichiers.</li>
+<li><b>Les tags automatiques</b> reconnaissent ce qu'il y a sur vos photos, directement sur le téléphone (Android 7 ou plus récent, en anglais).</li>
+<li><b>Favoris</b> : touchez l'étoile. Maintenez-la pour donner vos propres tags à la photo.</li>
+<li><b>Filtrez</b> par dossier, date, tag, évaluation ou zone et enregistrez le résultat comme album virtuel.</li>
+</ul>
+
+<h3>Voir à votre façon</h3>
+<ul>
+<li><b>Galerie</b> : pincez pour passer d'une grande photo à dix par ligne, et traversez les années avec la barre de défilement.</li>
+<li><b>Carte</b> : voyez où vos photos ont été prises, touchez une épingle pour les ouvrir et allez à une ville, une région ou un pays par son nom.</li>
+<li><b>Plein écran</b> : balayez, zoomez, lancez un diaporama, lisez des vidéos ou consultez l'histogramme.</li>
+<li><b>Clair ou sombre</b> : choisissez un thème ou laissez l'appli suivre votre téléphone.</li>
+</ul>
+
+<h3>Garder tout en ordre</h3>
+<ul>
+<li><b>Organiser</b> : copiez, déplacez, renommez, supprimez et partagez, une photo ou des centaines à la fois.</li>
+<li><b>Modifier les détails</b> : date, titre, description, tags, évaluation et position. Ils sont enregistrés avec la photo, donc lisibles aussi par d'autres applis.</li>
+<li><b>Les règles de dossier</b> nomment et taguent les photos pour vous quand vous les copiez ou déplacez dans un dossier.</li>
+<li><b>La sauvegarde en zip</b> conserve vos photos avec tous leurs détails et, la fois suivante, seulement les nouveautés.</li>
+</ul>
+
+<h3>Privé par conception</h3>
+<ul>
+<li>Vos photos, et tout ce que l'appli apprend sur elles, restent sur votre téléphone. L'appli ne va en ligne que pour charger les images de carte d'OpenStreetMap.</li>
+<li>Marquez des photos comme privées pour les cacher aux autres applis de galerie.</li>
+<li>Vous prêtez votre téléphone ? Épinglez l'appli dans Android : modification, suppression et paramètres sont hors de portée.</li>
+</ul>
+<hr />
+<h3>Pourquoi l'appli demande des autorisations</h3>
+<ul>
+<li><b>Fichiers, photos et vidéos</b> : pour afficher et organiser votre collection.</li>
+<li><b>Position</b> : seulement pour le bouton « Ma position » de la carte. L'appli fonctionne sans.</li>
+<li><b>Notifications</b> : pour montrer la progression des tags automatiques.</li>
+<li><b>Internet et état du réseau</b> : pour charger les images de carte.</li>
+<li><b>Exécution en arrière-plan</b> : pour terminer les tags automatiques, même après un redémarrage du téléphone.</li>
+<li><b>Journaux</b> : pour enregistrer un rapport sur votre téléphone si l'appli plante.</li>
+</ul>
+"]]></string>
 </resources>

@@ -58,6 +58,7 @@ public class MediaCopySyncTest {
     public TemporaryFolder folder = new TemporaryFolder();
 
     private Context context;
+    private FakeMediaStore provider;
     private SQLiteDatabase mediaStore;
     private SQLiteDatabase copy;
 
@@ -65,7 +66,7 @@ public class MediaCopySyncTest {
     public void setUp() throws IOException {
         FotoSqlBase.SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME = "content://media/external/file";
         context = RuntimeEnvironment.getApplication();
-        FakeMediaStore provider = new FakeMediaStore(context);
+        provider = new FakeMediaStore(context);
         mediaStore = provider.db;
         ShadowContentResolver.registerProviderInternal("media", provider);
         Shadows.shadowOf((Application) context).grantPermissions(
@@ -157,6 +158,55 @@ public class MediaCopySyncTest {
         assertNull(value(12, "tags"));
     }
 
+    /** Bug: one big transaction blocked every other reader until the whole sync was done. */
+    @Test
+    public void bigSync_savesInSteps_andTheNextOneDoesTheRest() {
+        for (int id = 100; id < 1300; id++) {
+            copy.execSQL("INSERT INTO files (_id, _data) VALUES (" + id + ", '/gone/" + id + ".jpg')");
+        }
+        copy.execSQL("CREATE TRIGGER fail BEFORE DELETE ON files WHEN old._id = 1200"
+                + " BEGIN SELECT RAISE(ABORT, 'interrupted'); END");
+
+        MediaDBRepository.SyncResult result = MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertNotNull("the gallery must learn about the finished steps", result);
+        assertEquals(1000, result.removed);
+        assertEquals(3 + 200, count(copy));
+
+        copy.execSQL("DROP TRIGGER fail");
+        assertEquals(200, MediaDBRepository.Impl.syncMediaCopy(context, copy).removed);
+        assertEquals(3, count(copy));
+    }
+
+    /**
+     * The old row of an edited photo must stay until the new one is saved: the tags would be lost
+     * if android ended the app between the two steps.
+     */
+    @Test
+    public void interruptedSync_keepsTheTagsOfASavedPhoto() {
+        copy.execSQL("UPDATE files SET tags = ';favorite;' WHERE _id = 2");
+        mediaStore.execSQL("UPDATE files SET _id = 12 WHERE _id = 2");
+        mediaStore.execSQL("DELETE FROM files WHERE _id = 1");
+        provider.failingRows = "in (12)";
+
+        MediaDBRepository.SyncResult result = MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertEquals("the deleted photo is done", 1, result.removed);
+        assertFalse(exists(1));
+        assertEquals(";favorite;", value(2, "tags"));
+
+        provider.failingRows = null;
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertFalse(exists(2));
+        assertEquals(";favorite;", value(12, "tags"));
+    }
+
+    @Test
+    public void syncThatFailsAtOnce_changesNothing() {
+        mediaStore.execSQL("UPDATE files SET _id = 12 WHERE _id = 2");
+        provider.failingRows = "in (12)";
+        assertNull(MediaDBRepository.Impl.syncMediaCopy(context, copy));
+        assertTrue(exists(2));
+    }
+
     @Test
     public void emptyMediaStore_isNotTakenAsEverythingDeleted() {
         mediaStore.execSQL("DELETE FROM files");
@@ -196,6 +246,8 @@ public class MediaCopySyncTest {
     /** MediaStore stand-in over a real sqlite table that the test can change between syncs. */
     static class FakeMediaStore extends ContentProvider {
         final SQLiteDatabase db;
+        /** a query whose selection contains this fails, null: none */
+        String failingRows = null;
 
         FakeMediaStore(Context context) {
             SQLiteOpenHelper helper = new SQLiteOpenHelper(context, null, null, 1) {
@@ -219,6 +271,9 @@ public class MediaCopySyncTest {
         @Override
         public Cursor query(Uri uri, String[] projection, String selection, String[] args,
                             String sortOrder, CancellationSignal signal) {
+            if ((failingRows != null) && (selection != null) && selection.contains(failingRows)) {
+                throw new IllegalStateException("interrupted");
+            }
             StringBuilder sql = new StringBuilder("SELECT ");
             sql.append((projection == null) ? "*" : android.text.TextUtils.join(",", projection));
             sql.append(" FROM files");

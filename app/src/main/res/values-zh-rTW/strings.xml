@@ -21,16 +21,16 @@
  */
  -->
 <resources>
-  <string name="about_summary">關於“照片管理器%1$s”</string>
+  <string name="about_summary">關於 \"SimplyPhoto%1$s\"，SimplyTools 出品</string>
   <string name="area_menu_title">地圖區域篩選</string>
   <string name="background">背景</string>
-  <string name="bookmark_delete_answer_format">刪除書簽 %1$s。</string>
-  <string name="bookmark_delete_error_format">不能刪除書簽 %1$s。</string>
-  <string name="bookmark_delete_question">刪除此書簽嗎？</string>
+  <string name="bookmark_delete_answer_format">相簿 %1$s 已刪除。</string>
+  <string name="bookmark_delete_error_format">無法刪除相簿 %1$s。</string>
+  <string name="bookmark_delete_question">刪除此相簿嗎？</string>
   <string name="bookmark_file_comment_format">
 使用\'%1$s\'（%2$s版）基於%3$s 生成。詳情參見https://github.com/k3b/APhotoManager/wiki/intentapi#sql
 </string>
-  <string name="bookmark_save_as_menu_title">書簽另存為...</string>
+  <string name="bookmark_save_as_menu_title">相簿另存為…</string>
   <string name="btn_change">變更</string>
   <string name="btn_pause">暫停</string>
   <string name="copy_result_format">已復制%1$d/%2$d 文件</string>
@@ -43,7 +43,7 @@
   <string name="delete_result_format">已刪除%1$d/%2$d 文件</string>
   <string name="destination_copy">復制目標位置</string>
   <string name="destination_move">移動目標位置</string>
-  <string name="details_menu_title">詳情</string>
+  <string name="details_menu_title">資訊</string>
   <string name="edit_chooser_title">選擇照片編輯器</string>
   <string name="edit_err_editor_not_found">發現沒有照片編輯器</string>
   <string name="edit_menu_title">編輯</string>
@@ -52,8 +52,8 @@
   <string name="filter_err_invalid_location_format">\'%1$s\' 不是壹個有效的坐標。</string>
   <string name="filter_menu_title">篩選器</string>
   <string name="folder_dialog_title_format">選擇 %1$s</string>
-  <string name="folder_err_load_failed_format">加載文件夾 %1$s 失敗</string>
-  <string name="folder_menu_title">文件夾篩選器</string>
+  <string name="folder_err_load_failed_format">加載資料夾 %1$s 失敗</string>
+  <string name="folder_menu_title">資料夾篩選器</string>
   <string name="gallery_title">照片</string>
   <string name="geo_show_menu_title">在地圖上顯示</string>
   <string name="geo_show_as_menu_title">在其他地圖應用中查看</string>
@@ -75,11 +75,10 @@
   <string name="lbl_longitude_short">經度</string>
   <string name="lbl_path">路徑</string>
   <string name="lbl_with_no_geo">沒有地理信息</string>
-  <string name="mk_dir_default">新文件夾</string>
-  <string name="mk_dir_menu_title">創建文件夾</string>
+  <string name="mk_dir_default">新資料夾</string>
+  <string name="mk_dir_menu_title">創建資料夾</string>
   <string name="mk_err_failed_format">無法創建 %1$s</string>
   <string name="mk_success_format">已創建 %1$s</string>
-  <string name="more_menu_title">更多...</string>
   <string name="move_menu_title">移動</string>
   <string name="move_result_format">已移動%1$d/%2$d 個文件</string>
   <string name="osm_cright_title">
@@ -95,39 +94,20 @@
   <string name="scanner_menu_title">媒體文件掃描服務</string>
   <string name="scanner_update_result_format">已更新 %1$d 條媒體數據庫項</string>
   <string name="selection_status_format">選中了 %1$d 項</string>
-  <string name="selection_none_hint">選擇包含圖像的文件夾來激活“確定”按鈕</string>
-  <string name="selected_only_menu_title">僅選中的</string>
-  <string name="selection_add_all_menu_title">選擇： 添加所有可見文件</string>
-  <string name="selection_remove_menu_title">選擇： 刪除所有可見文件</string>
-  <string name="settings_bookmark_dir_title">書簽文件夾</string>
+  <string name="selection_none_hint">選擇包含圖像的資料夾來激活“確定”按鈕</string>
   <string name="settings_group_debug_title">診斷信息</string>
-  <string name="settings_debug_sql_summary">...... 包含已執行 SQL查詢。</string>
-  <string name="settings_debug_view_item_summary">...... 包含 網格/列表視圖條目。</string>
-  <string name="settings_debug_memory_title">日誌服務內存消耗</string>
-  <string name="settings_debug_meta_io">記錄 Jpg/Xmp文件元數據的讀/寫</string>
-  <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-  <string name="settings_debug_title">日誌服務雜項</string>
-  <string name="settings_debug_summary">...... 包含其他日誌消息。</string>
   <string name="settings_debug_clear_title">清除日誌信息</string>
-  <string name="settings_debug_save_title">將日誌保存到文件</string>
-  <string name="settings_log_folder_title">錯誤日誌文件夾</string>
   <string name="settings_image_hide_time_title">在若幹毫秒後自動隱藏操作欄</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_summary">初始顯示時使用更佳圖像質量（較慢，占用更多內存）</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_title">提高照片初始顯示質量</string>
-  <string name="settings_image_slideshow_intervall_title">幻燈片放映間隔毫秒數</string>
+  <string name="settings_image_slideshow_intervall_title">投影片放映間隔毫秒數</string>
   <string name="settings_locale_title">語言</string>
   <string name="settings_locale_os_language">系統默認</string>
-  <string name="settings_map_selmarker_max_title">地圖中最多同時選擇標記數量</string>
-  <string name="settings_geo_history_max_title">圖片地理信息最多保存歷史數量</string>
-  <string name="settings_geo_history_file_title">設定地理信息保存文件</string>
   <string name="settings_multisel_clear_title">操作後清除多重選擇</string>
-  <string name="settings_multisel_clear_summary">復制、 移動、 重命名等。</string>
-  <string name="settings_title">設置</string>
+  <string name="settings_title">設定</string>
   <string name="share_err_not_found">發現沒有共享/發送服務</string>
   <string name="share_err_to_many">壹次選擇共享的項目太多</string>
   <string name="share_menu_title">共享/發送</string>
   <string name="show_in_gallery_menu_title">在新圖庫中顯示</string>
-  <string name="slideshow_menu_title">播放幻燈片</string>
+  <string name="slideshow_menu_title">播放投影片</string>
   <string name="sort_by_date">日期</string>
   <string name="sort_by_folder">目錄</string>
   <string name="sort_by_name">名稱</string>
@@ -137,54 +117,32 @@
   <string name="sort_menu_title">排序</string>
   <string name="update_result_format">已更新%1$d/%2$d 文件</string>
   <string name="zoom_to_fit_menu_title">縮放到適合大小</string>
-  <string name="settings_image_thumb_if_bigger_than_title">使用縮略圖顯示大型圖像文件</string>
-  <string name="settings_image_thumb_if_bigger_than_summary">
-如果圖像的寬度或高度大於此值 （像素），則在圖像詳細信息視圖中顯示縮略圖以便節省內存並提高速度，但圖像顯示質量較低。
-</string>
-  <string name="settings_image_thumb_dir_title">縮略圖保存文件夾</string>
-  <string name="settings_maps_forge_enable_tile">使用 Mapsforge 離線地圖</string>
-  <string name="settings_maps_forge_enable_summary">......，使用電腦手工下載的地圖</string>
-  <string name="settings_maps_forge_dir_title">Mapsforge 離線文件夾</string>
   <string name="show_photo">顯示照片</string>
   <string name="fix_link_menu_title">修復重復項</string>
   <string name="geo_picker_from_photo_title">從地圖中獲取地理信息</string>
   <string name="geo_picker_from_map_title">從地圖中獲取地理信息</string>
   <string name="folder_hide_images_menu_title">隱藏圖像</string>
-  <string name="folder_hide_images_question_message_format">"妳確定？
-
-妳想要使 
-
-%1$s 
-
-下面的所有媒體文件 （照片，視頻，音頻等），對系統多媒體庫、圖片應用和媒體文件掃描服務不可見？ 
-
-您可以撤消此隱藏操作，方法是在系統圖片應用菜單調用媒體文件掃描服務."</string>
-  <string name="filter_path_hint">部分目錄名或文件名。%= 通配符</string>
+  <string name="folder_hide_images_question_message_format">確定嗎？\n\n是否讓以下資料夾中的所有媒體檔案（相片、影片、音訊）\n\n    %1$s\n\n對媒體資料庫、圖庫應用程式和媒體掃描器隱藏？\n\n若要重新顯示，請刪除此資料夾中的 .nomedia 檔案。</string>
   <string name="lbl_any">查找</string>
-  <string name="filter_any_hint">標簽、 標題、 描述或路徑的壹部分</string>
   <string name="lbl_images_public">公開圖片</string>
   <string name="lbl_images_private">私人圖片</string>
-  <string name="lbl_with_no_tags">不含標簽</string>
-  <string name="lbl_tags_include">+ 標簽</string>
-  <string name="lbl_tags_exclude">-標簽</string>
-  <string name="lbl_tag">標簽</string>
-  <string name="tags_activity_title">標簽篩選器</string>
+  <string name="lbl_with_no_tags">不含標籤</string>
+  <string name="lbl_tags_include">+ 標籤</string>
+  <string name="lbl_tags_exclude">-標籤</string>
+  <string name="lbl_tag">標籤</string>
+  <string name="tags_activity_title">標籤篩選器</string>
   <string name="tags_search_hint">在此處輸入篩選條件......</string>
-  <string name="tags_search_no_matching_items_found">找不到匹配標簽</string>
-  <string name="tags_edit_menu_title">設置標簽</string>
-  <string name="tags_add_menu_title">創建新標簽</string>
-  <string name="tags_add_default">新標簽</string>
+  <string name="tags_search_no_matching_items_found">找不到匹配標籤</string>
+  <string name="tags_edit_menu_title">設置標籤</string>
+  <string name="tags_add_menu_title">創建新標籤</string>
+  <string name="tags_add_default">新標籤</string>
   <string name="tags_delete_children_title">刪除子級</string>
-  <string name="tags_update_photos">更新受影響的照片中的標簽</string>
-  <string name="tags_hint">在標簽名上長按打開菜單</string>
+  <string name="tags_update_photos">更新受影響的照片中的標籤</string>
   <string name="tags_defaults">活動、人們、地點、主題、項目</string>
-  <string name="settings_media_update_strategy_title">將更改寫入</string>
   <string name="settings_media_update_strategy_jpg_xmp_create">jpp與xmp文件（自動創建）</string>
   <string name="settings_media_update_strategy_jpg_xmp_update">jpg (如果存在，同時更新xmp文件)</string>
   <string name="settings_media_update_strategy_jpg">僅jpg文件</string>
   <string name="settings_media_update_strategy_xmp">僅xmp文件</string>
-  <string name="settings_xmp_file_schema_title">Xmp附加文件使用長文件名？</string>
-  <string name="settings_xmp_file_schema_summary">長文件名：文件名.jpg.xmp；短文件名：文件名.xmp</string>
   <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
   <string name="view_context_menu_title">加載上下文...</string>
   <!-- #87: edit-exif: image title, description, rating -->
@@ -196,7 +154,7 @@
   <string name="sort_by_rating">評分</string>
   <string name="sort_by_modification">上次修改時間</string>
   <!-- #93: edit-exif: image title, description, rating -->
-  <string name="photo_autoprocessing_edit_menu_title">自動處理照片</string>
+  <string name="photo_autoprocessing_edit_menu_title">批次編輯相片詳細資料</string>
   <string name="lbl_file_name_pattern">檔案名模式</string>
   <string name="lbl_exif">EXIF</string>
   <!-- i.e.
@@ -210,4 +168,129 @@
     <string name="settings_category_appearance_title">外觀</string>
     <string name="dark_theme_title">灰暗</string>
     <string name="light_theme_title">明亮</string>
+
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">關於</string>
+    <string name="bookmark">相簿</string>
+    <string name="details_name">名稱</string>
+    <string name="details_path">路徑</string>
+    <string name="details_size">大小</string>
+    <string name="details_modified">修改時間</string>
+    <string name="details_taken">拍攝日期</string>
+    <string name="details_dimensions">尺寸</string>
+    <string name="details_camera">相機</string>
+    <string name="details_exposure">曝光時間</string>
+    <string name="details_aperture">光圈</string>
+    <string name="details_focal_length">焦距</string>
+    <string name="details_location">位置</string>
+    <string name="details_place">地點</string>
+    <string name="details_duration">長度</string>
+    <string name="details_bitrate">位元率</string>
+    <string name="details_frame_rate">影格率</string>
+    <string name="details_container">容器格式</string>
+    <string name="details_video_codec">影片壓縮</string>
+    <string name="details_audio_codec">音訊壓縮</string>
+    <string name="details_copied">已複製：%1$s</string>
+    <string name="video_play">播放影片</string>
+    <string name="video_back">倒轉 10 秒</string>
+    <string name="video_forward">快轉 10 秒</string>
+    <string name="video_stop">停止並關閉影片</string>
+    <string name="settings_show_videos_title">同時顯示影片</string>
+    <string name="settings_show_videos_summary">在圖庫中列出影片，並在檢視相片和投影播放時播放</string>
+    <string name="gallery_root_title">所有資料夾</string>
+    <string name="show_in_new_menu_title">顯示於…</string>
+    <string name="fast_scroll_no_location">無地點</string>
+    <string name="settings_grid_cell_spacing_title">相片間距</string>
+    <string name="sort_by_file_size">大小</string>
+    <string name="sort_by_width">寬度</string>
+    <string name="lbl_image_visibility">可見性</string>
+    <string name="menu_title_app_unpinnend">取消固定應用程式</string>
+    <string name="clear_menu_title">清除</string>
+    <string name="show_in_filemanager_menu_title">在檔案管理員中開啟</string>
+    <string name="searchbar_menu_title">搜尋列</string>
+    <string name="date_picker_menu_title">日期篩選</string>
+    <string name="filter_menu_title_album">編輯虛擬相簿</string>
+    <string name="backup_title">備份至 zip</string>
+    <string name="lbl_zip_out">位置：zip 檔案</string>
+    <string name="lbl_zip_name">檔案</string>
+    <string name="lbl_zip_dir">資料夾</string>
+    <string name="lbl_zip_rel_path">將 zip 子資料夾建立於</string>
+    <string name="lbl_when">時間：</string>
+    <string name="load_db_menu_title">（重新）載入媒體資料庫</string>
+    <string name="load_db_started">正在重建媒體資料庫…</string>
+    <string name="load_db_done">媒體資料庫已在 %1$d 秒內重建</string>
+    <string name="histogram_menu_title">直方圖</string>
+    <string name="folder_commands_title">資料夾操作</string>
+    <string name="histogram_red_description">紅</string>
+    <string name="histogram_green_description">綠</string>
+    <string name="histogram_blue_description">藍</string>
+    <string name="histogram_luminance_description">亮度</string>
+    <string name="settings_group_maintenance_title">維護</string>
+    <string name="settings_group_auto_tag_title">自動標籤</string>
+    <string name="settings_auto_tag_title">辨識相片</string>
+    <string name="settings_auto_tag_summary">在相片中找出狗、食物、海灘等內容，方便搜尋（使用英文：dog、food、beach）。僅在手機上執行。開啟應用程式時開始；電量低時會等待充電。您的相片和自己的標籤不會變更。</string>
+    <string name="auto_tag_progress_title">正在辨識相片</string>
+    <string name="settings_auto_tag_only_charging_title">僅在充電時自動加上標籤</string>
+    <string name="settings_auto_tag_status_title">進度</string>
+    <string name="auto_tag_scanned">已掃描 %1$d / %2$d 張相片。</string>
+    <string name="auto_tag_complete">全部完成。</string>
+    <string name="auto_tag_scanning">正在掃描…</string>
+    <string name="auto_tag_continues_soon">即將繼續。</string>
+    <string name="auto_tag_waits_for_charger">手機充電時繼續。</string>
+    <string name="auto_tag_waits_for_cooling">手機降溫後繼續。</string>
+    <string name="auto_tag_blocked">手機的電池設定會在背景停止此應用程式。輕觸這裡，開啟「電池」並選擇不受限制。</string>
+    <string name="auto_tag_failed">此手機無法辨識相片。</string>
+    <string name="details_favorite">最愛</string>
+    <string name="details_favorite_yes">是</string>
+    <string name="details_favorite_no">否</string>
+    <string name="details_auto_tags">辨識結果</string>
+    <string name="long_task_channel">長時間工作的進度</string>
+    <string name="long_task_move">正在移動相片</string>
+    <string name="long_task_copy">正在複製相片</string>
+    <string name="long_task_delete">正在刪除相片</string>
+    <string name="long_task_update">正在變更相片</string>
+    <string name="backup_done">備份已完成</string>
+    <string name="backup_failed">備份失敗或已取消</string>
+    <string name="settings_rebuild_media_db_title">重建媒體資料庫</string>
+    <string name="settings_rebuild_media_db_summary">僅在相片遺漏或有誤時需要。圖庫會自動更新。</string>
+    <string name="settings_rebuild_media_db_warning">圖庫會自動更新，因此很少需要重建。\n\n重建會從 Android 重新讀取所有相片和影片。僅由此應用程式保存的標籤、評分、說明和位置可能會被清除。\n\n現在重建嗎？</string>
+    <string name="settings_rebuild_media_db_confirm">重建</string>
+    <string name="system_theme_title">跟隨系統</string>
+    <string name="about_database">應用程式資料庫\n相片：%1$d\n影片：%2$d\n總計：%3$d</string>
+    <string name="about_database_error">應用程式資料庫無法使用：%1$s</string>
+    <string name="storage_access_title">存取您的檔案</string>
+    <string name="storage_access_message">SimplyPhoto 以真實檔案的方式整理相片：重新命名、移動、複製、刪除、備份和編輯詳細資料。從 Android 11 起，必須取得所有檔案的存取權才能這樣做。\n\n請輕觸「設定」，為 SimplyPhoto 開啟此權限。</string>
+    <string name="storage_access_later">稍後再說</string>
+    <string name="bar_share_label">分享</string>
+    <string name="bar_map_label">地圖</string>
+    <string name="bar_favorites_label">最愛</string>
+    <string name="bar_search_label">搜尋</string>
+    <string name="search_hint">例如：dog beach italy</string>
+    <string name="search_all_words">搜尋所有字詞</string>
+    <string name="search_history">先前的搜尋</string>
+    <string name="search_words_loading">正在讀取相片的字詞…</string>
+    <string name="search_words_none">清單中沒有相符的字詞。您仍然可以搜尋它。</string>
+    <string name="bar_favorite_label">最愛/標籤</string>
+    <string name="star_empty">無標籤</string>
+    <string name="star_lit">最愛或有標籤</string>
+    <string name="favorite_added">已加入最愛</string>
+    <string name="favorite_removed">已從最愛移除</string>
+    <string name="favorites_none">這裡沒有最愛。輕觸相片上的星號即可加入。</string>
+    <string name="favorites_button_off">只顯示最愛</string>
+    <string name="favorites_button_on">目前只顯示最愛。顯示所有相片</string>
+    <string name="favorite_failed">無法變更相片</string>
+    <string name="sort_button_ascending">排序：%1$s，遞增</string>
+    <string name="sort_button_descending">排序：%1$s，遞減</string>
+    <string name="photo_map_title">地圖上的相片</string>
+    <string name="photo_map_err_no_query">無法開啟地圖：沒有可顯示的相片</string>
+    <string name="photo_map_search_hint">城市、地區或國家</string>
+    <string name="photo_map_place_not_found">找不到地點：%1$s</string>
+    <string name="photo_map_no_location">這些相片都沒有位置資訊</string>
+    <string name="map_filter_remove">%1$s。輕觸即可從地圖移除此篩選條件</string>
+    <string name="map_filter_undo">復原：%1$s</string>
+    <string name="map_filter_area">地圖區域</string>
+    <string name="my_location_title">我的位置</string>
+    <string name="my_location_denied">沒有位置存取權，地圖無法顯示您在哪裡</string>
+    <string name="my_location_turned_off">此裝置的定位已關閉。開啟後即可查看您的位置</string>
+    <string name="my_location_waiting">正在尋找您的位置…</string>
 </resources>

@@ -28,30 +28,53 @@
 <resources>
   <!-- This becomes .../fastlane/metadata/android/title.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Name -->
-  <string name="title">Foto Manajer</string>
+  <string name="title">SimplyPhoto</string>
   <!-- This becomes .../fastlane/metadata/android/short_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Summary -->
-  <string name="short_description">Mengelola foto lokal: menemukan/Copy/Edit-Exif dan Tampilkan di galeri atau peta.</string>
+  <string name="short_description">Temukan, beri tag, dan tata foto Anda, lihat di peta. Pribadi dan gratis.</string>
   <!-- This becomes .../fastlane/metadata/android/full_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Description -->
   <string name="full_description"><![CDATA["
-    Fitur:
+Foto Anda. Ponsel Anda. Tidak ada yang lain.
 
-    * Cepat cari foto dengan tag (kata kunci), (sub-) folder, tanggal, geo, judul, ...
-    * Menampilkan hasil di galeri atau peta geografis dari openstreetmap.
-    * Detail melihat fitur zooming, gesek untuk gambar berikutnya / sebelumnya.
-    * Buildin file manager untuk foto: temukan, sort, view, copy, delete, send, ....
-    * Edit exif metadata: tanggal, judul, deskripsi, tag (kata kunci), geo, rating, ....
-    * Dapat menangani koleksi gambar besar (20000+ gambar dalam 1000+ folder).
-    * Menggunakan penyedia konten gambar Android. Tidak ada pemindaian gambar awal yang diperlukan.
-    * Extended photo media scanner untuk Exif, IPTC, XMP
+SimplyPhoto mengembalikan kegembiraan koleksi foto Anda: temukan momen apa pun dalam hitungan detik, kenang perjalanan di peta, dan jaga semuanya tetap rapi. Tanpa akun, tanpa iklan, tanpa pelacakan.
 
-    Izin Android yang Diperlukan:
+Temukan dengan satu kata:
 
-    * INTERNET: untuk mendownload data peta dari Open Streetmap Server
-    * ACCESS_NETWORK_STATE dan ACCESS_WIFI_STATE: untuk mengetahui apakah wifi / internet online untuk memulai geodata yang telah didownload
-    * WRITE_EXTERNAL_STORAGE untuk menyimpan data peta yang diunduh di sistem file lokal dan melakukan operasi file dengan foto
-    * READ_LOGS untuk membaca dan menyimpan potensi crash-log ke textfile.
-    .
+* Cari “dog beach italy” dan lihat foto yang cocok dengan semua kata: tag Anda, benda di gambar, tempat, nama folder dan file.
+* Tag otomatis mengenali isi foto Anda, langsung di ponsel (Android 7 atau lebih baru, dalam bahasa Inggris).
+* Favorit: ketuk bintang. Tahan untuk memberi tag Anda sendiri.
+* Filter menurut folder, tanggal, tag, rating, atau area, lalu simpan hasilnya sebagai album virtual.
+
+Lihat dengan cara Anda:
+
+* Galeri: cubit untuk beralih dari satu foto besar ke sepuluh sebaris, dan jelajahi tahun demi tahun dengan bilah gulir.
+* Peta: lihat tempat foto Anda diambil, ketuk pin untuk membukanya, dan lompat ke kota, wilayah, atau negara menurut nama.
+* Layar penuh: geser, perbesar, mulai tayangan slide, putar video, atau periksa histogram.
+* Terang atau gelap: pilih tema, atau biarkan aplikasi mengikuti ponsel.
+
+Jaga tetap rapi:
+
+* Tata: salin, pindahkan, ganti nama, hapus, dan bagikan, satu foto atau ratusan sekaligus.
+* Edit detail: tanggal, judul, deskripsi, tag, rating, dan posisi. Semuanya disimpan bersama foto, sehingga aplikasi lain juga bisa membacanya.
+* Aturan folder memberi nama dan tag pada foto saat Anda menyalin atau memindahkannya ke sebuah folder.
+* Cadangan ke zip menyimpan foto beserta semua detailnya, dan berikutnya hanya yang baru.
+
+Pribadi sejak awal:
+
+* Foto Anda, dan semua yang dipelajari aplikasi tentangnya, tetap di ponsel. Aplikasi hanya terhubung ke internet untuk memuat gambar peta dari OpenStreetMap.
+* Tandai foto sebagai pribadi untuk menyembunyikannya dari aplikasi galeri lain.
+* Meminjamkan ponsel? Sematkan aplikasi di Android, maka edit, hapus, dan pengaturan tidak dapat dijangkau.
+
+Mengapa aplikasi meminta izin:
+
+* File, foto, dan video: untuk menampilkan dan menata koleksi Anda.
+* Lokasi: hanya untuk tombol “Lokasi saya” di peta. Aplikasi tetap berfungsi tanpanya.
+* Notifikasi: untuk menampilkan kemajuan tag otomatis.
+* Internet dan status jaringan: untuk memuat gambar peta.
+* Berjalan di latar belakang: untuk menyelesaikan tag otomatis, juga setelah ponsel dinyalakan ulang.
+* Log: untuk menyimpan laporan di ponsel jika aplikasi mogok.
+
+SimplyPhoto gratis dan bersumber terbuka (GPL v3 atau lebih baru), berdasarkan A Photo Manager karya k3b.
 "]]></string>
 </resources>

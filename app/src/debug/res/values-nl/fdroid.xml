@@ -29,33 +29,53 @@
     <!-- Optional: This becomes .../fastlane/metadata/android/title.txt.
       See https://f-droid.org/docs/Build_Metadata_Reference/#Name
       Example: If spanish title="Manejador de fotos" then the App name/title in F-Droid-store becomes "A Photo Manager (Manejador de fotos)" -->
-    <string name="title">Een Foto Beheerder</string>
+    <string name="title">SimplyPhoto</string>
     <!-- This becomes .../fastlane/metadata/android/short_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Summary -->
-    <string name="short_description">Lokale foto\'s beheren: zoeken/kopieren/Exif bewerken en weergeven in galerij of op kaart.</string>
+    <string name="short_description">Vind, label en orden je foto\'s en bekijk ze op de kaart. Privé en gratis.</string>
     <!-- This becomes .../fastlane/metadata/android/full_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Description -->
     <string name="full_description"><![CDATA["
-    Beschikt over:
+Jouw foto's. Jouw telefoon. Niemand anders.
 
-    * Snelzoeken foto's met labels (keywords), (sub-)map, datum, geo, titel, ...
-    * Resultaat weergeven in galerij of op landkaarten van OpenStreetMap.
-    * Detail weergavefuncties: zoomen, vegen voor volgende/vorige beeld.
-    * Ingebouwd bestandsbeheer voor foto's: zoeken, sorteren, weergeven, kopieren, verwijderen, delen,....
-    * Bewerk Exif-metadata: datum, titel, beschrijving, label(keyword), geo, waardering,...
-    * Optioneel automatisch, 'map-regel' gebaseerd, foto's hernoemen en geo, labels, titel,... geven bij kopieren/verplaatsen
-    * Markeer beelden als 'Particulier' om ze te verbergen voor andere galerij-/foto-apps.
-    * In "beschermde/vastgepinde modus" worden potentieel gevaarlijke app-opdrachten als bewerken/kopieren/verwijderen/delen/instellingen/"afbeelding wijzigen" uitgeschakeld, zodat je veilig je telefoon uit handen kunt geven
-    * Kan grote beeldcollecties (20000 + beelden in 1000+ mappen) hanteren.
-    * Gebruikt Androids afbeeldingsinhoud-provider. Vereist geen initiele scan van afbeeldingen.
-    * Uitgebreide fotomediascanner voor Exif, IPTC, XMP
+SimplyPhoto brengt het plezier in je fotoverzameling terug: vind elk moment in seconden, beleef je reizen opnieuw op een kaart en houd alles op orde. Geen account, geen reclame, geen tracking.
 
-    Vereiste Android machtigingen:
+Gevonden met één woord:
 
-    * INTERNET: om kaartgegevens van OpenStreetMap Server  te downloaden
-    * ACCESS_NETWORK_STATE en ACCESS_WIFI_STATE: controleren of wifi/internet online is om download geodata te starten
-    * WRITE_EXTERNAL_STORAGE cache voor gedownloade kaartdata  en voor foto behandeling
-    * READ_LOGS voor lezen en opslaan mogelijke crash-logs in een tekstbestand.
-    .
- "]]></string>
+* Zoek op “dog beach italy” en zie de foto's waar alle woorden bij passen: je labels, dingen op de foto, plaatsen, map- en bestandsnamen.
+* Automatische labels herkennen wat er op je foto's staat, gewoon op je telefoon (vanaf Android 7, in het Engels).
+* Favorieten: tik op de ster. Houd die ingedrukt om je eigen labels te geven.
+* Filter op map, datum, label, beoordeling of gebied en bewaar het resultaat als virtueel album.
+
+Bekijk het op jouw manier:
+
+* Galerij: knijp om van één grote foto naar tien op een rij te gaan en vlieg door de jaren met de schuifbalk.
+* Kaart: zie waar je foto's zijn gemaakt, tik op een speld om ze te openen en spring op naam naar een plaats, regio of land.
+* Volledig scherm: veeg, zoom, start een diavoorstelling, speel video's af of bekijk het histogram.
+* Licht of donker: kies een thema of laat de app je telefoon volgen.
+
+Houd het op orde:
+
+* Ordenen: kopieer, verplaats, hernoem, verwijder en deel, één foto of honderden tegelijk.
+* Details bewerken: datum, titel, beschrijving, labels, beoordeling en positie. Ze worden bij de foto bewaard, dus andere apps kunnen ze ook lezen.
+* Mapregels geven foto's een naam en labels als je ze naar een map kopieert of verplaatst.
+* Back-up naar zip bewaart je foto's met alle details, en de volgende keer alleen wat nieuw is.
+
+Privé vanaf het begin:
+
+* Je foto's, en alles wat de app erover leert, blijven op je telefoon. De app gaat alleen online om kaartbeelden van OpenStreetMap te laden.
+* Markeer foto's als privé om ze voor andere galerij-apps te verbergen.
+* Geef je je telefoon uit handen? Zet de app vast in Android; bewerken, verwijderen en instellingen zijn dan buiten bereik.
+
+Waarom de app om rechten vraagt:
+
+* Bestanden, foto's en video's: om je verzameling te tonen en te ordenen.
+* Locatie: alleen voor de knop “Mijn locatie” op de kaart. De app werkt ook zonder.
+* Meldingen: om de voortgang van de automatische labels te tonen.
+* Internet en netwerkstatus: om kaartbeelden te laden.
+* Werken op de achtergrond: om de automatische labels af te maken, ook na een herstart van de telefoon.
+* Logboeken: om een rapport op je telefoon te bewaren als de app crasht.
+
+SimplyPhoto is vrij en open source (GPL v3 of later) en gebaseerd op A Photo Manager van k3b.
+"]]></string>
 </resources>

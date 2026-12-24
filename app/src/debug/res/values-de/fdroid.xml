@@ -25,41 +25,55 @@
 
     <!-- This becomes .../fastlane/metadata/android/title.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Name -->
-    <string name="title">A Photo Manager</string>
+    <string name="title">SimplyPhoto</string>
 
     <!-- This becomes .../fastlane/metadata/android/short_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Summary -->
-    <string name="short_description">Verwalte lokale Photos: Suchen/Kopieren/Exif bearbeiten/Gallerie/Landkarte.</string>
+    <string name="short_description">Fotos finden, taggen, ordnen und auf der Karte sehen. Privat und kostenlos.</string>
 
     <!-- This becomes .../fastlane/metadata/android/full_description.txt.
     See https://f-droid.org/docs/Build_Metadata_Reference/#Description -->
 	<string name="full_description"><![CDATA["
-Merkmale:
+Ihre Fotos. Ihr Telefon. Sonst niemand.
 
-* Schnelle Bildsuche per Tags(Suchbegriffe), Datei(unter)ordner, Datum, Geo-Daten ...
-* Anzeige in Gallerie oder Landkarte (Openstreetmap)
-* Unterstützt virtuelle Alben.
-* Eingebaute Dateiverwaltung für Bilder: Kopieren, Löschen, Teilen/Senden, stufenweise Datensicherung (Incremental Backup)... .
-* Bearbeiten von Bildeigenschaften (exif metadata): Datum, Title, Bild-Beschreibung , tags(Suchbegriffe), geo, Bewertung (rating), ....
-* Optional Autoprocessing: Photos können beim Kopieren/Verschieben automatisch umbenannt und mit Tags, Geo, Title, ... versehen werden.
-* Verwaltet große Bildersammlungen (20000+ Bilder in 1000+ Ordnern)
-* Geringer Speicherverbrauch (1.5 MB), arbeitet auch auf alten Antroid-4.0 Geräten mit wenig internen Speicher
-* Funktioniert auch ohne vorherigem media scan (Android native media content-provider).
-* Erweiterter Media-Scanner für Bilder: Exif, IPTC, XMP.
+SimplyPhoto bringt die Freude an Ihrer Fotosammlung zurück: Finden Sie jeden Moment in Sekunden, erleben Sie Ihre Reisen auf der Karte neu und halten Sie alles in Ordnung. Kein Konto, keine Werbung, kein Tracking.
 
-Privacy:
+Mit einem Wort gefunden:
 
-* Bilder als "Privat" markieren und so für andere Bild Programme unsichtbar machen.
-* Tresor-Modus (Vault mode): Wenn aktiviert sind nur noch zuvor ausgewähtle Photos sichtbar und potentiell gefährliche Aktionen (Kopieren, Löschen, Verschieben, Bildauswahl ändern, ...) nicht möglich. So kann das Gerät gefahrlos einem dritten übergeben werden.
-* Photos verbleiben auf dem Gerät dh sie werden nicht auf Server ins internet geladen.
-* Keine Werbung, keine Datensammlung (usertracking), freie (kostenlos, uneingeschränkt nutzbare) Software verfügbar per f-droid.
+* Suche: Geben Sie „dog beach italy“ ein und sehen Sie die Fotos, auf die alle Wörter passen: Ihre Tags, Dinge im Bild, Orte, Ordner- und Dateinamen.
+* Automatische Tags erkennen, was auf Ihren Fotos ist, direkt auf dem Telefon (ab Android 7, auf Englisch).
+* Favoriten: Tippen Sie auf den Stern. Halten Sie ihn gedrückt, um eigene Tags zu vergeben.
+* Filtern Sie nach Ordner, Datum, Tag, Bewertung oder Gebiet und speichern Sie das Ergebnis als virtuelles Album.
 
-Android Berechtigungen: :
+So, wie Sie es mögen:
 
-* INTERNET: Download Landkarten von Openstreetmap.
-* ACCESS_NETWORK_STATE und ACCESS_WIFI_STATE: Feststellen ob wifi/internet verfügbar ist für Landkarten download.
-* WRITE_EXTERNAL_STORAGE Zwichenspeichern von Landkarten und Dateioperationen mit Bildern.
-* READ_LOGS Speichere Programmabsturz-Infos in lokaler Textdatei.
-.
+* Galerie: Mit zwei Fingern von einem großen Foto bis zu zehn in einer Reihe, und mit der Bildlaufleiste im Flug durch die Jahre.
+* Karte: Sehen Sie, wo Ihre Fotos entstanden sind, öffnen Sie sie mit einem Tipp auf die Nadel und springen Sie per Name zu Ort, Region oder Land.
+* Vollbild: wischen, zoomen, Diashow starten, Videos abspielen oder das Histogramm prüfen.
+* Hell oder dunkel: Wählen Sie ein Design oder lassen Sie die App dem Telefon folgen.
+
+Alles in Ordnung:
+
+* Organisieren: kopieren, verschieben, umbenennen, löschen und teilen, ein Foto oder Hunderte auf einmal.
+* Details bearbeiten: Datum, Titel, Beschreibung, Tags, Bewertung und Position. Sie werden mit dem Foto gespeichert, also können auch andere Apps sie lesen.
+* Ordnerregeln benennen und taggen Fotos für Sie, wenn Sie sie in einen Ordner kopieren oder verschieben.
+* Datensicherung als Zip speichert Ihre Fotos mit allen Details, und beim nächsten Mal nur, was neu ist.
+
+Privat von Anfang an:
+
+* Ihre Fotos und alles, was die App über sie erfährt, bleiben auf Ihrem Telefon. Die App geht nur online, um Kartenbilder von OpenStreetMap zu laden.
+* Markieren Sie Fotos als privat, um sie vor anderen Galerie-Apps zu verbergen.
+* Sie geben Ihr Telefon aus der Hand? Fixieren Sie die App in Android, dann sind Bearbeiten, Löschen und Einstellungen gesperrt.
+
+Warum die App um Berechtigungen bittet:
+
+* Dateien, Fotos und Videos: um Ihre Sammlung zu zeigen und zu ordnen.
+* Standort: nur für die Schaltfläche „Mein Standort“ auf der Karte. Die App funktioniert auch ohne.
+* Benachrichtigungen: um den Fortschritt der automatischen Tags zu zeigen.
+* Internet und Netzwerkstatus: um Kartenbilder zu laden.
+* Ausführung im Hintergrund: um die automatischen Tags fertigzustellen, auch nach einem Neustart des Telefons.
+* Protokolle: um einen Bericht auf Ihrem Telefon zu speichern, falls die App abstürzt.
+
+SimplyPhoto ist frei und quelloffen (GPL v3 oder neuer) und basiert auf A Photo Manager von k3b.
 "]]></string>
 </resources>

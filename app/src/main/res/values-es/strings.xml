@@ -21,15 +21,15 @@
  */
  -->
 <resources>
-  <string name="about_summary">Sobre \"A Photo Manager%1$s\"</string>
+  <string name="about_summary">Acerca de \"SimplyPhoto%1$s\" de SimplyTools</string>
   <string name="area_menu_title">Filtro de Área del Mapa</string>
   <string name="background">Fondo</string>
-  <string name="bookmark">Album</string>
-  <string name="bookmark_delete_answer_format">Borrar marcador %1$s.</string>
-  <string name="bookmark_delete_error_format">No puedo borrar marcador %1$s.</string>
-  <string name="bookmark_delete_question">Borrar este marcador?</string>
+  <string name="bookmark">Álbum</string>
+  <string name="bookmark_delete_answer_format">Álbum %1$s borrado.</string>
+  <string name="bookmark_delete_error_format">No se pudo borrar el álbum %1$s.</string>
+  <string name="bookmark_delete_question">¿Borrar este álbum?</string>
   <string name="bookmark_file_comment_format">Generado en %3$s con \'%1$s\' Versión %2$s. Visitar https://github.com/k3b/APhotoManager/wiki/intentapi#sql para detalles</string>
-  <string name="bookmark_save_as_menu_title">Guardar marcador como &#8230;</string>
+  <string name="bookmark_save_as_menu_title">Guardar álbum como…</string>
   <string name="btn_change">Cambio</string>
   <string name="btn_pause">Pausa</string>
   <string name="copy_result_format">Copiados %1$d/%2$d archivos</string>
@@ -42,7 +42,7 @@
   <string name="delete_result_format">Borrados %1$d/%2$d archivos</string>
   <string name="destination_copy">Destino de la copia</string>
   <string name="destination_move">Destino de la mudanza</string>
-  <string name="details_menu_title">Detalles</string>
+  <string name="details_menu_title">Info</string>
   <string name="edit_chooser_title">Elija el editor de fotos</string>
   <string name="edit_err_editor_not_found">No se consiguió un editor de fotos</string>
   <string name="edit_menu_title">Modificar</string>
@@ -80,7 +80,6 @@
   <string name="mk_dir_menu_title">Crear Carpeta</string>
   <string name="mk_err_failed_format">%1$s No puede ser creado</string>
   <string name="mk_success_format">%1$s fue creado</string>
-  <string name="more_menu_title">Mas &#8230;</string>
   <string name="move_menu_title">Mover</string>
   <string name="move_result_format">%1$d/%2$d Archivos movidos</string>
   <string name="osm_cright_title">Contribuyentes Map Tiles © <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a></string>
@@ -93,32 +92,14 @@
   <string name="scanner_update_result_format">Actualizados archivos de la base de datos multimedia %1$d</string>
   <string name="selection_status_format">%1$d seleccionados</string>
   <string name="selection_none_hint">Seleccione una carpeta con imágenes para habilitar OK</string>
-  <string name="selected_only_menu_title">Solo seleccionado</string>
-  <string name="selection_add_all_menu_title">Selección: Agregar todo lo visible</string>
-  <string name="selection_remove_menu_title">Selección: Remover todo lo visible</string>
   <string name="settings_group_debug_title">Diagnóstico</string>
-  <string name="settings_debug_sql_summary">&#8230; conteniendo SQL ejecutado.</string>
-  <string name="settings_debug_view_item_summary">&#8230; conteniendo artículos de vista de cuadrícula/lista.</string>
-  <string name="settings_debug_memory_title">Consumo de memoria LogCat</string>
-  <string name="settings_debug_meta_io">Lectura/Escritura de metadata jpg/xmp LogCat</string>
-  <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-  <string name="settings_debug_title">Misceláneos LogCat.</string>
-  <string name="settings_debug_summary">&#8230; conteniendo otros mensajes del registro.</string>
   <string name="settings_debug_clear_title">Borrar LogCat</string>
-  <string name="settings_debug_save_title">Guardar LogCat en archivo</string>
-  <string name="settings_log_folder_title">Carpeta de registro de errores</string>
-  <string name="settings_image_hide_time_title">Ocultar automáticamente la barra de acciones después de milisegundos</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_summary">Foto-vista inicial en mejor calidad (lenta, necesita más memoria)</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_title">Mejorar la calidad del foto-vista inicial</string>
+  <string name="settings_image_hide_time_title">Ocultar la barra superior tras (ms)</string>
   <string name="settings_image_slideshow_intervall_title">Intervalo de diapositivas en milisegundos</string>
   <string name="settings_locale_title">Idioma</string>
   <string name="settings_locale_os_language">Por defecto del sistema</string>
-  <string name="settings_map_selmarker_max_title">Max. marcadores seleccionados en mapa</string>
-  <string name="settings_geo_history_max_title">Establecer conteo de la historia geo</string>
-  <string name="settings_geo_history_file_title">Establecer archivo de la geo historia</string>
-  <string name="settings_multisel_clear_title">Limpiar la selección múltiple después de la acción</string>
-  <string name="settings_multisel_clear_summary">Copiar, mover, renombrar, etc.</string>
-  <string name="settings_title">Opciones</string>
+  <string name="settings_multisel_clear_title">Deseleccionar tras la acción</string>
+  <string name="settings_title">Ajustes</string>
   <string name="share_err_not_found">No se encontró proveedor para compartir/enviar</string>
   <string name="share_err_to_many">Demasiados artículos seleccionados para compartir a la vez</string>
   <string name="share_menu_title">Compartir/Enviar</string>
@@ -133,29 +114,13 @@
   <string name="sort_menu_title">Clasificar</string>
   <string name="update_result_format">Actualizados %1$d/%2$d archivos</string>
   <string name="zoom_to_fit_menu_title">Zoom para encajar</string>
-  <string name="settings_image_thumb_if_bigger_than_title">Mostrar miniatura para imágenes grandes</string>
-  <string name="settings_image_thumb_if_bigger_than_summary">Mostrar miniatura en la vista detallada de la imagen si la anchura o altura es mayor a este valor (pixeles). Memoria eficiente, rápida, pero de baja calidad.</string>
-  <string name="settings_image_thumb_dir_title">Carpeta de miniaturas</string>
-  <string name="settings_maps_forge_enable_tile">Usar mapa sin conexión de Mapsforge</string>
-  <string name="settings_maps_forge_enable_summary">... el cual descargó manualmente vía pc</string>
-  <string name="settings_maps_forge_dir_title">Carpeta sin conexión de Mapsforge</string>
   <string name="show_photo">Mostrar Foto(s)</string>
   <string name="fix_link_menu_title">Reparar duplicados</string>
   <string name="geo_picker_from_photo_title">Seleccionar Geo desde Foto</string>
   <string name="geo_picker_from_map_title">Seleccionar Geo desde Mapa</string>
   <string name="folder_hide_images_menu_title">Esconder Imágenes</string>
-  <string name="folder_hide_images_question_message_format">“¿Está seguro?
-
-¿Desea que todos sus archivos multimedia (foto, video, audio) debajo sean
-
-    %1$s
-
-invisibles para la base de datos multimedia, aplicaciones de galería y el escáner multimedia?
-
-Usted puede hacerlos visibles de nuevo llamando al escáner multimedia desde el menú de la galería.”</string>
-  <string name="filter_path_hint">Parte de la Carpeta o del Nombre del archivo. %=Comodín</string>
+  <string name="folder_hide_images_question_message_format">¿Seguro?\n\n¿Quieres que todos los archivos multimedia (foto, vídeo, audio) dentro de\n\n    %1$s\n\nsean invisibles para la base de datos multimedia, las apps de galería y el escáner de medios?\n\nPara volver a mostrarlos, borra el archivo .nomedia de esta carpeta.</string>
   <string name="lbl_any">Buscar</string>
-  <string name="filter_any_hint">Parte de las Etiquetas, Título, Descripción o Camino</string>
   <string name="lbl_images_public">Imagen Pública</string>
   <string name="lbl_images_private">Imagen Privada</string>
   <string name="lbl_with_no_tags">Sin ninguna Etiqueta</string>
@@ -170,15 +135,11 @@ Usted puede hacerlos visibles de nuevo llamando al escáner multimedia desde el 
   <string name="tags_add_default">nueva_etiqueta</string>
   <string name="tags_delete_children_title">Eliminar niños</string>
   <string name="tags_update_photos">Actualizar etiquetas en fotos afectadas</string>
-  <string name="tags_hint">Toque largo en el nombre de la etiqueta abre el menú</string>
   <string name="tags_defaults">Actividades,Personas,Lugares,Temas,Proyectos</string>
-  <string name="settings_media_update_strategy_title">Escribir cambios a</string>
   <string name="settings_media_update_strategy_jpg_xmp_create">jpg y xmp (Crear si no se encuentra)</string>
   <string name="settings_media_update_strategy_jpg_xmp_update">jpg (y xmp si existe)</string>
   <string name="settings_media_update_strategy_jpg">sólo archivo jpg</string>
   <string name="settings_media_update_strategy_xmp">sólo archivo xmp</string>
-  <string name="settings_xmp_file_schema_title">¿Nombre de archivo sidecar Xmp largo?</string>
-  <string name="settings_xmp_file_schema_summary">Largo: archivo.jpg.xmp; Corto: archivo.xmp</string>
   <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
   <string name="view_context_menu_title">Cargando Contexto ...</string>
   <!-- #87: edit-exif: image title, description, rating -->
@@ -190,7 +151,7 @@ Usted puede hacerlos visibles de nuevo llamando al escáner multimedia desde el 
   <string name="sort_by_rating">Valoración</string>
   <string name="sort_by_modification">Última modificación</string>
   <!-- #93: edit-exif: image title, description, rating -->
-  <string name="photo_autoprocessing_edit_menu_title">Editar Autoprocesamiento de Foto</string>
+  <string name="photo_autoprocessing_edit_menu_title">Editar detalles de varias fotos</string>
   <string name="lbl_file_name_pattern">Patrón de Nombre de archivo</string>
   <string name="lbl_exif">Exif</string>
   <!-- i.e.
@@ -205,16 +166,12 @@ Usted puede hacerlos visibles de nuevo llamando al escáner multimedia desde el 
   <!-- new in 0.6.3 edit exif images can have visibility private or public -->
   <string name="lbl_image_visibility">Visibilidad</string>
   <!-- #105 Appplication-pinning, aka "Kiosk Mode", "LockTask": disable dangerous menu-items -->
-  <string name="menu_title_app_pinnend">Aplicación protegida/marcada</string>
   <string name="menu_title_app_unpinnend">Aplicación desprotegida/desmarcada</string>
   <!-- #100: private images get the extension ".jpg-p" which hides them from other gallery-apps and image pickers.  -->
-  <string name="settings_rename_private_jpg_title">Cambiar extensión *.jpg a *.jpg-p</string>
   <string name="clear_menu_title">Borrar</string>
   <string name="show_in_filemanager_menu_title">Abrir en Administrador de archivos</string>
   <!-- #1113: Searchbar  -->
   <string name="searchbar_menu_title">Buscador</string>
-  <string name="settings_pick_date_decade4year_title">Fechas: use décadas</string>
-  <string name="settings_pick_date_decade4year_summary">Ejemplo escriba 2010, 2011,...2019 a continuación 2010*</string>
   <string name="date_picker_menu_title">Filtro de fechas</string>
   <!-- #115: Virtual album -->
   <string name="filter_menu_title_album">Editar Album Virtual</string>
@@ -225,9 +182,123 @@ Usted puede hacerlos visibles de nuevo llamando al escáner multimedia desde el 
         <string name="bookmark_load_from_menu_title">Load album from &#8230;</string><br/>
 	note: with ver 0.7.0 'bookmark' will become 'virtual album'
     -->
-  <string name="settings_bookmark_dir_title">Carpeta de marcadores</string>
     <!-- #162: Theme support -->
     <string name="settings_category_appearance_title">Apariencia</string>
     <string name="dark_theme_title">Oscuro</string>
     <string name="light_theme_title">Claro</string>
+
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">Acerca de</string>
+    <string name="details_name">Nombre</string>
+    <string name="details_path">Ruta</string>
+    <string name="details_size">Tamaño</string>
+    <string name="details_modified">Modificado</string>
+    <string name="details_taken">Fecha de la foto</string>
+    <string name="details_dimensions">Dimensiones</string>
+    <string name="details_camera">Cámara</string>
+    <string name="details_exposure">Tiempo de exposición</string>
+    <string name="details_aperture">Apertura</string>
+    <string name="details_focal_length">Distancia focal</string>
+    <string name="details_location">Ubicación</string>
+    <string name="details_place">Lugar</string>
+    <string name="details_duration">Duración</string>
+    <string name="details_bitrate">Tasa de bits</string>
+    <string name="details_frame_rate">Fotogramas por segundo</string>
+    <string name="details_container">Contenedor</string>
+    <string name="details_video_codec">Compresión de vídeo</string>
+    <string name="details_audio_codec">Compresión de audio</string>
+    <string name="details_copied">Copiado: %1$s</string>
+    <string name="video_play">Reproducir vídeo</string>
+    <string name="video_back">Retroceder 10 segundos</string>
+    <string name="video_forward">Avanzar 10 segundos</string>
+    <string name="video_stop">Detener y cerrar el vídeo</string>
+    <string name="settings_show_videos_title">Mostrar también vídeos</string>
+    <string name="settings_show_videos_summary">Mostrar los vídeos en la galería y reproducirlos en la vista de foto y en la presentación</string>
+    <string name="gallery_root_title">Todas las carpetas</string>
+    <string name="show_in_new_menu_title">Mostrar en…</string>
+    <string name="fast_scroll_no_location">Sin ubicación</string>
+    <string name="settings_grid_cell_spacing_title">Espacio entre fotos</string>
+    <string name="backup_title">Copia de seguridad en zip</string>
+    <string name="lbl_zip_out">Dónde: archivo zip</string>
+    <string name="lbl_zip_name">Archivo</string>
+    <string name="lbl_zip_dir">Carpeta</string>
+    <string name="lbl_zip_rel_path">Crear las subcarpetas del zip dentro de</string>
+    <string name="lbl_when">Cuándo:</string>
+    <string name="load_db_menu_title">(Re)cargar base de datos multimedia</string>
+    <string name="load_db_started">Reconstruyendo la base de datos multimedia…</string>
+    <string name="load_db_done">Base de datos multimedia reconstruida en %1$d segundos</string>
+    <string name="histogram_menu_title">Histograma</string>
+    <string name="folder_commands_title">Acciones de carpeta</string>
+    <string name="histogram_red_description">Rojo</string>
+    <string name="histogram_green_description">Verde</string>
+    <string name="histogram_blue_description">Azul</string>
+    <string name="histogram_luminance_description">Brillo</string>
+    <string name="settings_group_maintenance_title">Mantenimiento</string>
+    <string name="settings_group_auto_tag_title">Etiquetas automáticas</string>
+    <string name="settings_auto_tag_title">Reconocer fotos</string>
+    <string name="settings_auto_tag_summary">Encuentra cosas como un perro, comida o una playa en tus fotos para que la búsqueda las encuentre (en inglés: dog, food, beach). Funciona solo en el teléfono. Empieza al abrir la app; con poca batería espera al cargador. Tus fotos y tus propias etiquetas no cambian.</string>
+    <string name="auto_tag_progress_title">Reconociendo fotos</string>
+    <string name="settings_auto_tag_only_charging_title">Etiquetar solo al cargar</string>
+    <string name="settings_auto_tag_status_title">Progreso</string>
+    <string name="auto_tag_scanned">%1$d de %2$d fotos analizadas.</string>
+    <string name="auto_tag_complete">No queda nada por hacer.</string>
+    <string name="auto_tag_scanning">Analizando…</string>
+    <string name="auto_tag_continues_soon">Continúa en breve.</string>
+    <string name="auto_tag_waits_for_charger">Continúa mientras el teléfono se carga.</string>
+    <string name="auto_tag_waits_for_cooling">Continúa cuando el teléfono se haya enfriado.</string>
+    <string name="auto_tag_blocked">Los ajustes de batería del teléfono detienen la app en segundo plano. Toca aquí, abre Batería y elige el uso sin restricciones.</string>
+    <string name="auto_tag_failed">No se pueden reconocer fotos en este teléfono.</string>
+    <string name="details_favorite">Favorita</string>
+    <string name="details_favorite_yes">Sí</string>
+    <string name="details_favorite_no">No</string>
+    <string name="details_auto_tags">Reconocido</string>
+    <string name="long_task_channel">Progreso de tareas largas</string>
+    <string name="long_task_move">Moviendo fotos</string>
+    <string name="long_task_copy">Copiando fotos</string>
+    <string name="long_task_delete">Borrando fotos</string>
+    <string name="long_task_update">Cambiando fotos</string>
+    <string name="backup_done">La copia de seguridad está lista</string>
+    <string name="backup_failed">La copia de seguridad falló o se canceló</string>
+    <string name="settings_rebuild_media_db_title">Reconstruir la base de datos multimedia</string>
+    <string name="settings_rebuild_media_db_summary">Solo hace falta si faltan fotos o están mal. La galería se mantiene al día sola.</string>
+    <string name="settings_rebuild_media_db_warning">La galería se actualiza sola, así que rara vez hace falta reconstruir.\n\nSe vuelven a leer todas las fotos y vídeos desde Android. Se pueden borrar etiquetas, valoraciones, descripciones y ubicaciones que solo guarda esta app.\n\n¿Reconstruir ahora?</string>
+    <string name="settings_rebuild_media_db_confirm">Reconstruir</string>
+    <string name="system_theme_title">Sistema</string>
+    <string name="about_database">Base de datos de la app\nFotos: %1$d\nVídeos: %2$d\nTotal: %3$d</string>
+    <string name="about_database_error">La base de datos de la app no está disponible: %1$s</string>
+    <string name="storage_access_title">Acceso a tus archivos</string>
+    <string name="storage_access_message">SimplyPhoto organiza tus fotos como archivos reales: renombrar, mover, copiar, borrar, hacer copias de seguridad y editar detalles. Desde Android 11 esto solo es posible con acceso a todos los archivos.\n\nToca Ajustes y actívalo para SimplyPhoto.</string>
+    <string name="storage_access_later">Ahora no</string>
+    <string name="bar_share_label">Compartir</string>
+    <string name="bar_map_label">Mapa</string>
+    <string name="bar_favorites_label">Favoritas</string>
+    <string name="bar_search_label">Buscar</string>
+    <string name="search_hint">Por ejemplo: dog beach italy</string>
+    <string name="search_all_words">Buscar todas las palabras</string>
+    <string name="search_history">Búsquedas anteriores</string>
+    <string name="search_words_loading">Leyendo las palabras de tus fotos…</string>
+    <string name="search_words_none">Ninguna palabra de la lista coincide. Aun así puedes buscarla.</string>
+    <string name="bar_favorite_label">Fav./Etiq.</string>
+    <string name="star_empty">Sin etiquetas</string>
+    <string name="star_lit">Favorita o con etiquetas</string>
+    <string name="favorite_added">Añadida a favoritas</string>
+    <string name="favorite_removed">Quitada de favoritas</string>
+    <string name="favorites_none">Aquí no hay favoritas. Toca la estrella de una foto para añadirla.</string>
+    <string name="favorites_button_off">Mostrar solo favoritas</string>
+    <string name="favorites_button_on">Solo se muestran favoritas. Mostrar todas las fotos</string>
+    <string name="favorite_failed">No se pudo cambiar la foto</string>
+    <string name="sort_button_ascending">Orden: %1$s, ascendente</string>
+    <string name="sort_button_descending">Orden: %1$s, descendente</string>
+    <string name="photo_map_title">Fotos en el mapa</string>
+    <string name="photo_map_err_no_query">No se puede abrir el mapa: no hay fotos que mostrar</string>
+    <string name="photo_map_search_hint">Ciudad, región o país</string>
+    <string name="photo_map_place_not_found">Lugar no encontrado: %1$s</string>
+    <string name="photo_map_no_location">Ninguna de estas fotos tiene ubicación</string>
+    <string name="map_filter_remove">%1$s. Toca para quitar este filtro del mapa</string>
+    <string name="map_filter_undo">Deshacer: %1$s</string>
+    <string name="map_filter_area">Zona del mapa</string>
+    <string name="my_location_title">Mi ubicación</string>
+    <string name="my_location_denied">Sin acceso a la ubicación, el mapa no puede mostrar dónde estás</string>
+    <string name="my_location_turned_off">La ubicación está desactivada en este dispositivo. Actívala para ver dónde estás</string>
+    <string name="my_location_waiting">Buscando tu ubicación…</string>
 </resources>

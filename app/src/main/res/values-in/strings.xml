@@ -21,14 +21,14 @@
  */
  -->
 <resources>
-  <string name="about_summary">Tentang \"A Photo Manager%1$s\"</string>
+  <string name="about_summary">Tentang \"SimplyPhoto%1$s\" oleh SimplyTools</string>
   <string name="area_menu_title">Menyaring Peta Daerah</string>
   <string name="background">Latar</string>
-  <string name="bookmark_delete_answer_format">Hapus markah buku %1$s.</string>
-  <string name="bookmark_delete_error_format">Tidak dapat menghapus markah buku %1$s.</string>
-  <string name="bookmark_delete_question">Hapus markah buku ini?</string>
+  <string name="bookmark_delete_answer_format">Album %1$s dihapus.</string>
+  <string name="bookmark_delete_error_format">Album %1$s tidak dapat dihapus.</string>
+  <string name="bookmark_delete_question">Hapus album ini?</string>
   <string name="bookmark_file_comment_format">Ini dihasilkan %3$s dengan %1$s\' versi %2$s\'. Untuk detailnya, kunjungi https://github.com/k3b/APhotoManager/wiki/intentapi#sql</string>
-  <string name="bookmark_save_as_menu_title">Simpan markah buku sebagai &#8230;</string>
+  <string name="bookmark_save_as_menu_title">Simpan album sebagai…</string>
   <string name="btn_change">Ubah</string>
   <string name="btn_pause">Jeda</string>
   <string name="copy_result_format">Menyalin file %1$d%2$d</string>
@@ -38,7 +38,7 @@
   <string name="delete_result_format">Menghapus berkas %1$d/%2$d</string>
   <string name="destination_copy">Tujuan salinan</string>
   <string name="destination_move">Pindah tujuan</string>
-  <string name="details_menu_title">Detail</string>
+  <string name="details_menu_title">Info</string>
   <string name="edit_chooser_title">Memilih foto editor</string>
   <string name="edit_err_editor_not_found">Editor foto tidak ditemukan</string>
   <string name="edit_menu_title">Sunting</string>
@@ -68,13 +68,12 @@
   <string name="lbl_date">Tanggal</string>
   <string name="lbl_latitude_short">Lat</string>
   <string name="lbl_longitude_short">Lon</string>
-  <string name="lbl_path">Path</string>
+  <string name="lbl_path">Lokasi file</string>
   <string name="lbl_with_no_geo">Dengan tidak ada info geo</string>
   <string name="mk_dir_default">berkas_baru</string>
   <string name="mk_dir_menu_title">Buat Folder</string>
   <string name="mk_err_failed_format">Tidak dapat membuat %1$s</string>
   <string name="mk_success_format">%1$s dibuat</string>
-  <string name="more_menu_title">Lainnya&#8230;</string>
   <string name="move_menu_title">Pindah</string>
   <string name="move_result_format">Menyalin file %1$d%2$d</string>
   <string name="osm_cright_title">Peta ubin © <a href="http://www.openstreetmap.org/copyright"> OpenStreetMap</a> kontributor</string>
@@ -83,42 +82,23 @@
   <string name="rename_result_format">Mengganti nama file %1$d%2$d</string>
   <string name="scanner_dir_question">Dimana memulai pemindaian?</string>
   <string name="scanner_err_busy">Tidak dapat memproses file foto sementara Android-s media scanner sibuk. Coba lagi nanti.</string>
-  <string name="scanner_menu_title">Media scanner</string>
+  <string name="scanner_menu_title">Pemindai media</string>
   <string name="scanner_update_result_format">Diperbarui %1$d Media Database item</string>
   <string name="selection_status_format">%1$d Dipilih</string>
   <string name="selection_none_hint">Memilih folder dengan gambar untuk mengaktifkan OK</string>
-  <string name="selected_only_menu_title">Terpilih saja</string>
-  <string name="selection_add_all_menu_title">Seleksi: Menambahkan semua terlihat</string>
-  <string name="selection_remove_menu_title">Seleksi: Menghapus semua terlihat</string>
-  <string name="settings_bookmark_dir_title">Folder markah buku</string>
   <string name="settings_group_debug_title">Diagnostik</string>
-  <string name="settings_debug_sql_summary">... yang mengandung dieksekusi SQL.</string>
-  <string name="settings_debug_view_item_summary">... yang mengandung gridview listview item.</string>
-  <string name="settings_debug_memory_title">Pemakaian memori LogCat</string>
-  <string name="settings_debug_meta_io">LogCat jpg/xmp metadata baca/tulis</string>
-  <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-  <string name="settings_debug_title">LogCat misc.</string>
-  <string name="settings_debug_summary">... yang mengandung pesan log lainnya.</string>
   <string name="settings_debug_clear_title">Bersihkan LogCat</string>
-  <string name="settings_debug_save_title">Menyimpan file LogCat</string>
-  <string name="settings_log_folder_title">Errorlog folder</string>
-  <string name="settings_image_hide_time_title">Auto Sembunyikan actionbar setelah millisecs</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_summary">Lihat foto dalam kualitas yang lebih baik awal (lambat, memerlukan lebih banyak memori)</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_title">Meningkatkan kualitas foto-lihat awal</string>
-  <string name="settings_image_slideshow_intervall_title">Interval slideshow dalam millisecs</string>
+  <string name="settings_image_hide_time_title">Sembunyikan bilah atas setelah (milidetik)</string>
+  <string name="settings_image_slideshow_intervall_title">Interval tayangan slide (milidetik)</string>
   <string name="settings_locale_title">Bahasa</string>
   <string name="settings_locale_os_language">Standar Sistem</string>
-  <string name="settings_map_selmarker_max_title">Max. sel-penanda dalam peta</string>
-  <string name="settings_geo_history_max_title">Mengatur geo sejarah count</string>
-  <string name="settings_geo_history_file_title">Set geo file history</string>
-  <string name="settings_multisel_clear_title">Pilihan ganda jelas setelah tindakan</string>
-  <string name="settings_multisel_clear_summary">Menyalin, memindahkan, mengubah nama, dll.</string>
+  <string name="settings_multisel_clear_title">Hapus pilihan setelah tindakan</string>
   <string name="settings_title">Pengaturan</string>
   <string name="share_err_not_found">Penyedia berbagi kirim tidak ditemukan</string>
   <string name="share_err_to_many">Terlalu banyak item yang dipilih untuk berbagi sekaligus</string>
   <string name="share_menu_title">Berbagi/Kirim</string>
   <string name="show_in_gallery_menu_title">Tampilkan di Galeri baru</string>
-  <string name="slideshow_menu_title">Slideshow</string>
+  <string name="slideshow_menu_title">Tayangan slide</string>
   <string name="sort_by_date">Tanggal</string>
   <string name="sort_by_folder">Folder</string>
   <string name="sort_by_name">Nama</string>
@@ -128,36 +108,20 @@
   <string name="sort_menu_title">Urutkan</string>
   <string name="update_result_format">File %1$d%2$d Diperbarui</string>
   <string name="zoom_to_fit_menu_title">Zoom agar sesuai</string>
-  <string name="settings_image_thumb_if_bigger_than_title">Tampilkan thumbnail untuk gambar besar</string>
-  <string name="settings_image_thumb_if_bigger_than_summary">Menunjukkan thumbnail di tampilan detail gambar jika gambar lebar atau tinggi lebih besar daripada nilai ini (piksel). Memori efisien, cepat, tapi rendah kualitas.</string>
-  <string name="settings_image_thumb_dir_title">Thumbnail folder</string>
-  <string name="settings_maps_forge_enable_tile">Penggunaan Mapsforge offline peta</string>
-  <string name="settings_maps_forge_enable_summary">... yang diunduh secara manual melalui pc</string>
-  <string name="settings_maps_forge_dir_title">Mapsforge offline Folder</string>
   <string name="show_photo">Tampilkan foto</string>
   <string name="fix_link_menu_title">Perbaikan duplikat</string>
   <string name="geo_picker_from_photo_title">Memilih Geo dari foto</string>
   <string name="geo_picker_from_map_title">Memilih Geo dari peta</string>
   <string name="folder_hide_images_menu_title">Sembunyikan gambar</string>
-  <string name="folder_hide_images_question_message_format">"Anda yakin?
-
-Apakah Anda ingin membuat semua file media (foto, video, audio) di bawah ini
-
-     %1$s
-
-tidak terlihat untuk database media, aplikasi galeri dan pemindai media?
-
-Anda bisa membatalkan persembunyian dengan menghubungi mediascanner dari menu galeri. "</string>
-  <string name="filter_path_hint">Bagian dari Folder atau nama file. % = Wildcard</string>
+  <string name="folder_hide_images_question_message_format">Anda yakin?\n\nJadikan semua file media (foto, video, audio) di\n\n    %1$s\n\ntidak terlihat oleh basis data media, aplikasi galeri, dan pemindai media?\n\nUntuk menampilkannya lagi, hapus file .nomedia di folder ini.</string>
   <string name="lbl_any">Cari</string>
-  <string name="filter_any_hint">Bagian dari tag, judul, deskripsi, atau Path</string>
   <string name="lbl_images_public">Gambar publik</string>
   <string name="lbl_images_private">Gambar pribadi</string>
   <string name="lbl_with_no_tags">Tanpa Tag</string>
   <string name="lbl_tags_include">+Tags</string>
   <string name="lbl_tags_exclude">-Tags</string>
   <string name="lbl_tag">Tag</string>
-  <string name="tags_activity_title">Tag Filter</string>
+  <string name="tags_activity_title">Filter tag</string>
   <string name="tags_search_hint">Ketik di sini untuk menyaring...</string>
   <string name="tags_search_no_matching_items_found">Tidak ada tag yang cocok ditemukan</string>
   <string name="tags_edit_menu_title">Mengatur Tag</string>
@@ -165,15 +129,11 @@ Anda bisa membatalkan persembunyian dengan menghubungi mediascanner dari menu ga
   <string name="tags_add_default">tag_baru</string>
   <string name="tags_delete_children_title">Menghapus anak</string>
   <string name="tags_update_photos">Perbarui Tag di foto terkena</string>
-  <string name="tags_hint">Panjang-Tap pada nama-tag membuka menu</string>
   <string name="tags_defaults">Kegiatan, Orang, Tempat, Tema, Proyek</string>
-  <string name="settings_media_update_strategy_title">Menulis perubahan</string>
   <string name="settings_media_update_strategy_jpg_xmp_create">jpg dan xmp (membuat jika tidak ditemukan)</string>
   <string name="settings_media_update_strategy_jpg_xmp_update">jpg (dan xmp jika ada)</string>
   <string name="settings_media_update_strategy_jpg">hanya file jpg</string>
   <string name="settings_media_update_strategy_xmp">hanya file Xmp</string>
-  <string name="settings_xmp_file_schema_title">Nama File lama Xmp Sidecar?</string>
-  <string name="settings_xmp_file_schema_summary">Panjang: file.jpg.xmp; Singkat: file.xmp</string>
   <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
   <string name="view_context_menu_title">Memuat konteks...</string>
   <!-- #87: edit-exif: image title, description, rating -->
@@ -185,7 +145,7 @@ Anda bisa membatalkan persembunyian dengan menghubungi mediascanner dari menu ga
   <string name="sort_by_rating">Rating</string>
   <string name="sort_by_modification">Modifikasi terakhir</string>
   <!-- #93: edit-exif: image title, description, rating -->
-  <string name="photo_autoprocessing_edit_menu_title">Mengedit foto Autoprocessing</string>
+  <string name="photo_autoprocessing_edit_menu_title">Edit detail banyak foto</string>
   <string name="lbl_file_name_pattern">Nama file pola</string>
   <string name="lbl_exif">Exif</string>
   <!-- i.e.
@@ -200,4 +160,128 @@ Anda bisa membatalkan persembunyian dengan menghubungi mediascanner dari menu ga
     <string name="dark_theme_title">Gelap</string>
     <string name="light_theme_title">Terang</string>
 
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">Tentang</string>
+    <string name="bookmark">Album</string>
+    <string name="details_name">Nama</string>
+    <string name="details_path">Lokasi file</string>
+    <string name="details_size">Ukuran</string>
+    <string name="details_modified">Diubah</string>
+    <string name="details_taken">Tanggal pengambilan</string>
+    <string name="details_dimensions">Dimensi</string>
+    <string name="details_camera">Kamera</string>
+    <string name="details_exposure">Waktu pencahayaan</string>
+    <string name="details_aperture">Bukaan</string>
+    <string name="details_focal_length">Panjang fokus</string>
+    <string name="details_location">Lokasi</string>
+    <string name="details_place">Tempat</string>
+    <string name="details_duration">Durasi</string>
+    <string name="details_bitrate">Laju bit</string>
+    <string name="details_frame_rate">Frame per detik</string>
+    <string name="details_container">Kontainer</string>
+    <string name="details_video_codec">Kompresi video</string>
+    <string name="details_audio_codec">Kompresi audio</string>
+    <string name="details_copied">Disalin: %1$s</string>
+    <string name="video_play">Putar video</string>
+    <string name="video_back">Mundur 10 detik</string>
+    <string name="video_forward">Maju 10 detik</string>
+    <string name="video_stop">Hentikan dan tutup video</string>
+    <string name="settings_show_videos_title">Tampilkan juga video</string>
+    <string name="settings_show_videos_summary">Tampilkan video di galeri dan putar di tampilan foto serta tayangan slide</string>
+    <string name="gallery_root_title">Semua folder</string>
+    <string name="show_in_new_menu_title">Tampilkan di…</string>
+    <string name="fast_scroll_no_location">Tanpa lokasi</string>
+    <string name="settings_grid_cell_spacing_title">Jarak antarfoto</string>
+    <string name="sort_by_file_size">Ukuran</string>
+    <string name="sort_by_width">Lebar</string>
+    <string name="lbl_image_visibility">Visibilitas</string>
+    <string name="menu_title_app_unpinnend">Lepas sematan aplikasi</string>
+    <string name="clear_menu_title">Bersihkan</string>
+    <string name="show_in_filemanager_menu_title">Buka di pengelola file</string>
+    <string name="searchbar_menu_title">Bilah pencarian</string>
+    <string name="date_picker_menu_title">Filter tanggal</string>
+    <string name="filter_menu_title_album">Edit album virtual</string>
+    <string name="backup_title">Cadangkan ke zip</string>
+    <string name="lbl_zip_out">Ke mana: file zip</string>
+    <string name="lbl_zip_name">File</string>
+    <string name="lbl_zip_dir">Folder</string>
+    <string name="lbl_zip_rel_path">Buat subfolder zip di bawah</string>
+    <string name="lbl_when">Kapan:</string>
+    <string name="load_db_menu_title">Muat (ulang) basis data media</string>
+    <string name="load_db_started">Membangun ulang basis data media…</string>
+    <string name="load_db_done">Basis data media dibangun ulang dalam %1$d detik</string>
+    <string name="histogram_menu_title">Histogram</string>
+    <string name="folder_commands_title">Perintah folder</string>
+    <string name="histogram_red_description">Merah</string>
+    <string name="histogram_green_description">Hijau</string>
+    <string name="histogram_blue_description">Biru</string>
+    <string name="histogram_luminance_description">Kecerahan</string>
+    <string name="settings_group_maintenance_title">Pemeliharaan</string>
+    <string name="settings_group_auto_tag_title">Tag otomatis</string>
+    <string name="settings_auto_tag_title">Kenali foto</string>
+    <string name="settings_auto_tag_summary">Menemukan hal seperti anjing, makanan, atau pantai di foto Anda agar bisa dicari (dalam bahasa Inggris: dog, food, beach). Hanya bekerja di ponsel. Mulai saat Anda membuka aplikasi; jika baterai lemah, menunggu pengisi daya. Foto dan tag Anda sendiri tidak diubah.</string>
+    <string name="auto_tag_progress_title">Mengenali foto</string>
+    <string name="settings_auto_tag_only_charging_title">Tag hanya saat mengisi daya</string>
+    <string name="settings_auto_tag_status_title">Kemajuan</string>
+    <string name="auto_tag_scanned">%1$d dari %2$d foto dipindai.</string>
+    <string name="auto_tag_complete">Semua sudah selesai.</string>
+    <string name="auto_tag_scanning">Memindai…</string>
+    <string name="auto_tag_continues_soon">Segera dilanjutkan.</string>
+    <string name="auto_tag_waits_for_charger">Berlanjut saat ponsel mengisi daya.</string>
+    <string name="auto_tag_waits_for_cooling">Berlanjut setelah ponsel dingin.</string>
+    <string name="auto_tag_blocked">Setelan baterai ponsel menghentikan aplikasi di latar belakang. Ketuk di sini, buka Baterai, lalu pilih penggunaan tanpa batasan.</string>
+    <string name="auto_tag_failed">Foto tidak dapat dikenali di ponsel ini.</string>
+    <string name="details_favorite">Favorit</string>
+    <string name="details_favorite_yes">Ya</string>
+    <string name="details_favorite_no">Tidak</string>
+    <string name="details_auto_tags">Dikenali</string>
+    <string name="long_task_channel">Kemajuan tugas yang lama</string>
+    <string name="long_task_move">Memindahkan foto</string>
+    <string name="long_task_copy">Menyalin foto</string>
+    <string name="long_task_delete">Menghapus foto</string>
+    <string name="long_task_update">Mengubah foto</string>
+    <string name="backup_done">Pencadangan selesai</string>
+    <string name="backup_failed">Pencadangan gagal atau dibatalkan</string>
+    <string name="settings_rebuild_media_db_title">Bangun ulang basis data media</string>
+    <string name="settings_rebuild_media_db_summary">Hanya perlu jika ada foto yang hilang atau salah. Galeri memperbarui dirinya sendiri.</string>
+    <string name="settings_rebuild_media_db_warning">Galeri memperbarui dirinya sendiri, jadi ini jarang diperlukan.\n\nSemua foto dan video dibaca lagi dari Android. Tag, rating, deskripsi, dan lokasi yang hanya disimpan aplikasi ini dapat terhapus.\n\nBangun ulang sekarang?</string>
+    <string name="settings_rebuild_media_db_confirm">Bangun ulang</string>
+    <string name="system_theme_title">Sistem</string>
+    <string name="about_database">Basis data aplikasi\nFoto: %1$d\nVideo: %2$d\nTotal: %3$d</string>
+    <string name="about_database_error">Basis data aplikasi tidak tersedia: %1$s</string>
+    <string name="storage_access_title">Akses ke file Anda</string>
+    <string name="storage_access_message">SimplyPhoto menata foto Anda sebagai file asli: mengganti nama, memindahkan, menyalin, menghapus, mencadangkan, dan mengedit detail. Mulai Android 11, ini hanya bisa dengan akses ke semua file.\n\nKetuk Pengaturan dan aktifkan untuk SimplyPhoto.</string>
+    <string name="storage_access_later">Nanti saja</string>
+    <string name="bar_share_label">Bagikan</string>
+    <string name="bar_map_label">Peta</string>
+    <string name="bar_favorites_label">Favorit</string>
+    <string name="bar_search_label">Cari</string>
+    <string name="search_hint">Misalnya: dog beach italy</string>
+    <string name="search_all_words">Cari semua kata</string>
+    <string name="search_history">Pencarian sebelumnya</string>
+    <string name="search_words_loading">Membaca kata-kata foto Anda…</string>
+    <string name="search_words_none">Tidak ada kata yang cocok di daftar. Anda tetap bisa mencarinya.</string>
+    <string name="bar_favorite_label">Fav./Tag</string>
+    <string name="star_empty">Tanpa tag</string>
+    <string name="star_lit">Favorit atau bertag</string>
+    <string name="favorite_added">Ditambahkan ke favorit</string>
+    <string name="favorite_removed">Dihapus dari favorit</string>
+    <string name="favorites_none">Tidak ada favorit di sini. Ketuk bintang pada foto untuk menambahkannya.</string>
+    <string name="favorites_button_off">Tampilkan favorit saja</string>
+    <string name="favorites_button_on">Hanya favorit yang ditampilkan. Tampilkan semua foto</string>
+    <string name="favorite_failed">Foto tidak dapat diubah</string>
+    <string name="sort_button_ascending">Urutkan: %1$s, naik</string>
+    <string name="sort_button_descending">Urutkan: %1$s, turun</string>
+    <string name="photo_map_title">Foto di peta</string>
+    <string name="photo_map_err_no_query">Peta tidak dapat dibuka: tidak ada foto untuk ditampilkan</string>
+    <string name="photo_map_search_hint">Kota, wilayah, atau negara</string>
+    <string name="photo_map_place_not_found">Tempat tidak ditemukan: %1$s</string>
+    <string name="photo_map_no_location">Tidak ada foto di sini yang memiliki lokasi</string>
+    <string name="map_filter_remove">%1$s. Ketuk untuk menghapus filter ini dari peta</string>
+    <string name="map_filter_undo">Urungkan: %1$s</string>
+    <string name="map_filter_area">Area peta</string>
+    <string name="my_location_title">Lokasi saya</string>
+    <string name="my_location_denied">Tanpa akses lokasi, peta tidak dapat menunjukkan posisi Anda</string>
+    <string name="my_location_turned_off">Lokasi dimatikan di perangkat ini. Aktifkan untuk melihat posisi Anda</string>
+    <string name="my_location_waiting">Mencari lokasi Anda…</string>
 </resources>

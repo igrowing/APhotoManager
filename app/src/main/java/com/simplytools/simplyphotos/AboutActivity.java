@@ -15,6 +15,7 @@ import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.Button;
@@ -39,7 +40,7 @@ public class AboutActivity extends LocalizedActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_about);
+        setContentViewWithWebView(R.layout.activity_about);
         setTitle(getString(R.string.about_summary, getString(R.string.version_postfix)));
 
         WebView webView = (WebView) findViewById(R.id.about_webview);
@@ -84,19 +85,14 @@ public class AboutActivity extends LocalizedActivity {
 
     /** the app database details that the "Details" menu item used to show */
     private String buildDatabaseText() {
-        StringBuilder result = new StringBuilder();
         try {
             long images = FotoSql.getCount(new QueryParameter().addWhere("media_type = 1"));
             long videos = FotoSql.getCount(new QueryParameter().addWhere("media_type = 3"));
             long total = FotoSql.getCount(new QueryParameter().addWhere("1 = 1"));
-            result.append(getString(R.string.about_database_header)).append('\n')
-                    .append("Photos: ").append(images).append('\n')
-                    .append("Videos: ").append(videos).append('\n')
-                    .append("Total: ").append(total);
+            return getString(R.string.about_database, images, videos, total);
         } catch (RuntimeException ex) {
-            result.append(getString(R.string.about_database_header)).append('\n')
-                    .append("not available: ").append(ex.getMessage());
+            Log.w(Global.LOG_CONTEXT, "cannot count the photos", ex);
+            return getString(R.string.about_database_error, ex.getMessage());
         }
-        return result.toString();
     }
 }

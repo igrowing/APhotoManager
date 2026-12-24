@@ -28,6 +28,7 @@ import android.database.sqlite.SQLiteStatement;
 import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
@@ -35,7 +36,11 @@ import android.util.Log;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.simplytools.simplyphotos.autotag.AutoTagDb;
 import com.simplytools.simplyphotos.lib.LibGlobal;
@@ -363,6 +368,10 @@ public class MediaDBRepository implements IMediaRepositoryApi {
             this.updated = updated;
         }
 
+        SyncResult plus(SyncResult other) {
+            return new SyncResult(removed + other.removed, added + other.added, updated + other.updated);
+        }
+
         public boolean hasChanges() {
             return (removed + added + updated) > 0;
         }
@@ -478,7 +487,11 @@ public class MediaDBRepository implements IMediaRepositoryApi {
         /** what a sync compares to find rows that changed; _id first */
         private static final String[] SYNC_KEY_COLUMNS = new String[]{
                 SQL_COL_PK, SQL_COL_LAST_MODIFIED, SQL_COL_PATH, SQL_COL_SIZE};
+        /** index into {@link #SYNC_KEY_COLUMNS} */
+        private static final int SYNC_KEY_PATH = 2;
         private static final int SYNC_CHUNK_SIZE = 500;
+        /** time for others to use the database between two steps of a sync */
+        private static final int SYNC_PAUSE_MILLIS = 10;
 
         /**
          * Indexes into {@link #USED_MEDIA_COLUMNS} that a sync copies into existing rows. Left out:
@@ -783,51 +796,92 @@ public class MediaDBRepository implements IMediaRepositoryApi {
          * <p>Updates keep the columns that only this app fills on android 10+ (tags, rating,
          * description, xmp date, gps): MediaStore returns nothing for them any more.</p>
          *
-         * @return what changed, or null if MediaStore could not be read and nothing was changed
+         * <p>Every {@link #SYNC_CHUNK_SIZE} rows are saved on their own, so the gallery can read in
+         * between. If a step fails, the steps before it stay, and the next sync does the rest.</p>
+         *
+         * @return what changed, or null if MediaStore could not be read or if already the first step
+         * failed: then nothing was changed
          */
         public static SyncResult syncMediaCopy(Context context, SQLiteDatabase db) {
             // without file access every file looks missing, and MediaStore shows only a part
             if (!StorageAccess.isGranted(context)) return null;
 
-            List<Long> removed = new ArrayList<>();
-            List<Long> added = new ArrayList<>();
-            List<Long> changed = new ArrayList<>();
-            if (!findDifferences(context, db, removed, added, changed)) return null;
+            Differences differences = findDifferences(context, db);
+            if (differences == null) return null;
 
-            int addedCount = 0;
-            int updatedCount = 0;
-            db.beginTransaction();
+            final List<Long> none = Collections.emptyList();
+            SyncResult result = new SyncResult(0, 0, 0);
+            boolean failed = false;
             try {
-                for (List<Long> chunk : chunks(removed)) {
-                    String whereIds = SQL_COL_PK + " in (" + ListUtils.toString(",", chunk) + ")";
-                    AppOwnedColumns.remember(db, whereIds);
-                    db.delete(table, whereIds, null);
+                for (List<Long> chunk : chunks(differences.removed)) {
+                    result = result.plus(saveSyncStep(context, db, chunk, none, none));
                 }
-                for (List<Long> chunk : chunks(added)) {
-                    addedCount += copyRows(context, db, chunk, false);
+                for (List<Long> chunk : chunks(differences.added)) {
+                    result = result.plus(saveSyncStep(context, db, differences.getReplacedBy(chunk), chunk, none));
                 }
-                for (List<Long> chunk : chunks(changed)) {
-                    updatedCount += copyRows(context, db, chunk, true);
+                for (List<Long> chunk : chunks(differences.changed)) {
+                    result = result.plus(saveSyncStep(context, db, none, none, chunk));
                 }
-                db.setTransactionSuccessful();
             } catch (RuntimeException ex) {
-                Log.e(LOG_TAG, "syncMediaCopy failed, local copy left unchanged", ex);
-                return null;
-            } finally {
-                db.endTransaction();
+                failed = true;
+                Log.e(LOG_TAG, "syncMediaCopy failed, saved so far: " + result, ex);
             }
 
-            SyncResult result = new SyncResult(removed.size(), addedCount, updatedCount);
             if (result.hasChanges()) {
                 markChanged("syncMediaCopy");
                 Log.i(LOG_TAG, "syncMediaCopy: " + result);
+            } else if (failed) {
+                return null;
             }
             return result;
         }
 
-        /** @return false if MediaStore could not be read or looks wrongly empty */
-        private static boolean findDifferences(Context context, SQLiteDatabase db,
-                                               List<Long> removed, List<Long> added, List<Long> changed) {
+        /** Saves all of these rows or, if it throws, none of them. */
+        private static SyncResult saveSyncStep(Context context, SQLiteDatabase db, List<Long> removed,
+                                               List<Long> added, List<Long> changed) {
+            SyncResult result;
+            db.beginTransaction();
+            try {
+                if (!removed.isEmpty()) {
+                    String whereIds = SQL_COL_PK + " in (" + ListUtils.toString(",", removed) + ")";
+                    AppOwnedColumns.remember(db, whereIds);
+                    db.delete(table, whereIds, null);
+                }
+                int addedCount = added.isEmpty() ? 0 : copyRows(context, db, added, false);
+                int updatedCount = changed.isEmpty() ? 0 : copyRows(context, db, changed, true);
+                db.setTransactionSuccessful();
+                result = new SyncResult(removed.size(), addedCount, updatedCount);
+            } finally {
+                db.endTransaction();
+            }
+            SystemClock.sleep(SYNC_PAUSE_MILLIS);
+            return result;
+        }
+
+        /** the ids of the rows that differ between MediaStore and the local copy */
+        private static final class Differences {
+            /** without the {@link #replaced} ones */
+            final List<Long> removed = new ArrayList<>();
+            final List<Long> added = new ArrayList<>();
+            final List<Long> changed = new ArrayList<>();
+            /**
+             * added id to removed id of the same path: an edited photo that got a new id. Both are
+             * saved in one step, or its tags would be lost if the app ended in between.
+             */
+            final Map<Long, Long> replaced = new HashMap<>();
+
+            List<Long> getReplacedBy(List<Long> addedIds) {
+                List<Long> result = new ArrayList<>();
+                for (Long id : addedIds) {
+                    Long old = replaced.get(id);
+                    if (old != null) result.add(old);
+                }
+                return result;
+            }
+        }
+
+        /** @return null if MediaStore could not be read or looks wrongly empty */
+        private static Differences findDifferences(Context context, SQLiteDatabase db) {
             QueryParameter sourceKeys = new QueryParameter()
                     .addColumn(SYNC_KEY_COLUMNS)
                     .addFrom(SQL_TABLE_EXTERNAL_CONTENT_URI_FILE_NAME)
@@ -837,7 +891,7 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                     "syncMediaCopy-keys", context, sourceKeys, null, null);
             if (source == null) {
                 Log.w(LOG_TAG, "syncMediaCopy: MediaStore query failed, local copy left unchanged");
-                return false;
+                return null;
             }
             Cursor local = null;
             try {
@@ -845,8 +899,12 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 if ((source.getCount() == 0) && (local.getCount() > 0)) {
                     // no access or a volume that is not ready: never take that as "all deleted"
                     Log.w(LOG_TAG, "syncMediaCopy: MediaStore returned nothing, local copy left unchanged");
-                    return false;
+                    return null;
                 }
+
+                Differences result = new Differences();
+                Map<Long, String> removedPaths = new LinkedHashMap<>();
+                Map<String, Long> addedByPath = new HashMap<>();
 
                 boolean hasSource = source.moveToNext();
                 boolean hasLocal = local.moveToNext();
@@ -854,18 +912,27 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                     long sourceId = hasSource ? source.getLong(0) : Long.MAX_VALUE;
                     long localId = hasLocal ? local.getLong(0) : Long.MAX_VALUE;
                     if (sourceId < localId) {
-                        added.add(sourceId);
+                        result.added.add(sourceId);
+                        addedByPath.put(source.getString(SYNC_KEY_PATH), sourceId);
                         hasSource = source.moveToNext();
                     } else if (localId < sourceId) {
-                        removed.add(localId);
+                        removedPaths.put(localId, local.getString(SYNC_KEY_PATH));
                         hasLocal = local.moveToNext();
                     } else {
-                        if (!haveSameKeys(source, local)) changed.add(sourceId);
+                        if (!haveSameKeys(source, local)) result.changed.add(sourceId);
                         hasSource = source.moveToNext();
                         hasLocal = local.moveToNext();
                     }
                 }
-                return true;
+                for (Map.Entry<Long, String> old : removedPaths.entrySet()) {
+                    Long newId = (old.getValue() == null) ? null : addedByPath.remove(old.getValue());
+                    if (newId == null) {
+                        result.removed.add(old.getKey());
+                    } else {
+                        result.replaced.put(newId, old.getKey());
+                    }
+                }
+                return result;
             } finally {
                 source.close();
                 if (local != null) local.close();

@@ -20,56 +20,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-<h1>A Photo Manager</h1>mit &#39;A Photo Map&#39; und &#39;AndroFotoFinder&#39;
-  <br />
-<!-- this will also become translation 'short_description.txt' in fdroid -->
-<h2>
-Verwalte lokale Photos: Suchen/Kopieren/Exif bearbeiten/Gallerie/Landkarte.
-</h2>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Ihre Fotos. Ihr Telefon. Sonst niemand.</h2>
+<p>SimplyPhoto bringt die Freude an Ihrer Fotosammlung zurück: Finden Sie jeden Moment in Sekunden, erleben Sie Ihre Reisen auf der Karte neu und halten Sie alles in Ordnung. Kein Konto, keine Werbung, kein Tracking.</p>
 
-<!-- this (without the links) will also become translation 'full_description.txt' in fdroid and part of github-wiki -->
-
-Merkmale:
-
+<h3>Mit einem Wort gefunden</h3>
 <ul>
-     <li> <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>
-		Schnelle Suche</a> per
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		Tags(Suchbegriffe)</a>,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>
-		Datei(unter)ordner</a>, Datum,
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		Geo-Daten</a>, Titel, Bewertung, ...
-</li><li>Anzeige in
-		<a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>
-		Gallerie</a> oder
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		Landkarte</a> (Openstreetmap)
-</li><li><a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>
-		Photoansicht</a> mit stufenloser Vergrößerung (Zoom), links/rechts wischen für nächstes/vorheriges Bild.
-</li><li>Eingebaute Dateiverwaltung für Bilder: Suchen, Sorieren, Kopieren, Löschen, Teilen/Senden, ... .
-</li><li><a href='https://github.com/k3b/AndroFotoFinder/wiki/Exif-Edit'>
-		Exif-Daten bearbeiten</a>: Datum, Titel, Beschreibung,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		Tags(Suchbegriffe)</a>,
-		Geo, Bewerung, ....
-</li><li>Optional <a href='https://github.com/k3b/AndroFotoFinder/wiki/AutoProcessing>autoprocessing</a>: Photos können beim Kopieren/Verschieben automatisch umbenannt und mit Tags, Geo, Title, ... versehen werden.
-</li><li>Bilder als "Privat" markieren und so für andere Bild programme unsichtbar machen.
-</li><li>Im <a href='https://github.com/k3b/APhotoManager/wiki/AppPinning>geschützen/fixieren Modus</a> sind potentiell gefährliche Aktionen (Kopieren, Löschen, Verschieben, Bildauswahl ändern, ...) nicht möglich. So kann das Gerät gefahrlos einem dritten übergeben werden.
-</li><li>Verwaltet große Bildersammlungen (15000+ Bilder in 1000+ Ordnern)
-</li><li>Funktioniert auch ohne vorherigem Media-Scan (Android native media content-provider).
-</li><li>Erweiterter Media-Scanner für Bilder: Exif, IPTC, XMP.
-</li></ul>
+<li><b>Suche</b>: Geben Sie „dog beach italy“ ein und sehen Sie die Fotos, auf die alle Wörter passen: Ihre Tags, Dinge im Bild, Orte, Ordner- und Dateinamen.</li>
+<li><b>Automatische Tags</b> erkennen, was auf Ihren Fotos ist, direkt auf dem Telefon (ab Android 7, auf Englisch).</li>
+<li><b>Favoriten</b>: Tippen Sie auf den Stern. Halten Sie ihn gedrückt, um eigene Tags zu vergeben.</li>
+<li><b>Filtern</b> Sie nach Ordner, Datum, Tag, Bewertung oder Gebiet und speichern Sie das Ergebnis als virtuelles Album.</li>
+</ul>
 
-Android Berechtigungen: :
-
+<h3>So, wie Sie es mögen</h3>
 <ul>
-     <li>INTERNET: Download Landkarten von Openstreetmap.
-</li><li>ACCESS_NETWORK_STATE und ACCESS_WIFI_STATE: Feststellen ob wifi/internet verfügbar ist für Landkarten download.
-</li><li>WRITE_EXTERNAL_STORAGE Zwichenspeichern von Landkarten und Dateioperationen mit Bildern.
-</li><li>READ_LOGS Speichere Programmabsturz-Infos in lokaler Textdatei.
-</li></ul>
-  <br />
-  "]]></string>
+<li><b>Galerie</b>: Mit zwei Fingern von einem großen Foto bis zu zehn in einer Reihe, und mit der Bildlaufleiste im Flug durch die Jahre.</li>
+<li><b>Karte</b>: Sehen Sie, wo Ihre Fotos entstanden sind, öffnen Sie sie mit einem Tipp auf die Nadel und springen Sie per Name zu Ort, Region oder Land.</li>
+<li><b>Vollbild</b>: wischen, zoomen, Diashow starten, Videos abspielen oder das Histogramm prüfen.</li>
+<li><b>Hell oder dunkel</b>: Wählen Sie ein Design oder lassen Sie die App dem Telefon folgen.</li>
+</ul>
+
+<h3>Alles in Ordnung</h3>
+<ul>
+<li><b>Organisieren</b>: kopieren, verschieben, umbenennen, löschen und teilen, ein Foto oder Hunderte auf einmal.</li>
+<li><b>Details bearbeiten</b>: Datum, Titel, Beschreibung, Tags, Bewertung und Position. Sie werden mit dem Foto gespeichert, also können auch andere Apps sie lesen.</li>
+<li><b>Ordnerregeln</b> benennen und taggen Fotos für Sie, wenn Sie sie in einen Ordner kopieren oder verschieben.</li>
+<li><b>Datensicherung als Zip</b> speichert Ihre Fotos mit allen Details, und beim nächsten Mal nur, was neu ist.</li>
+</ul>
+
+<h3>Privat von Anfang an</h3>
+<ul>
+<li>Ihre Fotos und alles, was die App über sie erfährt, bleiben auf Ihrem Telefon. Die App geht nur online, um Kartenbilder von OpenStreetMap zu laden.</li>
+<li>Markieren Sie Fotos als privat, um sie vor anderen Galerie-Apps zu verbergen.</li>
+<li>Sie geben Ihr Telefon aus der Hand? Fixieren Sie die App in Android, dann sind Bearbeiten, Löschen und Einstellungen gesperrt.</li>
+</ul>
+<hr />
+<h3>Warum die App um Berechtigungen bittet</h3>
+<ul>
+<li><b>Dateien, Fotos und Videos</b>: um Ihre Sammlung zu zeigen und zu ordnen.</li>
+<li><b>Standort</b>: nur für die Schaltfläche „Mein Standort“ auf der Karte. Die App funktioniert auch ohne.</li>
+<li><b>Benachrichtigungen</b>: um den Fortschritt der automatischen Tags zu zeigen.</li>
+<li><b>Internet und Netzwerkstatus</b>: um Kartenbilder zu laden.</li>
+<li><b>Ausführung im Hintergrund</b>: um die automatischen Tags fertigzustellen, auch nach einem Neustart des Telefons.</li>
+<li><b>Protokolle</b>: um einen Bericht auf Ihrem Telefon zu speichern, falls die App abstürzt.</li>
+</ul>
+"]]></string>
 </resources>

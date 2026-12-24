@@ -28,6 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
+        android:paddingEnd="8dp"
         android:orientation="horizontal">
 
         <include layout="@layout/histogram_channels" />

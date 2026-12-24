@@ -41,6 +41,7 @@ import com.simplytools.simplyphotos.android.util.DBUtils;
  * handle. The content follows the current sort order.
  */
 public class FastScrollLabel {
+    /** not thread safe: only for {@link #day} */
     private static final SimpleDateFormat DATE = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
     /** rounded coordinates -> place name ("" when there is none), so a drag does not geocode twice */
@@ -85,13 +86,19 @@ public class FastScrollLabel {
                 // MediaStore keeps date_modified in seconds
                 long modified = DBUtils.getLong(cursor, FotoSql.SQL_COL_LAST_MODIFIED, 0);
                 if (modified <= 0) return "";
-                return DATE.format(new Date(modified * 1000L));
+                return day(modified * 1000L);
             }
             default: {
                 long taken = DBUtils.getLong(cursor, FotoSql.SQL_COL_DATE_TAKEN, 0);
                 if (taken <= 0) return "";
-                return DATE.format(new Date(taken));
+                return day(taken);
             }
+        }
+    }
+
+    private static String day(long millis) {
+        synchronized (DATE) {
+            return DATE.format(new Date(millis));
         }
     }
 

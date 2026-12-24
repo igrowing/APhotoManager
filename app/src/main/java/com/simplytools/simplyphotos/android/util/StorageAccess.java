@@ -26,6 +26,8 @@ import android.provider.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.simplytools.simplyphotos.R;
+
 /**
  * Central place for "can this app see the user's photos on shared storage?"
  * <p>
@@ -171,18 +173,15 @@ public final class StorageAccess {
     /** explains why the app needs "All files access" and opens the system settings screen. */
     public static void showAllFilesAccessDialog(final Activity activity) {
         new AlertDialog.Builder(activity)
-                .setTitle("Storage access needed")
-                .setMessage("APhotoManager manages photos as real files (rename, move, copy, delete, "
-                        + "backup, exif edit). Android 11 and newer only allow this with the "
-                        + "\"All files access\" permission.\n\n"
-                        + "Tap Settings and enable \"Allow management of all files\" for this app.")
-                .setPositiveButton("Settings", new DialogInterface.OnClickListener() {
+                .setTitle(R.string.storage_access_title)
+                .setMessage(R.string.storage_access_message)
+                .setPositiveButton(R.string.settings_title, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         openAllFilesAccessSettings(activity);
                     }
                 })
-                .setNegativeButton("Not now", null)
+                .setNegativeButton(R.string.storage_access_later, null)
                 .show();
     }
 

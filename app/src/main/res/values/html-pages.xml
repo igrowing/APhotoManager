@@ -61,5 +61,15 @@ load map images from OpenStreetMap.</li>
 <li>Mark photos as private to hide them from other gallery apps.</li>
 <li>Handing over your phone? Pin the app in Android, and editing, deleting and settings are out of reach.</li>
 </ul>
+<hr />
+<h3>Why the app asks for permissions</h3>
+<ul>
+<li><b>Files, photos and videos</b>: to show and organize your collection.</li>
+<li><b>Location</b>: only for the \u201cMy location\u201d button on the map. The app works without it.</li>
+<li><b>Notifications</b>: to show the progress of the auto-tagging.</li>
+<li><b>Internet and network state</b>: to load map images.</li>
+<li><b>Running in the background</b>: to finish the auto-tagging, also after a restart of the phone.</li>
+<li><b>Logs</b>: to save a report on your phone if the app crashes.</li>
+</ul>
 "]]></string>
 </resources>

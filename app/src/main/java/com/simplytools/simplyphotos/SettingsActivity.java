@@ -245,6 +245,7 @@ public class SettingsActivity extends PreferenceActivity {
     protected void onCreate(final Bundle savedInstanceState) {
         LocalizedActivity.fixThemeAndLocale(this);    // #21: Support to change locale at runtime
         super.onCreate(savedInstanceState);
+        LocalizedActivity.fixTitle(this);
 
         if (Global.debugEnabled) {
             // todo create junit integration tests with arabic locale from this.

@@ -20,27 +20,50 @@
  */
  -->
 <resources>
-  <string name="about_content_about"><![CDATA["
-    <p>Gerenciar fotos locais: Localizar/Copiar/Editar-Exif e mostrar na Galeria ou Mapa. ​​Recursos:</p>
-    <ul>
-      <li>Rápido encontrar fotos por tags (palavras-chave), (sub) pasta, data, geo, título,...</li>
-      <li>Exibir resultado em  galeria ou mapa geográfico a partir do openstreetmap.</li>
-      <li>Recursos de exibição de detalhes ampliando, deslizando para a imagem seguinte/anterior.</li>
-      <li>Gerenciador de arquivos Buildin para fotos: localizar, classificar, visualizar, copiar, excluir, enviar,...</li>
-      <li>Editar metadados exif: data,  título, descrição, tags (palavras-chave), geo, classificação,...</li>
-      <li>Autoprocessamento baseado em regras de pasta opcional: As fotos são automaticamente renomeadas e recebem tags, geo, title, ... quando você copia/move-as</li>
-      <li>Marcar imagens como  "PRIVADO" para ocultá-los de outros aplicativos da Galeria e seletores de imagens.</li>
-      <li>No "Modo Protegido/Fixado", comandos de aplicativos potencialmente perigosos, como editar/copiar/excluir/compartilhar/configurações/ "alterar seleção de imagem", são desativados para que você possa  entregar seu telefone para outra pessoa</li>
-      <li>Pode manipular grandes coleções de imagens (mais de 20000 imagens em mais de 1.000 pastas).</li>
-      <li>Usa o provedor de conteúdo de imagem do Android.</li>
-      <li>Scanner de mídia de foto estendida para Exif, IPTC, XMP</li>
-    </ul>
-    <p>Exigido Android Permissões:</p>
-    <ul>
-      <li>INTERNET: para baixar dados do mapa do Open Streetmap Server</li>
-      <li>ACCESS_NETWORK_STATE e ACCESS_WIFI_STATE: para descobrir se wifi / internet está online para iniciar o download geodata</li>
-      <li>WRITE_EXTERNAL_STORAGE para cache baixado do mapa  dados no sistema de arquivos local e para fazer operações de arquivo com as fotos</li>
-      <li>READ_LOGS para ler e salvar registros de falhas em potencial em um arquivo de texto.  .</li>
-    </ul>
-  "]]></string>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Suas fotos. Seu celular. Mais ninguém.</h2>
+<p>O SimplyPhoto traz de volta a alegria da sua coleção de fotos: encontre qualquer momento em segundos, reviva suas viagens em um mapa e mantenha tudo em ordem. Sem conta, sem anúncios, sem rastreamento.</p>
+
+<h3>Encontre com uma palavra</h3>
+<ul>
+<li><b>Busque</b> “dog beach italy” e veja as fotos que correspondem a todas as palavras: suas tags, coisas na imagem, lugares, nomes de pastas e arquivos.</li>
+<li><b>As tags automáticas</b> reconhecem o que há nas suas fotos, direto no celular (Android 7 ou mais recente, em inglês).</li>
+<li><b>Favoritas</b>: toque na estrela. Segure-a para dar suas próprias tags à foto.</li>
+<li><b>Filtre</b> por pasta, data, tag, avaliação ou área e salve o resultado como álbum virtual.</li>
+</ul>
+
+<h3>Veja do seu jeito</h3>
+<ul>
+<li><b>Galeria</b>: faça o gesto de pinça para ir de uma foto grande a dez por linha e atravesse os anos com a barra de rolagem.</li>
+<li><b>Mapa</b>: veja onde suas fotos foram tiradas, toque em um marcador para abri-las e vá a uma cidade, região ou país pelo nome.</li>
+<li><b>Tela cheia</b>: deslize, amplie, inicie uma apresentação, reproduza vídeos ou confira o histograma.</li>
+<li><b>Claro ou escuro</b>: escolha um tema ou deixe o app seguir o celular.</li>
+</ul>
+
+<h3>Mantenha em ordem</h3>
+<ul>
+<li><b>Organize</b>: copie, mova, renomeie, exclua e compartilhe, uma foto ou centenas de uma vez.</li>
+<li><b>Edite os detalhes</b>: data, título, descrição, tags, avaliação e posição. Eles são salvos com a foto, então outros apps também podem lê-los.</li>
+<li><b>As regras de pasta</b> dão nome e tags às fotos quando você as copia ou move para uma pasta.</li>
+<li><b>O backup em zip</b> salva suas fotos com todos os detalhes e, da próxima vez, só o que é novo.</li>
+</ul>
+
+<h3>Privado por natureza</h3>
+<ul>
+<li>Suas fotos, e tudo o que o app aprende sobre elas, ficam no seu celular. O app só se conecta para carregar imagens de mapa do OpenStreetMap.</li>
+<li>Marque fotos como privadas para escondê-las de outros apps de galeria.</li>
+<li>Vai emprestar o celular? Fixe o app no Android: edição, exclusão e configurações ficam fora de alcance.</li>
+</ul>
+<hr />
+<h3>Por que o app pede permissões</h3>
+<ul>
+<li><b>Arquivos, fotos e vídeos</b>: para mostrar e organizar sua coleção.</li>
+<li><b>Localização</b>: só para o botão “Minha localização” no mapa. O app funciona sem ela.</li>
+<li><b>Notificações</b>: para mostrar o progresso das tags automáticas.</li>
+<li><b>Internet e estado da rede</b>: para carregar imagens de mapa.</li>
+<li><b>Execução em segundo plano</b>: para terminar as tags automáticas, também depois de reiniciar o celular.</li>
+<li><b>Registros</b>: para salvar um relatório no celular se o app falhar.</li>
+</ul>
+"]]></string>
 </resources>

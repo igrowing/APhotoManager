@@ -1,18 +1,41 @@
-Fonctionnalités :
+Vos photos. Votre téléphone. Personne d'autre.
 
-* Trouvez rapidement vos photos par tag(mot-clé), (sous-)dossier, date, géolocalisation, titre...
-* Affichez les résultats dans la Galerie ou une carte géographique d'OpenStreetMap.
-* Les fonctions d'affichage permettent de zoomer, de glisser pour afficher l'image suivante / précédente.
-* Gestionnaire de fichiers intégré pour les photos: trouver, trier, afficher, copier, supprimer, envoyer...
-* Éditez les métadonnées exif : date, titre, description, tag(mot-clé), géolocalisation, évaluation...
-* Peut manipuler de grandes collections d'images (+ de 20000 images dans + de 1000 dossiers).
-* Utilise le fournisseur de contenu d'image d'Android. Aucun scan d'image initial nécessaire.
-* Scan étendu d'images pour les formats Exif, IPTC, XMP
+SimplyPhoto vous rend le plaisir de votre collection de photos : retrouvez chaque instant en quelques secondes, revivez vos voyages sur une carte et gardez tout en ordre. Sans compte, sans publicité, sans pistage.
 
-Permissions Android nécessaires:
+Trouver en un mot:
 
-* INTERNET : pour télécharger les données cartographiques à partir du serveur OpenStreetMap
-* ACCESS_NETWORK_STATE et ACCESS_WIFI_STATE : pour savoir si le Wi-Fi/internet est activé pour commencer à télécharger des géodonnées
-* WRITE_EXTERNAL_STORAGE : pour mettre en cache les données cartographiques téléchargées dans le système de fichiers local et pour faire des opérations de fichiers avec les photos
-* READ_LOGS : pour lire et enregistrer des journaux de plantage potentiels dans un fichier texte.
-.
+* Recherche : tapez « dog beach italy » et voyez les photos qui correspondent à tous les mots : vos tags, les choses dans l'image, les lieux, les noms de dossiers et de fichiers.
+* Les tags automatiques reconnaissent ce qu'il y a sur vos photos, directement sur le téléphone (Android 7 ou plus récent, en anglais).
+* Favoris : touchez l'étoile. Maintenez-la pour donner vos propres tags à la photo.
+* Filtrez par dossier, date, tag, évaluation ou zone et enregistrez le résultat comme album virtuel.
+
+Voir à votre façon:
+
+* Galerie : pincez pour passer d'une grande photo à dix par ligne, et traversez les années avec la barre de défilement.
+* Carte : voyez où vos photos ont été prises, touchez une épingle pour les ouvrir et allez à une ville, une région ou un pays par son nom.
+* Plein écran : balayez, zoomez, lancez un diaporama, lisez des vidéos ou consultez l'histogramme.
+* Clair ou sombre : choisissez un thème ou laissez l'appli suivre votre téléphone.
+
+Garder tout en ordre:
+
+* Organiser : copiez, déplacez, renommez, supprimez et partagez, une photo ou des centaines à la fois.
+* Modifier les détails : date, titre, description, tags, évaluation et position. Ils sont enregistrés avec la photo, donc lisibles aussi par d'autres applis.
+* Les règles de dossier nomment et taguent les photos pour vous quand vous les copiez ou déplacez dans un dossier.
+* La sauvegarde en zip conserve vos photos avec tous leurs détails et, la fois suivante, seulement les nouveautés.
+
+Privé par conception:
+
+* Vos photos, et tout ce que l'appli apprend sur elles, restent sur votre téléphone. L'appli ne va en ligne que pour charger les images de carte d'OpenStreetMap.
+* Marquez des photos comme privées pour les cacher aux autres applis de galerie.
+* Vous prêtez votre téléphone ? Épinglez l'appli dans Android : modification, suppression et paramètres sont hors de portée.
+
+Pourquoi l'appli demande des autorisations:
+
+* Fichiers, photos et vidéos : pour afficher et organiser votre collection.
+* Position : seulement pour le bouton « Ma position » de la carte. L'appli fonctionne sans.
+* Notifications : pour montrer la progression des tags automatiques.
+* Internet et état du réseau : pour charger les images de carte.
+* Exécution en arrière-plan : pour terminer les tags automatiques, même après un redémarrage du téléphone.
+* Journaux : pour enregistrer un rapport sur votre téléphone si l'appli plante.
+
+SimplyPhoto est libre et open source (GPL v3 ou ultérieure), basé sur A Photo Manager de k3b.

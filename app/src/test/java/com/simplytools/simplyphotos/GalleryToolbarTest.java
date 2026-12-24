@@ -26,8 +26,10 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 import com.simplytools.simplyphotos.imagedetail.ImageDetailActivityViewPager;
+import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.locationmap.PhotoMapActivity;
 import com.simplytools.simplyphotos.queries.DatabaseHelper;
+import com.simplytools.simplyphotos.queries.FotoSql;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -86,6 +88,31 @@ public class GalleryToolbarTest {
         assertEquals(titleBefore, gallery.getTitle().toString());
         gallery.onBackPressed();
         assertTrue("without a search back leaves the gallery", gallery.isFinishing());
+    }
+
+    /** "Search all words" searches all photos, whatever the gallery shows */
+    @Test
+    public void searchIgnoresFilterAndFavorites_untilBack() {
+        QueryParameter filter = new QueryParameter(FotoSql.queryDetail).addWhere("_id > 4711");
+        FotoGalleryActivity gallery = Robolectric.buildActivity(FotoGalleryActivity.class,
+                new Intent().putExtra(Common.EXTRA_QUERY, filter.toReParseableString())).setup().get();
+        gallery.findViewById(R.id.bar_favorites).performClick();
+        String before = shownQuery(gallery);
+        assertTrue(before, before.contains("4711") && before.contains("favorite"));
+
+        searchFor(gallery, "dog");
+        String search = shownQuery(gallery);
+        assertTrue(search, search.contains("%dog%"));
+        assertFalse(search, search.contains("4711") || search.contains("favorite"));
+
+        gallery.onBackPressed();
+        assertEquals(before, shownQuery(gallery));
+    }
+
+    /** @return the query of the photos in the gallery: the map gets the same */
+    private static String shownQuery(FotoGalleryActivity gallery) {
+        gallery.findViewById(R.id.bar_map).performClick();
+        return Shadows.shadowOf(gallery).getNextStartedActivity().getStringExtra(Common.EXTRA_QUERY);
     }
 
     @Test

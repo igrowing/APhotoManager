@@ -21,16 +21,16 @@
  */
  -->
 <resources>
-  <string name="about_summary">عن \"A Photo Manager%1$s\"</string>
+  <string name="about_summary">حول \"SimplyPhoto%1$s\" من SimplyTools</string>
   <string name="area_menu_title">مرشح الخريطة</string>
   <string name="background">الخلفية</string>
-  <string name="bookmark">الألبوم</string>
-  <string name="bookmark_delete_answer_format">علامة مرجعية تمت إزالتها %1$s.</string>
-  <string name="bookmark_delete_error_format">لا يمكن إزالة العلامة المرجعية %s$1.</string>
-  <string name="bookmark_delete_question">هل تريد إزالة هذه العلامة المرجعية؟</string>
+  <string name="bookmark">ألبوم</string>
+  <string name="bookmark_delete_answer_format">تم حذف الألبوم %1$s.</string>
+  <string name="bookmark_delete_error_format">لا يمكن حذف الألبوم %1$s.</string>
+  <string name="bookmark_delete_question">هل تريد حذف هذا الألبوم؟</string>
   <string name="bookmark_file_comment_format">تم توليده في %3$s بـ %1$s إصدار %2$s شاهد
 https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التفاصيل</string>
-  <string name="bookmark_save_as_menu_title">حفظ العلامة المرجعية كـ &#8230;</string>
+  <string name="bookmark_save_as_menu_title">حفظ الألبوم باسم…</string>
   <string name="btn_change">تغيير</string>
   <string name="btn_pause">ايقاف مؤقت</string>
   <string name="copy_result_format">تم نسخ %1$d من %2$d ملفات</string>
@@ -43,7 +43,7 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="delete_result_format">إزالة %1$d من %2$d ملفات</string>
   <string name="destination_copy">نسخ المكان المقصود</string>
   <string name="destination_move">تحريك المكان المقصود</string>
-  <string name="details_menu_title">التفاصيل</string>
+  <string name="details_menu_title">معلومات</string>
   <string name="edit_chooser_title">اختيار محرر الصور</string>
   <string name="edit_err_editor_not_found">لم نجد محرر الصور</string>
   <string name="edit_menu_title">تحرير</string>
@@ -55,7 +55,7 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="filter_menu_title">المرشح</string>
   <string name="folder_dialog_title_format">اختيار %1$s</string>
   <string name="folder_err_load_failed_format">فشل تحميل الملف %1$s</string>
-  <string name="folder_menu_title">مرشح الملف</string>
+  <string name="folder_menu_title">فلتر المجلد</string>
   <string name="gallery_title">الصور</string>
   <string name="geo_show_menu_title">اظهر في الخريطة</string>
   <string name="geo_show_as_menu_title">عرض في تطبيق خرائط خارجي</string>
@@ -81,7 +81,6 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="mk_dir_menu_title">إنشاء مجلد</string>
   <string name="mk_err_failed_format">لا يمكن إنشاء %1$s</string>
   <string name="mk_success_format">تم إنشاء %1$s</string>
-  <string name="more_menu_title">المزيد &#8230;</string>
   <string name="move_menu_title">تحريك</string>
   <string name="move_result_format">تحريك ملفات %1$d من %2$d</string>
   <string name="osm_cright_title">ملفات خريطة © المساهمين <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a></string>
@@ -94,31 +93,13 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="scanner_update_result_format">تم تحديث عناصر قاعدة بيانات الوسائط %1$d</string>
   <string name="selection_status_format">تم اختيار %1$d</string>
   <string name="selection_none_hint">تم اختيار مجلد الصور لتفعيله</string>
-  <string name="selected_only_menu_title">المختارة فقط</string>
-  <string name="selection_add_all_menu_title">الاختيار: أضف كل المرئي</string>
-  <string name="selection_remove_menu_title">الاختيار: إزالة كل المرئي</string>
   <string name="settings_group_debug_title">التشخيصات</string>
-  <string name="settings_debug_sql_summary">... محتويات SQL التي تم تنفيذها.</string>
-  <string name="settings_debug_view_item_summary">... محتويات عناصر gridview/listview.</string>
-  <string name="settings_debug_memory_title">استهلاك ذاكرة LogCat</string>
-  <string name="settings_debug_meta_io">قراءة وكتابة بيانات xmp و jpg بواسطة LogCat</string>
-  <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-  <string name="settings_debug_title">متفرقات LogCat.</string>
-  <string name="settings_debug_summary">... محتويات رسائل السجل الأخرى.</string>
   <string name="settings_debug_clear_title">محو LogCat</string>
-  <string name="settings_debug_save_title">حفظ LogCat إلى ملف</string>
-  <string name="settings_log_folder_title">مجلد Errorlog</string>
-  <string name="settings_image_hide_time_title">إخفاء تلقائي لشريط actionbar بعد جزء من التانية</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_summary">عرض الصور المبدأي بأفضل جودة (بطئ، يحتاج إلى ذاكرة أكبر)</string>
-  <string name="settings_image_initialImageDetailResolutionHigh_title">تحسين عرض الصور المبدأي</string>
-  <string name="settings_image_slideshow_intervall_title">الفاصل الزمني بين عرض الشرائح بالجزء من الثانية</string>
+  <string name="settings_image_hide_time_title">إخفاء الشريط العلوي بعد (مللي ثانية)</string>
+  <string name="settings_image_slideshow_intervall_title">الفاصل بين الشرائح بالمللي ثانية</string>
   <string name="settings_locale_title">اللغة</string>
   <string name="settings_locale_os_language">افتراضيات النظام</string>
-  <string name="settings_map_selmarker_max_title">الحد الأقصي لعلامات التحديد بالخريطة</string>
-  <string name="settings_geo_history_max_title">تعيين عداد التاريخ الجغرافي</string>
-  <string name="settings_geo_history_file_title">تعيين ملف التاريخ الجغرافي</string>
   <string name="settings_multisel_clear_title">إزالة الاختيارات المتعددة بعد الإجراء</string>
-  <string name="settings_multisel_clear_summary">نسخ، تحريك، إعادة تسمية، إلخ.</string>
   <string name="settings_title">الإعدادات</string>
   <string name="share_err_not_found">لا يوجد مزود مشاركة / ارسال</string>
   <string name="share_err_to_many">صور كثيرة جدًا تم اختيارها ليتم مشاركتها مرة واحدة</string>
@@ -134,26 +115,13 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="sort_menu_title">التصنيف</string>
   <string name="update_result_format">تحديث ملفات %1$d من %2$d</string>
   <string name="zoom_to_fit_menu_title">التكبير ليناسب الحجم</string>
-  <string name="settings_image_thumb_if_bigger_than_title">عرض صور مصغرة للصور الكبيرة</string>
-  <string name="settings_image_thumb_if_bigger_than_summary">عرض صور مصغرة في عرض تفاصيل الصورة إذا كان عرض او ارتفاع الصورة أكبر من هذه القيمة (بيكسيل).
-الزاكرة فعالة، سريعة، ولكن جودتها قليلة.</string>
-  <string name="settings_image_thumb_dir_title">ملف الصور المصغرة</string>
-  <string name="settings_maps_forge_enable_tile">استخخدام Mapsforge الخرائط بدون اتصال</string>
-  <string name="settings_maps_forge_enable_summary">... الذي حملته يدويًا بواسطة الكمبيوتر</string>
-  <string name="settings_maps_forge_dir_title">ملف Mapsforge بدون اتصال</string>
   <string name="show_photo">إظهار الصورة(الصور)</string>
   <string name="fix_link_menu_title">إصلاح المكرر</string>
   <string name="geo_picker_from_photo_title">التقاط الجيو من الصورة</string>
   <string name="geo_picker_from_map_title">التقاط الجيو من الخريطة</string>
   <string name="folder_hide_images_menu_title">إخفاء الصور</string>
-  <string name="folder_hide_images_question_message_format">"هل أنت متأكد؟
-هل تريد أن تجعل كل ملفات الوسائط (صور، فيديو، صوت) التالية
-    %1$s
-مخفية عن قواعد بيانات الوسائط، وتطبيقات المعرض، و ماسح الوسائط؟
-يمكنك التراجع عن الإخفاء بواسطة ماسح الوسائط من قائمة المعرض"</string>
-  <string name="filter_path_hint">جزء من المجلد او اسم الملف %=Wildcard</string>
+  <string name="folder_hide_images_question_message_format">هل أنت متأكد؟\n\nهل تريد إخفاء كل ملفات الوسائط (صور، فيديو، صوت) الموجودة في\n\n    %1$s\n\nعن قاعدة بيانات الوسائط وتطبيقات المعرض وماسح الوسائط؟\n\nلإظهارها مجددًا، احذف الملف ‎.nomedia من هذا المجلد.</string>
   <string name="lbl_any">العثور على</string>
-  <string name="filter_any_hint">جزء من عنوان الوسم، الوصف او المسار</string>
   <string name="lbl_images_public">صور شائعة</string>
   <string name="lbl_images_private">صور خاصة</string>
   <string name="lbl_with_no_tags">بدون وسوم</string>
@@ -168,15 +136,11 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="tags_add_default">وسم_جديد</string>
   <string name="tags_delete_children_title">ازالة الاطفال</string>
   <string name="tags_update_photos">تحديث الوسوم في الصور المتأثرة</string>
-  <string name="tags_hint">الشريط-الطويل في قائمة فتح اسماء الوسوم</string>
   <string name="tags_defaults">النشاطات، الاشخاص، الاماكن، الموضوعات، المشروعات</string>
-  <string name="settings_media_update_strategy_title">كتابة التغييرات إلى</string>
   <string name="settings_media_update_strategy_jpg_xmp_create">jpg و xmp (إنشاء إذا لم يتم العثور عليه)</string>
   <string name="settings_media_update_strategy_jpg_xmp_update">jpg (و xmp ان لم يجد)</string>
   <string name="settings_media_update_strategy_jpg">ملف jpg فقط</string>
   <string name="settings_media_update_strategy_xmp">ملف xmp فقط</string>
-  <string name="settings_xmp_file_schema_title">اسم ملف بيانات Xmp طويل؟</string>
-  <string name="settings_xmp_file_schema_summary">طويل: ملف.jpg.xmp; قصير: ملف.xmp</string>
   <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
   <string name="view_context_menu_title">تحميل السياق ...</string>
   <!-- #87: edit-exif: image title, description, rating -->
@@ -188,7 +152,7 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <string name="sort_by_rating">التقييم</string>
   <string name="sort_by_modification">آخر تعديل</string>
   <!-- #93: edit-exif: image title, description, rating -->
-  <string name="photo_autoprocessing_edit_menu_title">تعديل معالجة الصور التلقائية</string>
+  <string name="photo_autoprocessing_edit_menu_title">تعديل تفاصيل عدة صور</string>
   <string name="lbl_file_name_pattern">نمط اسم الملف</string>
   <string name="lbl_exif">Exif</string>
   <!-- i.e.
@@ -203,16 +167,12 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
   <!-- new in 0.6.3 edit exif images can have visibility private or public -->
   <string name="lbl_image_visibility">الوضوح</string>
   <!-- #105 Appplication-pinning, aka "Kiosk Mode", "LockTask": disable dangerous menu-items -->
-  <string name="menu_title_app_pinnend">التطبيق محمي/مثبت</string>
   <string name="menu_title_app_unpinnend">التطبيق غير محمي/مثبت</string>
   <!-- #100: private images get the extension ".jpg-p" which hides them from other gallery-apps and image pickers.  -->
-  <string name="settings_rename_private_jpg_title">اعادة تسمية الصور الخاصة من .jpg الى .jpg-p</string>
   <string name="clear_menu_title">مسح</string>
   <string name="show_in_filemanager_menu_title">فتح في مدير الملفات</string>
   <!-- #1113: Searchbar  -->
   <string name="searchbar_menu_title">شريط البحث</string>
-  <string name="settings_pick_date_decade4year_title">منتقي التاريخ: استخدام العقود</string>
-  <string name="settings_pick_date_decade4year_summary">أي وضع 2010، 2011،... 2019 اسفل 2010 *</string>
   <string name="date_picker_menu_title">مرشح التاريخ</string>
   <!-- #115: Virtual album -->
   <string name="filter_menu_title_album">تحرير الألبوم الافتراضي</string>
@@ -223,10 +183,124 @@ https://github.com/k3b/APhotoManager/wiki/intentapi#sql لمزيد من التف
         <string name="bookmark_load_from_menu_title">Load album from &#8230;</string><br/>
 	note: with ver 0.7.0 'bookmark' will become 'virtual album'
     -->
-  <string name="settings_bookmark_dir_title">مجلد العلامات المرجعية</string>
 
     <!-- #162: Theme support -->
     <string name="settings_category_appearance_title">المظهر</string>
     <string name="dark_theme_title">مظلم</string>
     <string name="light_theme_title">مضيء</string>
+
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">حول</string>
+    <string name="details_name">الاسم</string>
+    <string name="details_path">المسار</string>
+    <string name="details_size">الحجم</string>
+    <string name="details_modified">آخر تعديل</string>
+    <string name="details_taken">تاريخ الالتقاط</string>
+    <string name="details_dimensions">الأبعاد</string>
+    <string name="details_camera">الكاميرا</string>
+    <string name="details_exposure">زمن التعريض</string>
+    <string name="details_aperture">فتحة العدسة</string>
+    <string name="details_focal_length">البعد البؤري</string>
+    <string name="details_location">الموقع</string>
+    <string name="details_place">المكان</string>
+    <string name="details_duration">المدة</string>
+    <string name="details_bitrate">معدل البت</string>
+    <string name="details_frame_rate">معدل الإطارات</string>
+    <string name="details_container">الحاوية</string>
+    <string name="details_video_codec">ضغط الفيديو</string>
+    <string name="details_audio_codec">ضغط الصوت</string>
+    <string name="details_copied">تم النسخ: %1$s</string>
+    <string name="video_play">تشغيل الفيديو</string>
+    <string name="video_back">رجوع 10 ثوانٍ</string>
+    <string name="video_forward">تقديم 10 ثوانٍ</string>
+    <string name="video_stop">إيقاف الفيديو وإغلاقه</string>
+    <string name="settings_show_videos_title">عرض الفيديوهات أيضًا</string>
+    <string name="settings_show_videos_summary">عرض الفيديوهات في المعرض وتشغيلها عند العرض وفي عرض الشرائح</string>
+    <string name="gallery_root_title">كل المجلدات</string>
+    <string name="show_in_new_menu_title">عرض في…</string>
+    <string name="fast_scroll_no_location">بلا موقع</string>
+    <string name="settings_grid_cell_spacing_title">المسافة بين الصور</string>
+    <string name="backup_title">نسخ احتياطي إلى zip</string>
+    <string name="lbl_zip_out">المكان: ملف zip</string>
+    <string name="lbl_zip_name">الملف</string>
+    <string name="lbl_zip_dir">المجلد</string>
+    <string name="lbl_zip_rel_path">إنشاء مجلدات zip الفرعية ضمن</string>
+    <string name="lbl_when">متى:</string>
+    <string name="load_db_menu_title">(إعادة) تحميل قاعدة بيانات الوسائط</string>
+    <string name="load_db_started">جارٍ إعادة بناء قاعدة بيانات الوسائط…</string>
+    <string name="load_db_done">أُعيد بناء قاعدة بيانات الوسائط خلال %1$d ثانية</string>
+    <string name="histogram_menu_title">المدرج التكراري</string>
+    <string name="folder_commands_title">أوامر المجلد</string>
+    <string name="histogram_red_description">أحمر</string>
+    <string name="histogram_green_description">أخضر</string>
+    <string name="histogram_blue_description">أزرق</string>
+    <string name="histogram_luminance_description">السطوع</string>
+    <string name="settings_group_maintenance_title">الصيانة</string>
+    <string name="settings_group_auto_tag_title">الوسوم التلقائية</string>
+    <string name="settings_auto_tag_title">التعرف على الصور</string>
+    <string name="settings_auto_tag_summary">يجد في صورك أشياء مثل كلب أو طعام أو شاطئ حتى يعثر عليها البحث (بالإنجليزية: dog وfood وbeach). يعمل على الهاتف فقط. يبدأ عند فتح التطبيق، وينتظر الشاحن إذا كانت البطارية ضعيفة. لا تتغير صورك ولا وسومك.</string>
+    <string name="auto_tag_progress_title">جارٍ التعرف على الصور</string>
+    <string name="settings_auto_tag_only_charging_title">الوسوم التلقائية أثناء الشحن فقط</string>
+    <string name="settings_auto_tag_status_title">التقدم</string>
+    <string name="auto_tag_scanned">تم فحص %1$d من %2$d صورة.</string>
+    <string name="auto_tag_complete">اكتمل كل شيء.</string>
+    <string name="auto_tag_scanning">جارٍ الفحص…</string>
+    <string name="auto_tag_continues_soon">سيستمر قريبًا.</string>
+    <string name="auto_tag_waits_for_charger">يستمر أثناء شحن الهاتف.</string>
+    <string name="auto_tag_waits_for_cooling">يستمر عندما يبرد الهاتف.</string>
+    <string name="auto_tag_blocked">إعدادات بطارية الهاتف توقف التطبيق في الخلفية. انقر هنا وافتح البطارية واختر الاستخدام بلا قيود.</string>
+    <string name="auto_tag_failed">لا يمكن التعرف على الصور على هذا الهاتف.</string>
+    <string name="details_favorite">مفضلة</string>
+    <string name="details_favorite_yes">نعم</string>
+    <string name="details_favorite_no">لا</string>
+    <string name="details_auto_tags">تم التعرف على</string>
+    <string name="long_task_channel">تقدم المهام الطويلة</string>
+    <string name="long_task_move">جارٍ نقل الصور</string>
+    <string name="long_task_copy">جارٍ نسخ الصور</string>
+    <string name="long_task_delete">جارٍ حذف الصور</string>
+    <string name="long_task_update">جارٍ تغيير الصور</string>
+    <string name="backup_done">اكتمل النسخ الاحتياطي</string>
+    <string name="backup_failed">فشل النسخ الاحتياطي أو أُلغي</string>
+    <string name="settings_rebuild_media_db_title">إعادة بناء قاعدة بيانات الوسائط</string>
+    <string name="settings_rebuild_media_db_summary">لازم فقط إذا كانت هناك صور ناقصة أو خاطئة. يحدّث المعرض نفسه بنفسه.</string>
+    <string name="settings_rebuild_media_db_warning">يحدّث المعرض نفسه بنفسه، لذا نادرًا ما تلزم إعادة البناء.\n\nتُقرأ كل الصور والفيديوهات من أندرويد من جديد. قد تُمحى الوسوم والتقييمات والأوصاف والمواقع التي يحفظها هذا التطبيق وحده.\n\nهل تريد إعادة البناء الآن؟</string>
+    <string name="settings_rebuild_media_db_confirm">إعادة البناء</string>
+    <string name="system_theme_title">النظام</string>
+    <string name="about_database">قاعدة بيانات التطبيق\nالصور: %1$d\nالفيديوهات: %2$d\nالمجموع: %3$d</string>
+    <string name="about_database_error">قاعدة بيانات التطبيق غير متاحة: %1$s</string>
+    <string name="storage_access_title">الوصول إلى ملفاتك</string>
+    <string name="storage_access_message">ينظم SimplyPhoto صورك كملفات حقيقية: إعادة التسمية والنقل والنسخ والحذف والنسخ الاحتياطي وتعديل التفاصيل. في أندرويد 11 وما بعده لا يمكن ذلك إلا بالوصول إلى كل الملفات.\n\nانقر على الإعدادات وفعّله لتطبيق SimplyPhoto.</string>
+    <string name="storage_access_later">ليس الآن</string>
+    <string name="bar_share_label">مشاركة</string>
+    <string name="bar_map_label">الخريطة</string>
+    <string name="bar_favorites_label">المفضلة</string>
+    <string name="bar_search_label">بحث</string>
+    <string name="search_hint">مثلًا: dog beach italy</string>
+    <string name="search_all_words">البحث عن كل الكلمات</string>
+    <string name="search_history">عمليات البحث السابقة</string>
+    <string name="search_words_loading">جارٍ قراءة كلمات صورك…</string>
+    <string name="search_words_none">لا توجد كلمة مطابقة في القائمة. لا يزال بإمكانك البحث عنها.</string>
+    <string name="bar_favorite_label">تفضيل/وسم</string>
+    <string name="star_empty">بلا وسوم</string>
+    <string name="star_lit">مفضلة أو موسومة</string>
+    <string name="favorite_added">أُضيفت إلى المفضلة</string>
+    <string name="favorite_removed">أُزيلت من المفضلة</string>
+    <string name="favorites_none">لا توجد مفضلة هنا. انقر على نجمة صورة لإضافتها.</string>
+    <string name="favorites_button_off">عرض المفضلة فقط</string>
+    <string name="favorites_button_on">تُعرض المفضلة فقط. عرض كل الصور</string>
+    <string name="favorite_failed">تعذر تغيير الصورة</string>
+    <string name="sort_button_ascending">الترتيب: %1$s، تصاعدي</string>
+    <string name="sort_button_descending">الترتيب: %1$s، تنازلي</string>
+    <string name="photo_map_title">الصور على الخريطة</string>
+    <string name="photo_map_err_no_query">لا يمكن فتح الخريطة: لا توجد صور لعرضها</string>
+    <string name="photo_map_search_hint">مدينة أو منطقة أو بلد</string>
+    <string name="photo_map_place_not_found">لم يُعثر على المكان: %1$s</string>
+    <string name="photo_map_no_location">لا تحتوي أي من هذه الصور على موقع</string>
+    <string name="map_filter_remove">%1$s. انقر لإزالة هذا الفلتر من الخريطة</string>
+    <string name="map_filter_undo">تراجع: %1$s</string>
+    <string name="map_filter_area">منطقة الخريطة</string>
+    <string name="my_location_title">موقعي</string>
+    <string name="my_location_denied">بدون الوصول إلى الموقع لا تستطيع الخريطة إظهار مكانك</string>
+    <string name="my_location_turned_off">خدمة الموقع متوقفة على هذا الجهاز. شغّلها لترى مكانك</string>
+    <string name="my_location_waiting">جارٍ البحث عن موقعك…</string>
 </resources>

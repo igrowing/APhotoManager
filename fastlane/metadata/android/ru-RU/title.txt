@@ -1,1 +1,1 @@
-Фото менеджер (A Photo Manager)
+SimplyPhoto

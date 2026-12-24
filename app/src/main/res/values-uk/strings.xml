@@ -21,7 +21,7 @@
  */
  -->
 <resources>
-    <string name="about_summary">Про \"Менеджер фотографій%1$s\"</string>
+    <string name="about_summary">Про додаток \"SimplyPhoto%1$s\" від SimplyTools</string>
     <string name="area_menu_title">Фільтр області карти</string>
     <string name="background">Фон</string>
     <string name="bookmark">Альбом</string>
@@ -42,7 +42,7 @@
     <string name="delete_result_format">Видалено %1$d/%2$d файли</string>
     <string name="destination_copy">Копіювати пункт призначення</string>
     <string name="destination_move">Перемістити пункт призначення</string>
-    <string name="details_menu_title">Подробиці</string>
+    <string name="details_menu_title">Інфо</string>
     <string name="edit_chooser_title">Виберіть редактор фотографій</string>
     <string name="edit_err_editor_not_found">Не знайдено редактор фотографій</string>
     <string name="edit_menu_title">Редагувати</string>
@@ -78,7 +78,6 @@
     <string name="mk_dir_menu_title">Створити Папку</string>
     <string name="mk_err_failed_format">Не вдалося створити %1$s</string>
     <string name="mk_success_format">Створено %1$s</string>
-    <string name="more_menu_title">Більше &#8230;</string>
     <string name="move_menu_title">Перемістити</string>
     <string name="move_result_format">Переміщено %1$d/%2$d файлів</string>
     <string name="osm_cright_title">Карта плитки © <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> автори та перекладачі</string>
@@ -91,31 +90,13 @@
     <string name="scanner_update_result_format">Оновлено %1$d елементів бази медіа даних</string>
     <string name="selection_status_format">%1$d Обрано</string>
     <string name="selection_none_hint">Виберіть папку, щоб завантажувати фотографії, і натисніть Ok</string>
-    <string name="selected_only_menu_title">Лише обрані</string>
-    <string name="selection_add_all_menu_title">Вибір: додавання всіх видимих</string>
-    <string name="selection_remove_menu_title">Вибір: видалити все видиме</string>
     <string name="settings_group_debug_title">Діагностика</string>
-    <string name="settings_debug_sql_summary">&#8230; що містить виконаний SQL.</string>
-    <string name="settings_debug_view_item_summary">&#8230; що містять елементи gridview / listview.</string>
-    <string name="settings_debug_memory_title">LogCat споживання пам\'яті</string>
-    <string name="settings_debug_meta_io">LogCat jpg/xmp метадані для читання/запису</string>
-    <string name="settings_debug_libs_summary">&#8230; of 3rd party libraries.</string>
-    <string name="settings_debug_title">LogCat різне.</string>
-    <string name="settings_debug_summary">&#8230; що міститять інші повідомлення журналу.</string>
     <string name="settings_debug_clear_title">Очистити LogCat</string>
-    <string name="settings_debug_save_title">Зберегти файл LogCat</string>
-    <string name="settings_log_folder_title">Папка Errorlog</string>
-    <string name="settings_image_hide_time_title">Автоматично приховувати панель дій після мілісекунд</string>
-    <string name="settings_image_initialImageDetailResolutionHigh_summary">Початкова фотографія кращої якості (повільна, потребує більше пам\'яті)</string>
-    <string name="settings_image_initialImageDetailResolutionHigh_title">Покращити якість початкового перегляду фотографій</string>
+    <string name="settings_image_hide_time_title">Ховати верхню панель через (мс)</string>
     <string name="settings_image_slideshow_intervall_title">Інтервал показу слайдів у мілісекундах</string>
     <string name="settings_locale_title">Мова</string>
     <string name="settings_locale_os_language">Система за замовчуванням</string>
-    <string name="settings_map_selmarker_max_title">Макс. вибрані маркери на карті</string>
-    <string name="settings_geo_history_max_title">Встановити географічний розрахунок історії</string>
-    <string name="settings_geo_history_file_title">Встановити файл географічної історії</string>
-    <string name="settings_multisel_clear_title">Очистити мульти-вибір після дії</string>
-    <string name="settings_multisel_clear_summary">Копіювати, переміщати, перейменовувати і т. д.</string>
+    <string name="settings_multisel_clear_title">Знімати виділення після дії</string>
     <string name="settings_title">Налаштування</string>
     <string name="share_err_not_found">Немає постачальника спільного доступу/провайдера</string>
     <string name="share_err_to_many">Забагато елементів, вибраних для надсилання одночасно</string>
@@ -131,29 +112,13 @@
     <string name="sort_menu_title">Сортувати</string>
     <string name="update_result_format">Оновлено файли %1$d/%2$d</string>
     <string name="zoom_to_fit_menu_title">Збільшити, щоб відповідати</string>
-    <string name="settings_image_thumb_if_bigger_than_title">Показати ескіз для великих зображень</string>
-    <string name="settings_image_thumb_if_bigger_than_summary">Показати ескіз у перегляді деталей зображення, якщо ширина чи висота зображення перевищують це значення (пікселі). Пам\'ять ефективна, швидка, але неякісна.</string>
-    <string name="settings_image_thumb_dir_title">Папка мініатюр</string>
-    <string name="settings_maps_forge_enable_tile">Використовуйте автономну карту Mapsforge</string>
-    <string name="settings_maps_forge_enable_summary">... який ви завантажили вручну через Пк</string>
-    <string name="settings_maps_forge_dir_title">Оффлайн папка Mapsforge</string>
     <string name="show_photo">Показати фотографію(ї)</string>
     <string name="fix_link_menu_title">Ремонт копій</string>
     <string name="geo_picker_from_photo_title">Виберіть геопозицію з фото</string>
     <string name="geo_picker_from_map_title">Виберіть геопозицію з Карти</string>
     <string name="folder_hide_images_menu_title">Приховані Зображення</string>
-    <string name="folder_hide_images_question_message_format">"Ти впевнений?
-
-Ви хочете зробити всі медіа-файли (фото, відео, аудіо) нижче
-
-%1$s
-
-невидимими для медіа-бази даних, додатків для галереї та медіа-сканера?
-
-Ви можете скасувати приховування, викликавши медіа-канал з меню галереї. "</string>
-    <string name="filter_path_hint">Частина папки або імені файлу. % = Підстановка</string>
+    <string name="folder_hide_images_question_message_format">Ви впевнені?\n\nЗробити всі медіафайли (фото, відео, аудіо) у теці\n\n    %1$s\n\nневидимими для бази медіаданих, додатків-галерей і медіасканера?\n\nЩоб знову показати їх, видаліть файл .nomedia в цій теці.</string>
     <string name="lbl_any">Пошук</string>
-    <string name="filter_any_hint">Частина Тегів, Назви, Опису чи Шляху</string>
     <string name="lbl_images_public">Публічні Зображення</string>
     <string name="lbl_images_private">Приватні Зображення</string>
     <string name="lbl_with_no_tags">Без міток</string>
@@ -163,20 +128,16 @@
     <string name="tags_activity_title">Фільтр міток</string>
     <string name="tags_search_hint">Введіть тут, щоб відфільтрувати...</string>
     <string name="tags_search_no_matching_items_found">Відповідних міток не знайдено</string>
-    <string name="tags_edit_menu_title">Встановити позначки</string>
+    <string name="tags_edit_menu_title">Установити мітки</string>
     <string name="tags_add_menu_title">Створити нову мітку</string>
     <string name="tags_add_default">новий_тег</string>
     <string name="tags_delete_children_title">Видалити дітей</string>
     <string name="tags_update_photos">Оновити мітки в пошкоджених фотографіях</string>
-    <string name="tags_hint">Довге натискання на меню тега відкриває меню</string>
     <string name="tags_defaults">Діяльність, Люди, Місця, Теми, Проекти</string>
-    <string name="settings_media_update_strategy_title">Напишіть зміни до</string>
     <string name="settings_media_update_strategy_jpg_xmp_create">jpg і xmp (Створити, якщо не знайдено)</string>
     <string name="settings_media_update_strategy_jpg_xmp_update">jpg (і xmp, якщо існує)</string>
     <string name="settings_media_update_strategy_jpg">лише файли jpg</string>
     <string name="settings_media_update_strategy_xmp">лише файли xmp</string>
-    <string name="settings_xmp_file_schema_title">Довжина імені файлу Sidecar Xmp?</string>
-    <string name="settings_xmp_file_schema_summary">Довгий: file.jpg.xmp; Короткий: file.xmp</string>
     <!-- #70: manually select sql column defintition for extra detail display in image detail view  -->
     <string name="view_context_menu_title">Завантаження контексту ...</string>
     <!-- #87: edit-exif: image title, description, rating -->
@@ -188,7 +149,7 @@
     <string name="sort_by_rating">Оцінка</string>
     <string name="sort_by_modification">Остання зміна</string>
     <!-- #93: edit-exif: image title, description, rating -->
-    <string name="photo_autoprocessing_edit_menu_title">Редагувати автообробку фотографій</string>
+    <string name="photo_autoprocessing_edit_menu_title">Змінити дані кількох фото</string>
     <string name="lbl_file_name_pattern">Шаблон назви файла</string>
     <string name="lbl_exif">Exif</string>
     <!-- i.e.
@@ -203,16 +164,12 @@
     <!-- new in 0.6.3 edit exif images can have visibility private or public -->
     <string name="lbl_image_visibility">Видимість</string>
     <!-- #105 Appplication-pinning, aka "Kiosk Mode", "LockTask": disable dangerous menu-items -->
-    <string name="menu_title_app_pinnend">Програма захищена/прикріплена</string>
     <string name="menu_title_app_unpinnend">Програма не захищена/відкріплена</string>
     <!-- #100: private images get the extension ".jpg-p" which hides them from other gallery-apps and image pickers.  -->
-    <string name="settings_rename_private_jpg_title">Перейменувати приватний *.jpg на *.jpg-p</string>
     <string name="clear_menu_title">Очистити</string>
     <string name="show_in_filemanager_menu_title">Відкрити в диспетчері файлів</string>
     <!-- #1113: Searchbar  -->
     <string name="searchbar_menu_title">Пошукова панель</string>
-    <string name="settings_pick_date_decade4year_title">Вибір дати: використовуйте десятиріччя</string>
-    <string name="settings_pick_date_decade4year_summary">І.Е. Покладіть 2010, 2011,... 2019 нижче 2010 року *</string>
     <string name="date_picker_menu_title">Фільтр по датах</string>
     <!-- #115: Virtual album -->
     <string name="filter_menu_title_album">Редагувати віртуальний альбом</string>
@@ -223,7 +180,6 @@
         <string name="bookmark_load_from_menu_title">Load album from &#8230;</string>
 	note: with ver 0.7.0 'bookmark' will become 'virtual album'
     -->
-    <string name="settings_bookmark_dir_title">Папка закладок</string>
     <!-- #108: Backup to Zip-file -->
     <string name="backup_title">Резервне копіювання в zip</string>
     <string name="lbl_zip_out">Де: Вихідний Zip</string>
@@ -240,4 +196,113 @@
     <string name="settings_category_appearance_title">Зовнішній вигляд</string>
     <string name="dark_theme_title">Темна</string>
     <string name="light_theme_title">Світла</string>
+
+    <!-- SimplyPhoto -->
+    <string name="about_menu_title">Про додаток</string>
+    <string name="details_name">Назва</string>
+    <string name="details_path">Шлях</string>
+    <string name="details_size">Розмір</string>
+    <string name="details_modified">Змінено</string>
+    <string name="details_taken">Дата зйомки</string>
+    <string name="details_dimensions">Розміри</string>
+    <string name="details_camera">Камера</string>
+    <string name="details_exposure">Витримка</string>
+    <string name="details_aperture">Діафрагма</string>
+    <string name="details_focal_length">Фокусна відстань</string>
+    <string name="details_location">Координати</string>
+    <string name="details_place">Місце</string>
+    <string name="details_duration">Тривалість</string>
+    <string name="details_bitrate">Бітрейт</string>
+    <string name="details_frame_rate">Частота кадрів</string>
+    <string name="details_container">Контейнер</string>
+    <string name="details_video_codec">Стиснення відео</string>
+    <string name="details_audio_codec">Стиснення звуку</string>
+    <string name="details_copied">Скопійовано: %1$s</string>
+    <string name="video_play">Відтворити відео</string>
+    <string name="video_back">Назад на 10 секунд</string>
+    <string name="video_forward">Вперед на 10 секунд</string>
+    <string name="video_stop">Зупинити й закрити відео</string>
+    <string name="settings_show_videos_title">Показувати також відео</string>
+    <string name="settings_show_videos_summary">Показувати відео в галереї та відтворювати їх під час перегляду і в слайд-шоу</string>
+    <string name="gallery_root_title">Усі теки</string>
+    <string name="show_in_new_menu_title">Показати в…</string>
+    <string name="fast_scroll_no_location">Без місця</string>
+    <string name="settings_grid_cell_spacing_title">Відстань між фото</string>
+    <string name="load_db_menu_title">(Пере)завантажити базу медіаданих</string>
+    <string name="load_db_started">База медіаданих будується заново…</string>
+    <string name="load_db_done">Базу медіаданих побудовано заново за %1$d с</string>
+    <string name="histogram_menu_title">Гістограма</string>
+    <string name="folder_commands_title">Дії з текою</string>
+    <string name="histogram_red_description">Червоний</string>
+    <string name="histogram_green_description">Зелений</string>
+    <string name="histogram_blue_description">Синій</string>
+    <string name="histogram_luminance_description">Яскравість</string>
+    <string name="settings_group_maintenance_title">Обслуговування</string>
+    <string name="settings_group_auto_tag_title">Автоматичні мітки</string>
+    <string name="settings_auto_tag_title">Розпізнавати фото</string>
+    <string name="settings_auto_tag_summary">Знаходить на фото, наприклад, собаку, їжу чи пляж, щоб їх можна було шукати (англійською: dog, food, beach). Працює лише на телефоні. Починає, коли ви відкриваєте додаток; за низького заряду чекає на зарядку. Ваші фото й ваші мітки не змінюються.</string>
+    <string name="auto_tag_progress_title">Розпізнавання фото</string>
+    <string name="settings_auto_tag_only_charging_title">Мітки лише під час зарядки</string>
+    <string name="settings_auto_tag_status_title">Перебіг</string>
+    <string name="auto_tag_scanned">Оброблено фото: %1$d із %2$d.</string>
+    <string name="auto_tag_complete">Усе готово.</string>
+    <string name="auto_tag_scanning">Триває обробка…</string>
+    <string name="auto_tag_continues_soon">Скоро продовжиться.</string>
+    <string name="auto_tag_waits_for_charger">Продовжиться, поки телефон заряджається.</string>
+    <string name="auto_tag_waits_for_cooling">Продовжиться, коли телефон охолоне.</string>
+    <string name="auto_tag_blocked">Налаштування батареї телефона зупиняють додаток у фоні. Торкніться тут, відкрийте «Батарея» і виберіть роботу без обмежень.</string>
+    <string name="auto_tag_failed">На цьому телефоні не можна розпізнавати фото.</string>
+    <string name="details_favorite">Улюблене</string>
+    <string name="details_favorite_yes">Так</string>
+    <string name="details_favorite_no">Ні</string>
+    <string name="details_auto_tags">Розпізнано</string>
+    <string name="long_task_channel">Перебіг тривалих завдань</string>
+    <string name="long_task_move">Переміщення фото</string>
+    <string name="long_task_copy">Копіювання фото</string>
+    <string name="long_task_delete">Видалення фото</string>
+    <string name="long_task_update">Зміна фото</string>
+    <string name="backup_done">Резервна копія готова</string>
+    <string name="backup_failed">Резервну копію не створено або скасовано</string>
+    <string name="settings_rebuild_media_db_title">Побудувати базу медіаданих заново</string>
+    <string name="settings_rebuild_media_db_summary">Потрібно, лише якщо фото бракує або вони показані неправильно. Галерея оновлюється сама.</string>
+    <string name="settings_rebuild_media_db_warning">Галерея оновлюється сама, тож це потрібно рідко.\n\nУсі фото й відео буде заново прочитано з Android. Мітки, оцінки, описи й координати, які зберігає лише цей додаток, можуть бути стерті.\n\nПобудувати заново?</string>
+    <string name="settings_rebuild_media_db_confirm">Побудувати</string>
+    <string name="system_theme_title">Як у системі</string>
+    <string name="about_database">База даних додатка\nФото: %1$d\nВідео: %2$d\nУсього: %3$d</string>
+    <string name="about_database_error">База даних додатка недоступна: %1$s</string>
+    <string name="storage_access_title">Доступ до ваших файлів</string>
+    <string name="storage_access_message">SimplyPhoto працює з вашими фото як зі звичайними файлами: перейменовує, переміщує, копіює, видаляє, створює резервні копії та змінює дані. Починаючи з Android 11, це можливо лише з доступом до всіх файлів.\n\nТоркніться «Налаштування» й увімкніть доступ для SimplyPhoto.</string>
+    <string name="storage_access_later">Не зараз</string>
+    <string name="bar_share_label">Надіслати</string>
+    <string name="bar_map_label">Карта</string>
+    <string name="bar_favorites_label">Улюблені</string>
+    <string name="bar_search_label">Пошук</string>
+    <string name="search_hint">Наприклад: dog beach italy</string>
+    <string name="search_all_words">Шукати всі слова</string>
+    <string name="search_history">Попередні запити</string>
+    <string name="search_words_loading">Читання слів ваших фото…</string>
+    <string name="search_words_none">У списку немає відповідного слова. Його все одно можна шукати.</string>
+    <string name="bar_favorite_label">Улюбл./Мітка</string>
+    <string name="star_empty">Немає міток</string>
+    <string name="star_lit">Улюблене або з мітками</string>
+    <string name="favorite_added">Додано до улюблених</string>
+    <string name="favorite_removed">Вилучено з улюблених</string>
+    <string name="favorites_none">Тут немає улюблених. Торкніться зірки на фото, щоб додати його.</string>
+    <string name="favorites_button_off">Показати лише улюблені</string>
+    <string name="favorites_button_on">Показано лише улюблені. Показати всі фото</string>
+    <string name="favorite_failed">Не вдалося змінити фото</string>
+    <string name="sort_button_ascending">Сортування: %1$s, за зростанням</string>
+    <string name="sort_button_descending">Сортування: %1$s, за спаданням</string>
+    <string name="photo_map_title">Фото на карті</string>
+    <string name="photo_map_err_no_query">Не вдалося відкрити карту: немає фото для показу</string>
+    <string name="photo_map_search_hint">Місто, регіон або країна</string>
+    <string name="photo_map_place_not_found">Місце не знайдено: %1$s</string>
+    <string name="photo_map_no_location">Жодне з цих фото не має координат</string>
+    <string name="map_filter_remove">%1$s. Торкніться, щоб прибрати цей фільтр із карти</string>
+    <string name="map_filter_undo">Повернути: %1$s</string>
+    <string name="map_filter_area">Ділянка карти</string>
+    <string name="my_location_title">Моє місцезнаходження</string>
+    <string name="my_location_denied">Без доступу до місцезнаходження карта не може показати, де ви</string>
+    <string name="my_location_turned_off">Визначення місцезнаходження вимкнено. Увімкніть його, щоб побачити, де ви</string>
+    <string name="my_location_waiting">Пошук вашого місцезнаходження…</string>
 </resources>

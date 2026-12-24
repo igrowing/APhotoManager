@@ -23,11 +23,13 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.util.Log;
 
 import java.util.Locale;
 
@@ -94,10 +96,25 @@ public abstract class LocalizedActivity extends ActivityWithCallContext {
         }
     }
 
+    /**
+     * Shows the title of the manifest in the language of the app. Android itself reads it in the
+     * language of the phone.
+     */
+    public static void fixTitle(Activity activity) {
+        try {
+            final int title = activity.getPackageManager()
+                    .getActivityInfo(activity.getComponentName(), 0).labelRes;
+            if (title != 0) activity.setTitle(title);
+        } catch (PackageManager.NameNotFoundException ex) {
+            Log.w(Global.LOG_CONTEXT, "no title for " + activity.getComponentName(), ex);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         fixThemeAndLocale(this);
         super.onCreate(savedInstanceState);
+        fixTitle(this);
         if (Build.VERSION.SDK_INT >= 29) {
             // android 10+ force dark would otherwise repaint the Light theme dark
             // whenever the device is in night mode, contradicting the Appearance setting
@@ -113,7 +130,16 @@ public abstract class LocalizedActivity extends ActivityWithCallContext {
         if (mustRecreate()) {
             myLocale = null;
             recreate(LocalizedActivity.this);
+        } else {
+            // a WebView (i.e. in About) sets the language back to the one of the phone
+            fixLocale(this);
         }
+    }
+
+    /** Sets the content and keeps the language of the app, even if the layout has a WebView. */
+    protected void setContentViewWithWebView(int layout) {
+        setContentView(layout);
+        fixLocale(this);
     }
 
     protected boolean mustRecreate() {

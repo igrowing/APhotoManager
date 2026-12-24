@@ -18,7 +18,7 @@ Android phone: no account, no ads, no tracking, no cloud.
 
 * **Search** for "dog beach italy" and see the photos that match all words: your tags, things
   in the picture, places, folder and file names. The search screen lists the words your
-  photos have, so you can simply tap them.
+  photos have, so you can simply tap them, and shows the found photos while you type.
 * **Auto-tagging** recognizes what is in your photos and names the place where they were
   taken. It works offline, right on the phone, and carries on in the background.
 * **Favorites**: tap the star on a photo. Hold it to give the photo your own tags. One button
@@ -54,8 +54,87 @@ Android phone: no account, no ads, no tracking, no cloud.
 * Handing over your phone? Pin the app in Android, and editing, deleting and settings are out
   of reach.
 
-Many menus are available in 17 other languages, thanks to the translators of the original
-project. The newest screens are in English for now.
+The whole app is available in 17 other languages, thanks to the translators of the original
+project. Newer texts are machine translated, so corrections by native speakers are welcome.
+
+## Usage
+
+Most things work with a plain tap. These are the gestures and shortcuts that are easy to miss.
+
+### Gallery
+
+| Do this | To get this |
+| --- | --- |
+| Tap a photo | Open it full screen |
+| Pinch | Bigger or smaller photos, from one to ten in a row |
+| Drag the handle at the right edge (it appears while you scroll) | Jump through the collection; a label shows the date, name, place or size, depending on the sort order |
+| Tap the title, such as **(1234)Photos** | Choose a folder |
+| Hold a folder in the folder list | Commands for that folder |
+| Tap the sort button (it names the current order, such as **Date**) | Choose the sort order. Choose the same one again to reverse it |
+| Tap **Favorites** | Show only the favorites of what you see; tap again to show all |
+| Press Back | Leave the search result first, then the favorites filter |
+
+### The star
+
+| Do this | To get this |
+| --- | --- |
+| Tap the star on a photo | Add it to the favorites, or remove it |
+| Hold the star | Give the photo your own tags |
+
+The **Fav./Tag** button of the full screen view works the same way.
+
+### Selecting several photos
+
+1. Hold a photo to start selecting.
+2. Tap other photos to add or remove them.
+3. Hold a photo farther away to select everything in between.
+4. Hold an already selected photo to look at it full screen without losing the selection.
+
+The top bar and its menu then act on all selected photos: share, copy, move, delete, tags,
+show on map and backup to zip.
+
+### Full screen
+
+* Swipe to the next photo. Pinch or double tap to zoom.
+* Tap to show or hide the bars. They also hide by themselves; Settings sets how fast.
+* **Slideshow** runs until you touch the screen.
+* **Videos:** tap the play button. Tap again to pause and get the controls: seek, 10 seconds
+  back or forward, and close.
+* **Histogram:** switch it on in the menu. The R, G, B and Y boxes show or hide each line.
+* The menu also has copy, move, rename, **Show in map**, tags and the photo properties
+  (date, title, description, rating, GPS).
+
+### Search
+
+* Type one or several words. Only photos that match all of them are shown.
+* Tap a word of the list to add it, so you do not have to type it. Your own tags carry a ★.
+* The photos that are found appear while you type, below the words, or beside them in
+  landscape. Tap one to open it.
+* **Search all words** searches all your photos, whatever folder or filter the gallery shows.
+* The clock button brings back earlier searches.
+* The words that name things in a picture are in English.
+
+### Map
+
+* A pin shows how many photos it stands for. Tap it to open them; zoom in to split it up.
+* Hold a pin for more choices, such as zooming to its photos or opening the place in another
+  map app.
+* Type a town, region or country in the box at the top to jump there.
+* Labels on the map name the active filters. Tap one to take it off.
+
+### Filters and virtual albums
+
+**Filter** in the gallery menu narrows the photos by folder, date, tag, rating, text or an
+area on the map. You can save a filter as a virtual album and open it like a folder.
+
+### Good to know
+
+* The first auto-tagging of a large collection takes a while. **Settings > Auto-tagging >
+  Progress** shows how far it is. With **Auto-tag only when charging** it waits for the charger.
+* To lend your phone safely, pin the app with Android's app pinning. Editing, deleting,
+  search, map and settings are then out of reach.
+* Something missing or wrong in the gallery? Settings can rebuild the media database. It is
+  rarely needed.
 
 ## Permissions
 

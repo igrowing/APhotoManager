@@ -11,6 +11,7 @@
 package com.simplytools.simplyphotos;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -19,6 +20,7 @@ import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -32,28 +34,40 @@ import java.util.List;
 import com.simplytools.simplyphotos.android.widget.HistoryEditText;
 import com.simplytools.simplyphotos.android.widget.LocalizedActivity;
 import com.simplytools.simplyphotos.autotag.SearchWordsLoader;
+import com.simplytools.simplyphotos.gallery.cursor.MiniGallery;
+import com.simplytools.simplyphotos.lib.database.QueryParameter;
 import com.simplytools.simplyphotos.lib.search.SearchText;
 import com.simplytools.simplyphotos.lib.search.SearchWord;
+import com.simplytools.simplyphotos.queries.FotoSql;
 
 /**
- * The search screen: a field to type in and, below or beside it, all words the photos can be
- * found by. A tapped word goes into the field. The search text is the result of the activity.
+ * The search screen. One half has a field to type in and all words the photos can be found by; a
+ * tapped word goes into the field. The other half shows the photos that the text finds. The search
+ * text is the result of the activity.
  */
 public class SearchActivity extends LocalizedActivity {
     /** the search text, as parameter and as result */
     private static final String EXTRA_SEARCH_TEXT = "searchText";
+    private static final String STATE_FIRST_PHOTO = "firstPhoto";
 
     private EditText mText;
     private TextView mNoWords;
     private HistoryEditText mHistory;
+    private GridView mPhotoGrid;
+    private MiniGallery mPhotos;
     private ArrayAdapter<SearchWord> mShownWords;
     /** null until they are loaded */
     private List<SearchWord> mAllWords = null;
 
-    /** @param searchText the current search, or null */
-    public static void showActivity(Activity context, String searchText, int requestCode) {
+    /**
+     * @param searchText the current search, or null
+     * @param allPhotos  what is searched, in the order to show
+     */
+    public static void showActivity(Activity context, String searchText, QueryParameter allPhotos,
+                                    int requestCode) {
         context.startActivityForResult(new Intent(context, SearchActivity.class)
-                .putExtra(EXTRA_SEARCH_TEXT, searchText), requestCode);
+                .putExtra(EXTRA_SEARCH_TEXT, searchText)
+                .putExtra(Common.EXTRA_QUERY, allPhotos.toReParseableString()), requestCode);
     }
 
     /** @return the text to search for, or null if intent is not a result of this activity */
@@ -96,6 +110,7 @@ public class SearchActivity extends LocalizedActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 showWords();
+                mPhotos.showWhenTyped(s.toString());
             }
         });
         findViewById(R.id.search_clear).setOnClickListener(new View.OnClickListener() {
@@ -111,6 +126,52 @@ public class SearchActivity extends LocalizedActivity {
             }
         });
         createWordList();
+        createPhotos();
+    }
+
+    private void createPhotos() {
+        String query = getIntent().getStringExtra(Common.EXTRA_QUERY);
+        mPhotoGrid = (GridView) findViewById(R.id.search_photos);
+        mPhotos = new MiniGallery(this, mPhotoGrid, (TextView) findViewById(R.id.search_no_photos),
+                (query == null) ? FotoSql.queryDetail : QueryParameter.parse(query),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        hideKeyboard();
+                    }
+                });
+    }
+
+    /** after a rotation the field has its text again only now */
+    @Override
+    protected void onPostCreate(Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        mPhotos.show(mText.getText().toString(),
+                (savedInstanceState == null) ? 0 : savedInstanceState.getInt(STATE_FIRST_PHOTO, 0));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_FIRST_PHOTO, mPhotoGrid.getFirstVisiblePosition());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mPhotos.reloadIfChanged();
+    }
+
+    @Override
+    protected void onDestroy() {
+        mPhotos.close();
+        super.onDestroy();
+    }
+
+    /** it covers the photos */
+    private void hideKeyboard() {
+        InputMethodManager keyboard = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(mText.getWindowToken(), 0);
     }
 
     private void createWordList() {
@@ -131,6 +192,7 @@ public class SearchActivity extends LocalizedActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 setText(SearchText.complete(mText.getText().toString(), mShownWords.getItem(position).text));
+                hideKeyboard();
             }
         });
         SearchWordsLoader.load(getApplicationContext(), new SearchWordsLoader.Listener() {

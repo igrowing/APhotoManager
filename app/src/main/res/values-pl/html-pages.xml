@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+/* string values containing translatable HTML pages
+ *
+ * This file is part of "A Photo Manager" (A(ndro)FotoFinder).
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License
+ * for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <http://www.gnu.org/licenses/>
+ */
+ -->
+<resources>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Twoje zdjęcia. Twój telefon. Nikt więcej.</h2>
+<p>SimplyPhoto przywraca radość z kolekcji zdjęć: znajdź każdą chwilę w kilka sekund, przeżyj podróże jeszcze raz na mapie i miej wszystko w porządku. Bez konta, bez reklam, bez śledzenia.</p>
+
+<h3>Znajdź jednym słowem</h3>
+<ul>
+<li><b>Szukaj</b> „dog beach italy” i zobacz zdjęcia pasujące do wszystkich słów: Twoje tagi, rzeczy na zdjęciu, miejsca, nazwy folderów i plików.</li>
+<li><b>Automatyczne tagi</b> rozpoznają, co jest na zdjęciach, prosto na telefonie (Android 7 lub nowszy, po angielsku).</li>
+<li><b>Ulubione</b>: dotknij gwiazdki. Przytrzymaj ją, aby dodać własne tagi.</li>
+<li><b>Filtruj</b> według folderu, daty, tagu, oceny lub obszaru i zapisz wynik jako album wirtualny.</li>
+</ul>
+
+<h3>Oglądaj po swojemu</h3>
+<ul>
+<li><b>Galeria</b>: uszczypnij, aby przejść od jednego dużego zdjęcia do dziesięciu w rzędzie, i przemierzaj lata paskiem przewijania.</li>
+<li><b>Mapa</b>: zobacz, gdzie powstały zdjęcia, dotknij pinezki, aby je otworzyć, i przejdź do miasta, regionu lub kraju po nazwie.</li>
+<li><b>Pełny ekran</b>: przesuwaj, powiększaj, uruchom pokaz slajdów, odtwarzaj filmy lub sprawdź histogram.</li>
+<li><b>Jasny lub ciemny</b>: wybierz motyw albo pozwól aplikacji dopasować się do telefonu.</li>
+</ul>
+
+<h3>Miej porządek</h3>
+<ul>
+<li><b>Porządkuj</b>: kopiuj, przenoś, zmieniaj nazwy, usuwaj i udostępniaj jedno zdjęcie lub setki naraz.</li>
+<li><b>Edytuj szczegóły</b>: datę, tytuł, opis, tagi, ocenę i położenie. Są zapisywane ze zdjęciem, więc odczytają je też inne aplikacje.</li>
+<li><b>Reguły folderów</b> same nadają zdjęciom nazwy i tagi, gdy kopiujesz lub przenosisz je do folderu.</li>
+<li><b>Kopia zapasowa do zip</b> zachowuje zdjęcia ze wszystkimi szczegółami, a następnym razem tylko to, co nowe.</li>
+</ul>
+
+<h3>Prywatność od podstaw</h3>
+<ul>
+<li>Twoje zdjęcia i wszystko, czego aplikacja się o nich dowie, zostają w telefonie. Aplikacja łączy się z siecią tylko po obrazy map z OpenStreetMap.</li>
+<li>Oznacz zdjęcia jako prywatne, aby ukryć je przed innymi galeriami.</li>
+<li>Dajesz komuś telefon? Przypnij aplikację w Androidzie, a edycja, usuwanie i ustawienia będą niedostępne.</li>
+</ul>
+<hr />
+<h3>Dlaczego aplikacja prosi o uprawnienia</h3>
+<ul>
+<li><b>Pliki, zdjęcia i filmy</b>: aby pokazywać i porządkować Twoją kolekcję.</li>
+<li><b>Lokalizacja</b>: tylko dla przycisku „Moja lokalizacja” na mapie. Aplikacja działa też bez niej.</li>
+<li><b>Powiadomienia</b>: aby pokazywać postęp automatycznego tagowania.</li>
+<li><b>Internet i stan sieci</b>: aby wczytywać obrazy map.</li>
+<li><b>Działanie w tle</b>: aby dokończyć automatyczne tagowanie, także po ponownym uruchomieniu telefonu.</li>
+<li><b>Dzienniki</b>: aby zapisać raport na telefonie, jeśli aplikacja ulegnie awarii.</li>
+</ul>
+"]]></string>
+</resources>
