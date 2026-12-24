@@ -41,6 +41,15 @@
             android:text="@string/bar_share_label" />
 
         <TextView
+            android:id="@+id/bar_favorite"
+            style="@style/BarButton"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_bar_favorites"
+            android:focusable="true"
+            android:text="@string/bar_favorite_label" />
+
+        <TextView
             android:id="@+id/bar_edit"
             style="@style/BarButton"
             android:layout_width="64dp"

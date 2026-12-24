@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- app bar of the map: search field for a town, region or country.
+     Without "start" in the gravity the app bar would lay it over the back arrow -->
+<AutoCompleteTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/place_search"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="start|center_vertical"
+    android:completionThreshold="2"
+    android:drawableStart="@drawable/ic_bar_search"
+    android:drawablePadding="8dp"
+    android:hint="@string/photo_map_search_hint"
+    android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+    android:inputType="textCapWords|textNoSuggestions"
+    android:minHeight="48dp"
+    android:selectAllOnFocus="true"
+    android:singleLine="true"
+    android:textColor="@android:color/white"
+    android:textColorHint="#b0ffffff" />

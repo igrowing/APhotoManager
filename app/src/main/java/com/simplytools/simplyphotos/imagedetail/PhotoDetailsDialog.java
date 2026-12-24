@@ -36,6 +36,7 @@ import com.simplytools.simplyphotos.lib.io.DateUtil;
 import com.simplytools.simplyphotos.lib.media.MediaDetailFormat;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
 import com.simplytools.simplyphotos.queries.DatabaseHelper;
+import com.simplytools.simplyphotos.tagDB.Favorites;
 
 import java.io.File;
 import java.io.IOException;
@@ -108,6 +109,8 @@ public class PhotoDetailsDialog {
                     Log.w(LOG_TAG, "can not read the details of " + mPath, ex);
                     rows.add(new Row(mActivity.getString(R.string.details_menu_title), String.valueOf(ex)));
                 }
+                rows.add(new Row(mActivity.getString(R.string.details_favorite),
+                        getFavoriteText(mActivity, Favorites.loadTags(mPath))));
                 rows.add(new Row(mActivity.getString(R.string.details_auto_tags),
                         AutoTagDb.getLabels(DatabaseHelper.getWritableDatabase(mActivity), mPath)));
                 post(rows);
@@ -122,6 +125,13 @@ public class PhotoDetailsDialog {
                 }
             }
         });
+    }
+
+    /** @return null, which hides the row, if the tags are not known */
+    static String getFavoriteText(Context context, List<String> tags) {
+        if (tags == null) return null;
+        return context.getString(Favorites.isFavorite(tags)
+                ? R.string.details_favorite_yes : R.string.details_favorite_no);
     }
 
     private void post(final List<Row> rows) {

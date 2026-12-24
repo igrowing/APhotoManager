@@ -12,7 +12,8 @@
  */
  -->
 <!-- map of the gallery's photos: the map and one "my location" button in the lower right
-     corner. The OpenStreetMap attribution stays in the lower left corner -->
+     corner. The labels of the filters are in the lower left corner, above the OpenStreetMap
+     attribution -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -22,6 +23,17 @@
         android:name="com.simplytools.simplyphotos.locationmap.LocationMapFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- filled by MapFilterLabels; the margin at the end is the room of the button -->
+    <LinearLayout
+        android:id="@+id/map_filters"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="88dp"
+        android:layout_marginBottom="32dp"
+        android:orientation="vertical" />
 
     <ImageButton
         android:id="@+id/cmd_my_location"

@@ -96,6 +96,8 @@ this program. If not, see <http://www.gnu.org/licenses/>
   <hr />$about$
   <br />
   <hr />Place names: <a href='https://www.geonames.org'>GeoNames</a>, CC BY 4.0
+  <br />Image recognition: <a href='https://github.com/microsoft/Cream/tree/main/TinyCLIP'>TinyCLIP</a> and
+  <a href='https://onnxruntime.ai'>ONNX Runtime</a>, MIT license, Copyright (c) Microsoft Corporation
   <br />
   <hr />$translate$
   <hr />

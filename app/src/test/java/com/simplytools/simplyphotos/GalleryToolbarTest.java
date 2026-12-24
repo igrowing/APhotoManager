@@ -52,18 +52,20 @@ public class GalleryToolbarTest {
         FotoGalleryActivity gallery = Robolectric.buildActivity(FotoGalleryActivity.class).setup().get();
 
         assertEquals(View.VISIBLE, gallery.findViewById(R.id.gallery_bar).getVisibility());
-        for (int button : new int[]{R.id.bar_slideshow, R.id.bar_map, R.id.bar_search, R.id.bar_sort}) {
+        for (int button : new int[]{R.id.bar_slideshow, R.id.bar_map, R.id.bar_favorites, R.id.bar_search,
+                R.id.bar_sort}) {
             assertEquals(View.VISIBLE, gallery.findViewById(button).getVisibility());
         }
     }
 
     @Test
-    public void searchIsBetweenMapAndSort_andNoLongerInTheMenu() {
+    public void favoritesAndSearchAreBetweenMapAndSort_andNoLongerInTheMenu() {
         FotoGalleryActivity gallery = Robolectric.buildActivity(FotoGalleryActivity.class).setup().get();
         ViewGroup bar = gallery.findViewById(R.id.gallery_bar);
         int search = bar.indexOfChild(gallery.findViewById(R.id.bar_search));
 
-        assertEquals(bar.indexOfChild(gallery.findViewById(R.id.bar_map)) + 1, search);
+        assertEquals(bar.indexOfChild(gallery.findViewById(R.id.bar_map)) + 2, search);
+        assertEquals(bar.indexOfChild(gallery.findViewById(R.id.bar_favorites)) + 1, search);
         assertEquals(bar.indexOfChild(gallery.findViewById(R.id.bar_sort)) - 1, search);
         assertNull(Shadows.shadowOf(gallery).getOptionsMenu().findItem(R.id.cmd_searchbar));
     }

@@ -96,6 +96,7 @@ public class MediaContent2DBUpdateService {
                         if (onDone != null) onDone.run();
                     }
                 });
+                AutoTagger.scanWhileOpen(context);
                 fillGpsInBackground("rebuild");
             }
         });
@@ -119,6 +120,8 @@ public class MediaContent2DBUpdateService {
                 synchronized (COPY_LOCK) {
                     result = MediaDBRepository.Impl.syncMediaCopy(context, writableDatabase);
                 }
+                // before the positions: reading them takes minutes when the copy is new
+                AutoTagger.scanWhileOpen(context);
                 fillGpsInBackground(why);
                 if ((result == null) || !result.hasChanges()) return;
 

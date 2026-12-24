@@ -45,11 +45,46 @@ public final class Favorites {
         void onFailed();
     }
 
+    /** gets the result of {@link #load} on the ui thread */
+    public interface LoadListener {
+        /** @param tags the tags of the photo, or null if the app does not know the photo */
+        void onLoaded(List<String> tags);
+    }
+
     private Favorites() {
     }
 
     public static boolean isFavorite(List<String> tags) {
         return (tags != null) && tags.contains(TAG);
+    }
+
+    /** loads the tags of the photo in the background, after the changes that are still being saved */
+    public static void load(final String path, final LoadListener listener) {
+        sWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                final List<String> tags = loadTags(path);
+                sUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        listener.onLoaded(tags);
+                    }
+                });
+            }
+        });
+    }
+
+    /** @return the tags of the photo, or null if the app does not know the photo; not on the ui thread */
+    public static List<String> loadTags(String path) {
+        Long id = FotoSql.execGetPathIdMap(path).get(path);
+        return (id == null) ? null : loadTags(new SelectedFiles(new String[]{path}, new Long[]{id}, null));
+    }
+
+    private static List<String> loadTags(SelectedFiles photo) {
+        List<TagSql.TagWorflowItem> items = TagSql.loadTagWorflowItems(photo.toIdString(), null);
+        if (items.isEmpty()) return null;
+        List<String> tags = items.get(0).tags;
+        return (tags != null) ? tags : Collections.<String>emptyList();
     }
 
     /** @return the tags after the change: with the favorite tag if it was missing, else without */
@@ -97,10 +132,8 @@ public final class Favorites {
             new TagWorflow().init(activity, photo, null)
                     .updateTags(favorite ? change : null, favorite ? null : change);
             // errors while writing are only logged: look what was stored
-            for (TagSql.TagWorflowItem item : TagSql.loadTagWorflowItems(photo.toIdString(), null)) {
-                List<String> tags = (item.tags != null) ? item.tags : Collections.<String>emptyList();
-                if (isFavorite(tags) == favorite) return tags;
-            }
+            List<String> tags = loadTags(photo);
+            if ((tags != null) && (isFavorite(tags) == favorite)) return tags;
         } catch (RuntimeException ex) {
             Log.e(Global.LOG_CONTEXT, "cannot change the favorite " + path, ex);
         }

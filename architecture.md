@@ -36,12 +36,13 @@ flowchart LR
         uil["Universal Image Loader<br/>(thumbnail cache)"]
         pv["k3b PhotoView<br/>(pinch-zoom view)"]
         osm["osmdroid 6.1 + mapsforge 0.20<br/>(offline/online maps)"]
+        ort["ONNX Runtime 1.22<br/>(image recognition, model TinyCLIP)"]
         ax["AndroidX core / viewpager /<br/>documentfile / annotation"]
         slf["slf4j"]
     end
 
     lib --> md & xmp & geo & zip & slf
-    app --> uil & pv & osm & ax & geo & zip & md & xmp & slf
+    app --> uil & pv & osm & ort & ax & geo & zip & md & xmp & slf
 ```
 
 | Module | Main packages | Responsibility |

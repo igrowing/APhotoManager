@@ -171,7 +171,12 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             @Override
             public void onShowMap() {
                 GalleryCursorFragment gallery = getGalleryFragment();
-                if (gallery != null) gallery.showOnMap("toolbar map");
+                if (gallery != null) gallery.showOnMap("toolbar map", getMapFilters());
+            }
+
+            @Override
+            public void onToggleFavorites() {
+                toggleFavoritesOnly();
             }
 
             @Override
@@ -213,6 +218,7 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             mode = GalleryToolbar.Mode.FULL;
         }
         mToolbar.setMode(mode);
+        mToolbar.showFavorites(isFavoritesOnly() ? GalleryToolbar.Shown.FAVORITES : GalleryToolbar.Shown.ALL);
         mToolbar.showSort(getCurrentSortID(), isCurrentSortAscending());
     }
 
@@ -243,8 +249,10 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         if (rebuilt || mMediaDbRebuiltInOnCreate) {
             mMediaDbRebuiltInOnCreate = false;
             reloadGui("media db rebuilt");
-        } else if (!mStorageAccessMissing) {
-            // pick up what other apps added, changed or deleted while we were away
+        }
+        if (!mStorageAccessMissing) {
+            // pick up what other apps added, changed or deleted while we were away, then read the
+            // positions and recognize the photos. A new copy needs that, too
             MediaContent2DBUpdateService sync = AndroFotoFinderApp.getMediaContent2DbUpdateService();
             if (sync != null) {
                 PhotoChangeNotifyer.PhotoChangedListener gallery =

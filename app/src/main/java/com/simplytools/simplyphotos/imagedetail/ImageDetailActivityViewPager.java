@@ -132,8 +132,10 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
     private ImagePagerAdapterFromCursorArray mAdapter = null;
     /** optional histogram over the photo; null in forward mode */
     private HistogramController mHistogram = null;
-    /** Share, Edit, Info, Delete, Slideshow over the photo; null in forward mode */
+    /** Share, Fav./Tag, Edit, Info, Delete, Slideshow over the photo; null in forward mode */
     private PhotoToolbar mToolbar = null;
+    /** the star in the toolbar; null in forward mode */
+    private FavoriteButton mFavoriteButton = null;
     /** the options menu: the toolbar buttons run its commands */
     private Menu mOptionsMenu = null;
     private TagUpdateTask mTagWorflow = null;
@@ -341,7 +343,20 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 public void runCommand(int menuItemId) {
                     runMenuCommand(menuItemId);
                 }
+
+                @Override
+                public void toggleFavorite() {
+                    onGuiTouched();
+                    mFavoriteButton.toggle();
+                }
+
+                @Override
+                public void editTags() {
+                    onGuiTouched();
+                    tagsShowEditDialog(getCurrentFoto());
+                }
             });
+            mFavoriteButton = new FavoriteButton(this, mToolbar.getFavoriteButton());
             mToolbar.setBottomReservedListener(new PhotoToolbar.BottomReservedListener() {
                 @Override
                 public void onBottomReservedChanged(int px) {
@@ -729,6 +744,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
     private void onCurrentPhotoChanged() {
         if (mHistogram != null) mHistogram.onPhotoChanged(getCurrentFilePath());
+        if (mFavoriteButton != null) mFavoriteButton.onPhotoChanged(getCurrentImageId(), getCurrentFilePath());
     }
 
     /**

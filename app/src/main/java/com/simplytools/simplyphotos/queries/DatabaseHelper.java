@@ -47,7 +47,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /** tables of {@link AutoTagDb}: what was recognized in the photos and the names of the places */
     public static final int DATABASE_VERSION_4_AUTO_TAG = 4;
 
-    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_4_AUTO_TAG;
+    /** the photos are recognized with another model */
+    public static final int DATABASE_VERSION_5_TINY_CLIP = 5;
+
+    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_5_TINY_CLIP;
 
     private static DatabaseHelper instance = null;
 
@@ -116,6 +119,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < DatabaseHelper.DATABASE_VERSION_4_AUTO_TAG) {
             version4Upgrade_CreateAutoTag(db);
+        } else if (oldVersion < DatabaseHelper.DATABASE_VERSION_5_TINY_CLIP) {
+            AutoTagDb.renewLabels(db);
         }
     }
 

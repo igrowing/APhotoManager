@@ -23,7 +23,7 @@ import com.simplytools.simplyphotos.queries.FotoSql;
 
 /**
  * The half-transparent toolbar at the bottom of the gallery (layout/bar_gallery): Slideshow,
- * Show on map, Search and Sort. The sort button shows what the gallery is sorted by (label) and in
+ * Show on map, Favorites, Search and Sort. The sort button shows what the gallery is sorted by (label) and in
  * which direction (icon); tapping it lists the sorts, the current one checked.
  */
 class GalleryToolbar {
@@ -31,20 +31,26 @@ class GalleryToolbar {
     enum Mode {
         /** photos are selected: the app bar has the commands for the selection */
         HIDDEN,
-        /** another app picks a photo: only searching and sorting */
+        /** another app picks a photo: only favorites, searching and sorting */
         PICK,
         /** another app picks a photo while the app is pinned: only sorting */
         PICK_LOCKED,
-        /** the app is pinned: no map and no search, which would leave the pinned gallery */
+        /** the app is pinned: no map, favorites and search, which would leave the pinned gallery */
         LOCKED,
-        /** Slideshow, Show on map, Search and Sort */
+        /** Slideshow, Show on map, Favorites, Search and Sort */
         FULL
     }
+
+    /** which photos of the folder the gallery shows */
+    enum Shown {ALL, FAVORITES}
 
     interface Actions {
         void onSlideshow();
 
         void onShowMap();
+
+        /** between all photos and only the favorites */
+        void onToggleFavorites();
 
         void onSearch();
 
@@ -62,6 +68,7 @@ class GalleryToolbar {
     private final View mBar;
     private final View mSlideshowButton;
     private final View mMapButton;
+    private final TextView mFavoritesButton;
     private final View mSearchButton;
     private final TextView mSortButton;
     private int mSortId = FotoSql.SORT_BY_DEFAULT;
@@ -77,6 +84,7 @@ class GalleryToolbar {
         }
         mSlideshowButton = mBar.findViewById(R.id.bar_slideshow);
         mMapButton = mBar.findViewById(R.id.bar_map);
+        mFavoritesButton = (TextView) mBar.findViewById(R.id.bar_favorites);
         mSearchButton = mBar.findViewById(R.id.bar_search);
         mSortButton = (TextView) mBar.findViewById(R.id.bar_sort);
 
@@ -90,6 +98,12 @@ class GalleryToolbar {
             @Override
             public void onClick(View v) {
                 mActions.onShowMap();
+            }
+        });
+        mFavoritesButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mActions.onToggleFavorites();
             }
         });
         mSearchButton.setOnClickListener(new View.OnClickListener() {
@@ -112,9 +126,19 @@ class GalleryToolbar {
         boolean locked = (mode == Mode.LOCKED) || (mode == Mode.PICK_LOCKED);
         mSlideshowButton.setVisibility(pick ? View.GONE : View.VISIBLE);
         mMapButton.setVisibility((pick || locked) ? View.GONE : View.VISIBLE);
+        mFavoritesButton.setVisibility(locked ? View.GONE : View.VISIBLE);
         mSearchButton.setVisibility(locked ? View.GONE : View.VISIBLE);
         // a bar that is gone is not laid out: tell the listener here that it takes no room
         notifyBottomReserved();
+    }
+
+    /** the star of the button is lit while only the favorites are shown */
+    void showFavorites(Shown shown) {
+        boolean lit = (shown == Shown.FAVORITES);
+        mFavoritesButton.setCompoundDrawablesRelativeWithIntrinsicBounds(0,
+                lit ? R.drawable.ic_bar_favorites_on : R.drawable.ic_bar_favorites, 0, 0);
+        mFavoritesButton.setContentDescription(mActivity.getString(
+                lit ? R.string.favorites_button_on : R.string.favorites_button_off));
     }
 
     /**

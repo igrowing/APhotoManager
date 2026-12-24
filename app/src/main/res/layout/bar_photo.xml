@@ -11,7 +11,7 @@
  * (at your option) any later version.
  */
  -->
-<!-- portrait toolbar over the photo: Share, Edit, Delete, Details, Slideshow at the bottom.
+<!-- portrait toolbar over the photo: Share, Fav./Tag, Edit, Info, Delete, Slideshow at the bottom.
      It hides and shows together with the app bar. Landscape: layout-land/bar_photo.xml -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/photo_bar"
@@ -32,6 +32,16 @@
         android:drawableTop="@drawable/ic_bar_share"
         android:focusable="true"
         android:text="@string/bar_share_label" />
+
+    <TextView
+        android:id="@+id/bar_favorite"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_favorites"
+        android:focusable="true"
+        android:text="@string/bar_favorite_label" />
 
     <TextView
         android:id="@+id/bar_edit"

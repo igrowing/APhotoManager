@@ -18,9 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ServiceInfo;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -28,8 +28,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Guards the merged AndroidManifest against regressions: these are the declarations
@@ -53,12 +55,20 @@ public class ManifestTest {
         return Arrays.asList(permissions);
     }
 
+    /** privacy.md promises it: no library reports the use of the app to its maker */
     @Test
-    public void mlKit_canNotSendUsageStatistics() throws Exception {
-        ServiceInfo[] services = app().getPackageManager()
-                .getPackageInfo(app().getPackageName(), PackageManager.GET_SERVICES).services;
-        for (ServiceInfo service : services) {
-            assertFalse(service.name, service.name.endsWith("TransportBackendDiscovery"));
+    public void noLibrarySendsUsageStatistics() throws Exception {
+        PackageInfo info = app().getPackageManager().getPackageInfo(app().getPackageName(),
+                PackageManager.GET_SERVICES | PackageManager.GET_PROVIDERS | PackageManager.GET_RECEIVERS);
+        List<ComponentInfo> components = new ArrayList<>();
+        if (info.services != null) components.addAll(Arrays.asList(info.services));
+        if (info.providers != null) components.addAll(Arrays.asList(info.providers));
+        if (info.receivers != null) components.addAll(Arrays.asList(info.receivers));
+        assertFalse(components.isEmpty());
+        for (ComponentInfo component : components) {
+            String name = component.name.toLowerCase(Locale.ROOT);
+            assertFalse(name, name.contains("telemetry") || name.contains("datatransport")
+                    || name.contains("analytics") || name.startsWith("com.google."));
         }
     }
 

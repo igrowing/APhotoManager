@@ -37,6 +37,14 @@ public class PlaceIndexTest {
     }
 
     @Test
+    public void columnsOfTheSearchAreIgnored() throws IOException {
+        PlaceIndex.Place place = index("43.318\t11.331\tIT\tSiena\t\t53901\t16\tSienne|Sienna\n")
+                .findNearest(43.3, 11.3, 25);
+        assertEquals("Siena", place.name);
+        assertNull(place.asciiName);
+    }
+
+    @Test
     public void nothingNear_isNull() throws IOException {
         assertNull("the open sea gets no made-up town", index(LIST).findNearest(40, -30, 25));
     }

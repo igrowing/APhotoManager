@@ -26,6 +26,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Point;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -35,6 +36,7 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 import android.widget.Toast;
@@ -46,7 +48,6 @@ import com.simplytools.simplyphotos.autotag.AutoTagJobService;
 import com.simplytools.simplyphotos.autotag.AutoTagger;
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.imagedetail.HugeImageLoader;
-import com.simplytools.simplyphotos.android.util.LongTaskService;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScanner;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerExifInterface;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerImageMetaReader;
@@ -105,6 +106,7 @@ public class SettingsActivity extends PreferenceActivity {
         prefs.putBoolean("clearSelectionAfterCommand", Global.clearSelectionAfterCommand);
         prefs.putBoolean("showVideos", Global.showVideos);
         prefs.putBoolean("autoTag", Global.autoTag);
+        prefs.putBoolean("autoTagOnlyCharging", Global.autoTagOnlyCharging);
         prefs.putBoolean("xmp_file_schema_long", LibGlobal.preferLongXmpFormat);
 
         prefs.putBoolean("mapsForgeEnabled", Global.mapsForgeEnabled);
@@ -184,6 +186,7 @@ public class SettingsActivity extends PreferenceActivity {
         Global.clearSelectionAfterCommand       = getPref(prefs, "clearSelectionAfterCommand", Global.clearSelectionAfterCommand);
         Global.showVideos                       = getPref(prefs, "showVideos", Global.showVideos);
         Global.autoTag                          = getPref(prefs, "autoTag", Global.autoTag);
+        Global.autoTagOnlyCharging              = getPref(prefs, "autoTagOnlyCharging", Global.autoTagOnlyCharging);
         LibGlobal.preferLongXmpFormat       = getPref(prefs, "xmp_file_schema_long", LibGlobal.preferLongXmpFormat);
 
         Global.mapsForgeEnabled                 = getPref(prefs, "mapsForgeEnabled", Global.mapsForgeEnabled);
@@ -444,16 +447,42 @@ public class SettingsActivity extends PreferenceActivity {
             if (autoTag != null) getPreferenceScreen().removePreference(autoTag);
             return;
         }
-        Preference scanNow = findPreference("autoTagNow");
-        if (scanNow != null) {
-            scanNow.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
-                    LongTaskService.askForNotifications(SettingsActivity.this);
-                    AutoTagger.scanNow(getApplicationContext());
-                    return true;
+        // at once, so the status shows what the change does
+        Preference.OnPreferenceChangeListener onChange = new Preference.OnPreferenceChangeListener() {
+            @Override
+            public boolean onPreferenceChange(Preference preference, Object newValue) {
+                if ("autoTag".equals(preference.getKey())) {
+                    Global.autoTag = (Boolean) newValue;
+                } else {
+                    Global.autoTagOnlyCharging = (Boolean) newValue;
                 }
-            });
+                AutoTagJobService.update(getApplicationContext());
+                return true;
+            }
+        };
+        findPreference("autoTag").setOnPreferenceChangeListener(onChange);
+        findPreference("autoTagOnlyCharging").setOnPreferenceChangeListener(onChange);
+        // can only be tapped while the battery settings stop the scan
+        findPreference("autoTagStatus").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                AutoTagger.forgetFrozen(getApplicationContext());
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+                return true;
+            }
+        });
+    }
+
+    private static int getStateText(AutoTagger.State state) {
+        switch (state) {
+            case COMPLETE: return R.string.auto_tag_complete;
+            case SCANNING: return R.string.auto_tag_scanning;
+            case FAILED: return R.string.auto_tag_failed;
+            case BLOCKED: return R.string.auto_tag_blocked;
+            case WAITS_FOR_CHARGER: return R.string.auto_tag_waits_for_charger;
+            case WAITS_FOR_COOLING: return R.string.auto_tag_waits_for_cooling;
+            default: return R.string.auto_tag_continues_soon;
         }
     }
 
@@ -461,14 +490,21 @@ public class SettingsActivity extends PreferenceActivity {
     private final Runnable mShowAutoTagProgress = new Runnable() {
         @Override
         public void run() {
-            final Preference scanNow = findPreference("autoTagNow");
-            if (scanNow == null) return;
+            final Preference status = findPreference("autoTagStatus");
+            if (status == null) return;
             AutoTagger.loadProgress(getApplicationContext(), new AutoTagger.ProgressListener() {
                 @Override
-                public void onProgressLoaded(AutoTagDb.Progress progress) {
+                public void onProgressLoaded(AutoTagDb.Progress progress, AutoTagger.State state) {
                     if (!mResumed) return;
-                    scanNow.setSummary(getString(R.string.settings_auto_tag_now_summary,
-                            progress.photos - progress.pending, progress.photos));
+                    String scanned = getString(R.string.auto_tag_scanned,
+                            progress.photos - progress.pending, progress.photos);
+                    status.setSelectable(state == AutoTagger.State.BLOCKED);
+                    // switched off: it neither works nor waits
+                    status.setSummary(status.isEnabled() ? scanned + " " + getString(getStateText(state)) : scanned);
+                    // e.g. the scan was just switched on, or the phone has cooled down
+                    if ((state == AutoTagger.State.CONTINUES_SOON) || (state == AutoTagger.State.BLOCKED)) {
+                        AutoTagger.scanWhileOpen(getApplicationContext());
+                    }
                     mHandler.postDelayed(mShowAutoTagProgress, AUTO_TAG_PROGRESS_MILLIS);
                 }
             });

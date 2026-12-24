@@ -125,6 +125,15 @@ public final class AutoTagDb {
         db.execSQL("DELETE FROM " + TABLE_LABELS + " WHERE gone_since < " + (nowSeconds - KEEP_GONE_SECONDS));
     }
 
+    /**
+     * All photos are recognized again, because the recognition has changed. The search finds the
+     * old labels until then.
+     */
+    public static void renewLabels(SQLiteDatabase db) {
+        // no file has this size, so every photo looks changed
+        db.execSQL("UPDATE " + TABLE_LABELS + " SET size = -1");
+    }
+
     /** @return the next photos to recognize, the newest first, with an id below beforeId */
     static List<Photo> nextPhotos(SQLiteDatabase db, long beforeId, int limit) {
         List<Photo> photos = new ArrayList<>(limit);

@@ -77,6 +77,7 @@ import com.simplytools.simplyphotos.directory.DirectoryPickerFragment;
 import com.simplytools.simplyphotos.imagedetail.ImageDetailActivityViewPager;
 import com.simplytools.simplyphotos.imagedetail.ImageDetailMetaDialogBuilder;
 import com.simplytools.simplyphotos.locationmap.GeoEditActivity;
+import com.simplytools.simplyphotos.locationmap.MapFilter;
 import com.simplytools.simplyphotos.locationmap.MapGeoPickerActivity;
 import com.simplytools.simplyphotos.locationmap.PhotoMapActivity;
 import com.simplytools.simplyphotos.queries.CursorLoaderWithException;
@@ -671,11 +672,15 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
                 getCurrentQuery(), ImageDetailActivityViewPager.ACTIVITY_ID);
     }
 
-    /** gallery toolbar: shows where the photos of the gallery were taken */
+    /**
+     * gallery toolbar: shows where the photos of the gallery were taken
+     *
+     * @param filters what limits the photos of the gallery
+     */
     // a platform fragment like the rest of this class: androidx.fragment is not a dependency
     @SuppressWarnings("deprecation")
-    public void showOnMap(String why) {
-        PhotoMapActivity.showActivity(why, this.getActivity(), getCurrentQuery());
+    public void showOnMap(String why, List<MapFilter> filters) {
+        PhotoMapActivity.showActivity(why, this.getActivity(), getCurrentQuery(), filters);
     }
 
     private QueryParameter getCurrentQuery(QueryParameter rootQuery) {
@@ -1609,6 +1614,8 @@ showActivity(String debugContext, Activity context,
             if (Global.debugEnabled) {
                 Log.i(Global.LOG_CONTEXT, mDebugPrefix + " onLoaderReset" + getDebugContext());
             }
+            // android destroys the loader after the fragment is gone, when it needs the memory
+            if (mAdapter == null) return;
             mAdapter.swapCursor(null);
             mFastScrollLabels.clear();
             notifyPhotoChanged();

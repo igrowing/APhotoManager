@@ -42,6 +42,7 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -55,8 +56,10 @@ import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.directory.DirectoryLoaderTask;
 import com.simplytools.simplyphotos.directory.DirectoryPickerFragment;
 import com.simplytools.simplyphotos.locationmap.LocationMapFragment;
+import com.simplytools.simplyphotos.locationmap.MapFilter;
 import com.simplytools.simplyphotos.queries.AndroidAlbumUtils;
 import com.simplytools.simplyphotos.queries.FotoSql;
+import com.simplytools.simplyphotos.tagDB.Favorites;
 import com.simplytools.simplyphotos.tagDB.TagSql;
 import com.simplytools.simplyphotos.tagDB.TagsPickerFragment;
 import com.simplytools.simplyphotos.android.osmdroid.OsmdroidUtil;
@@ -90,7 +93,11 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
 
     protected GalleryQueryParameter mGalleryQueryParameter = new GalleryQueryParameter();
 
+    private static final String FAVORITES_TITLE_PREFIX = "\u2605 ";
+
     protected String mTitleResultCount = "";
+    /** the favorites were just asked for: say so if there are none */
+    private boolean mTellNoFavorites = false;
 
     protected boolean mHasEmbeddedDirPicker = false;
 
@@ -268,6 +275,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         private static final String STATE_SUB_FILTR_MODE = "currentSubFilterMode";
 
         private static final String STATE_MODE_BEFORE_SEARCH = "subFilterModeBeforeSearch";
+        private static final String STATE_FAVORITES_ONLY = "favoritesOnly";
 
         /**
          * mCurrentSubFilterMode = SUB_FILTER_MODE_XXX: which filter addon is currently active
@@ -289,6 +297,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         private int mCurrentSubFilterMode = SUB_FILTER_MODE_NONE;
         /** what the gallery showed before the search, and shows again afterwards */
         private int mSubFilterModeBeforeSearch = SUB_FILTER_MODE_NONE;
+        /** shows only the favorites of the folder, album, search... that is selected */
+        private boolean mFavoritesOnly = false;
         private String mAlbumName = null;
 
         /**
@@ -372,55 +382,117 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          */
         private QueryParameter calculateEffectiveGalleryContentQuery(QueryParameter rootQuery) {
             QueryParameter result = new QueryParameter(rootQuery);
+            if (!addSubFilter(result)) return null;
 
-            final IGalleryFilter currentSubFilterSettings = this.getCurrentSubFilterSettings();
-            if (currentSubFilterSettings != null) {
-
-                if (result == null) return null;
-
-                switch (mCurrentSubFilterMode) {
-                    case SUB_FILTER_MODE_SEARCH_BAR:
-                        TagSql.addFilterAny(result, currentSubFilterSettings.getInAnyField());
-                        break;
-                    case SUB_FILTER_MODE_GEO:
-                        FotoSql.addWhereFilterLatLon(result, currentSubFilterSettings);
-                        break;
-                    case SUB_FILTER_MODE_TAG:
-                        TagSql.addWhereTagsIncluded(result, currentSubFilterSettings.getTagsAllIncluded(), false);
-                        break;
-                    case SUB_FILTER_MODE_PATH:
-                    case SUB_FILTER_MODE_ALBUM: {
-                        final String path = currentSubFilterSettings.getPath();
-                        if (!StringUtils.isNullOrEmpty(path)) {
-                            Uri uri = Uri.fromFile(new File(path));
-                            QueryParameter albumQuery = AndroidAlbumUtils.getQueryFromUri(
-                                    mDebugPrefix + " calculateEffectiveGalleryContentQuery ",
-                                    BaseQueryActivity.this, null, uri, null);
-                            if (albumQuery != null) {
-                                result.getWhereFrom(albumQuery, true);
-                            } else if (PhotoPropertiesMediaFilesScanner.isNoMedia(path, PhotoPropertiesMediaFilesScanner.DEFAULT_SCAN_DEPTH)) {
-                                // do not show (parent-)directories that contain ".nomedia"
-                                return null;
-                            } else {
-                                FotoSql.addPathWhere(result, path, this.getDirQueryID());
-                            }
-                        }
-                    }
-                    break;
-
-                    case SUB_FILTER_MODE_DATE:
-                        FotoSql.addWhereDateMinMax(result, currentSubFilterSettings.getDateMin(), currentSubFilterSettings.getDateMax());
-                        break;
-                    case SUB_FILTER_MODE_DATE_MODIFIED:
-                        FotoSql.addWhereDateModifiedMinMax(result, currentSubFilterSettings.getDateModifiedMin(), currentSubFilterSettings.getDateModifiedMax());
-                        break;
-                }
+            if (mFavoritesOnly) {
+                TagSql.addWhereTagsIncluded(result, Collections.singletonList(Favorites.TAG), false);
             }
 
             if (mCurrentSortID != IGalleryFilter.SORT_BY_NONE) {
                 FotoSql.setSort(result, mCurrentSortID, mCurrentSortAscending);
             }
             return result;
+        }
+
+        /**
+         * adds the condition of mCurrentSubFilterMode
+         *
+         * @return false for a directory that must not be shown
+         */
+        private boolean addSubFilter(QueryParameter result) {
+            final IGalleryFilter currentSubFilterSettings = this.getCurrentSubFilterSettings();
+            if (currentSubFilterSettings == null) return true;
+
+            switch (mCurrentSubFilterMode) {
+                case SUB_FILTER_MODE_SEARCH_BAR:
+                    TagSql.addFilterAny(result, currentSubFilterSettings.getInAnyField());
+                    break;
+                case SUB_FILTER_MODE_GEO:
+                    FotoSql.addWhereFilterLatLon(result, currentSubFilterSettings);
+                    break;
+                case SUB_FILTER_MODE_TAG:
+                    TagSql.addWhereTagsIncluded(result, currentSubFilterSettings.getTagsAllIncluded(), false);
+                    break;
+                case SUB_FILTER_MODE_PATH:
+                case SUB_FILTER_MODE_ALBUM: {
+                    final String path = currentSubFilterSettings.getPath();
+                    if (!StringUtils.isNullOrEmpty(path)) {
+                        Uri uri = Uri.fromFile(new File(path));
+                        QueryParameter albumQuery = AndroidAlbumUtils.getQueryFromUri(
+                                mDebugPrefix + " calculateEffectiveGalleryContentQuery ",
+                                BaseQueryActivity.this, null, uri, null);
+                        if (albumQuery != null) {
+                            result.getWhereFrom(albumQuery, true);
+                        } else if (PhotoPropertiesMediaFilesScanner.isNoMedia(path, PhotoPropertiesMediaFilesScanner.DEFAULT_SCAN_DEPTH)) {
+                            // do not show (parent-)directories that contain ".nomedia"
+                            return false;
+                        } else {
+                            FotoSql.addPathWhere(result, path, this.getDirQueryID());
+                        }
+                    }
+                }
+                break;
+
+                case SUB_FILTER_MODE_DATE:
+                    FotoSql.addWhereDateMinMax(result, currentSubFilterSettings.getDateMin(), currentSubFilterSettings.getDateMax());
+                    break;
+                case SUB_FILTER_MODE_DATE_MODIFIED:
+                    FotoSql.addWhereDateModifiedMinMax(result, currentSubFilterSettings.getDateModifiedMin(), currentSubFilterSettings.getDateModifiedMax());
+                    break;
+            }
+            return true;
+        }
+
+        /** @return what limits the photos of the gallery, each with a short name */
+        private List<MapFilter> getMapFilters() {
+            List<MapFilter> filters = new ArrayList<>();
+            QueryParameter base = FotoSql.getConditions(mGalleryContentBaseQuery);
+            QueryParameter sub = new QueryParameter();
+            addSubFilter(sub);
+            if (mCurrentSubFilterMode == SUB_FILTER_MODE_ALBUM) {
+                // an album may be the base query, too: that is one filter for the user
+                sub.getWhereFrom(base, true);
+            } else if (base.hasWhere()) {
+                boolean area = FotoSql.hasArea(base);
+                filters.add(new MapFilter(area ? MapFilter.Kind.AREA : MapFilter.Kind.OTHER,
+                        getString(area ? R.string.map_filter_area : R.string.filter_menu_title), base));
+            }
+            if (sub.hasWhere()) filters.add(createMapFilter(sub));
+            if (mFavoritesOnly) {
+                QueryParameter favorites = new QueryParameter();
+                TagSql.addWhereTagsIncluded(favorites, Collections.singletonList(Favorites.TAG), false);
+                filters.add(new MapFilter(MapFilter.Kind.FAVORITES, getString(R.string.bar_favorites_label),
+                        favorites));
+            }
+            return filters;
+        }
+
+        /** a path that includes the subfolders ends with "/%" */
+        private String getFolderName(File path) {
+            return ("%".equals(path.getName()) && (path.getParentFile() != null))
+                    ? path.getParentFile().getName() : path.getName();
+        }
+
+        private MapFilter createMapFilter(QueryParameter condition) {
+            final GalleryFilterParameter settings = getCurrentSubFilterSettings();
+            switch (mCurrentSubFilterMode) {
+                case SUB_FILTER_MODE_PATH:
+                    return new MapFilter(MapFilter.Kind.FOLDER, getFolderName(settings.getPathFile()), condition);
+                case SUB_FILTER_MODE_SEARCH_BAR:
+                    return new MapFilter(MapFilter.Kind.SEARCH, settings.getInAnyField(), condition);
+                case SUB_FILTER_MODE_TAG:
+                    return new MapFilter(MapFilter.Kind.TAG, ListUtils.toString(settings.getTagsAllIncluded()),
+                            condition);
+                case SUB_FILTER_MODE_DATE:
+                    return new MapFilter(MapFilter.Kind.DATE, settings.getDatePath(), condition);
+                case SUB_FILTER_MODE_DATE_MODIFIED:
+                    return new MapFilter(MapFilter.Kind.DATE, settings.getDateModifiedPath(), condition);
+                case SUB_FILTER_MODE_GEO:
+                    return new MapFilter(MapFilter.Kind.AREA, getString(R.string.map_filter_area), condition);
+                default:
+                    return new MapFilter(MapFilter.Kind.OTHER,
+                            (mAlbumName != null) ? mAlbumName : getString(R.string.bookmark), condition);
+            }
         }
 
         public boolean isGeoPick() {
@@ -520,6 +592,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                             savedInstanceState.getInt(STATE_SUB_FILTR_MODE, this.mCurrentSubFilterMode));
                 this.mSubFilterModeBeforeSearch =
                         savedInstanceState.getInt(STATE_MODE_BEFORE_SEARCH, SUB_FILTER_MODE_NONE);
+                this.mFavoritesOnly = savedInstanceState.getBoolean(STATE_FAVORITES_ONLY, false);
             }
 
             // all parameters loaded: either album, filter or path
@@ -574,6 +647,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             savedInstanceState.putBoolean(STATE_SortAscending, this.mCurrentSortAscending);
             savedInstanceState.putInt(STATE_SUB_FILTR_MODE, this.mCurrentSubFilterMode);
             savedInstanceState.putInt(STATE_MODE_BEFORE_SEARCH, this.mSubFilterModeBeforeSearch);
+            savedInstanceState.putBoolean(STATE_FAVORITES_ONLY, this.mFavoritesOnly);
 
             if ((mGalleryQueryParameter != null) && (mGalleryQueryParameter.mGalleryContentBaseQuery != null)) {
                 savedInstanceState.putString(EXTRA_QUERY, mGalleryQueryParameter.mGalleryContentBaseQuery.toReParseableString());
@@ -1181,6 +1255,15 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         this.mTitleResultCount = (count > 0) ? ("(" + count + ")") : "";
         setTitle();
 
+        if (mGalleryQueryParameter.mFavoritesOnly) {
+            // the folder may still have other photos: stay there
+            if ((count == 0) && mTellNoFavorites) {
+                Toast.makeText(this, R.string.favorites_none, Toast.LENGTH_LONG).show();
+            }
+            mTellNoFavorites = false;
+            return;
+        }
+
         // current path does not contain photo => refreshLocal witout current path
         if ((count == 0) &&(mGalleryQueryParameter.clearPathIfActive())) {
             setTitle();
@@ -1197,6 +1280,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             if (StringUtils.isNullOrEmpty(title)) title = getString(R.string.gallery_title);
         }
         if (title != null) {
+            if (mGalleryQueryParameter.mFavoritesOnly) title = FAVORITES_TITLE_PREFIX + title;
             if (hasParentCallContext()) {
                 this.setTitle("<" + mTitleResultCount + title);
             } else {
@@ -1316,6 +1400,32 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         return true;
     }
 
+    /** @return what limits the photos of the gallery: the map tells it and can show more */
+    protected List<MapFilter> getMapFilters() {
+        return mGalleryQueryParameter.getMapFilters();
+    }
+
+    protected boolean isFavoritesOnly() {
+        return mGalleryQueryParameter.mFavoritesOnly;
+    }
+
+    /** Shows only the favorites of the current folder, search..., or all photos again. */
+    protected void toggleFavoritesOnly() {
+        mGalleryQueryParameter.mFavoritesOnly = !mGalleryQueryParameter.mFavoritesOnly;
+        mTellNoFavorites = mGalleryQueryParameter.mFavoritesOnly;
+        reloadGui("favorites only " + mGalleryQueryParameter.mFavoritesOnly);
+        setTitle();
+        // the button of the gallery toolbar shows the new state
+        invalidateOptionsMenu();
+    }
+
+    /** @return false if all photos are shown already */
+    private boolean clearFavoritesOnly() {
+        if (!isFavoritesOnly()) return false;
+        toggleFavoritesOnly();
+        return true;
+    }
+
     // char(s) typing in filter is active
     private static final int HANDLER_FILTER_TEXT_CHANGED = 0;
     private static final int HANDLER_FILTER_TEXT_DELAY = 500;
@@ -1355,8 +1465,9 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             searchView.closeSearch();
 
             // ??bug?? : with back-key on my android-4.2 the soft keyboard does not close
-        } else if ((searchView != null) || !clearSearch()) {
-            // without a search bar in the menu there is a search screen: back leaves its result first
+        } else if ((searchView != null) || !(clearSearch() || clearFavoritesOnly())) {
+            // without a search bar in the menu there is a search screen: back leaves its result
+            // first, then the favorites
             super.onBackPressed();
         }
     }

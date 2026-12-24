@@ -96,10 +96,16 @@ this program. If not, see <http://www.gnu.org/licenses/>
             android:key="autoTag"
             android:summary="@string/settings_auto_tag_summary"
             android:title="@string/settings_auto_tag_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="autoTag"
+            android:key="autoTagOnlyCharging"
+            android:title="@string/settings_auto_tag_only_charging_title" />
         <Preference
             android:dependency="autoTag"
-            android:key="autoTagNow"
-            android:title="@string/settings_auto_tag_now_title" />
+            android:key="autoTagStatus"
+            android:selectable="false"
+            android:title="@string/settings_auto_tag_status_title" />
     </PreferenceCategory>
 
     <!-- removed in code where the gallery reads MediaStore directly (android 9 and older) -->

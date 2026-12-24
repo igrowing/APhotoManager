@@ -1,0 +1,264 @@
+Dog	Animal	Pet
+Cat	Animal	Pet
+Bird	Animal
+Horse	Animal
+Cow	Animal
+Sheep	Animal
+Goat	Animal
+Fish	Animal
+Insect	Animal
+Butterfly	Insect	Animal
+Rabbit	Animal
+Chicken	Animal
+Duck	Animal
+Pig	Animal
+Squirrel	Animal
+Deer	Animal
+Lion	Animal
+Elephant	Animal
+Monkey	Animal
+Pet
+Person
+Woman	Person
+Man	Person
+Child	Person
+Baby	Person
+Crowd	Person
+Portrait	Person
+Selfie	Person
+Smile
+Family	Person
+Skier	Person	Ski	Snow
+Cyclist	Person
+Hand
+Face
+Building
+House	Building
+Tower	Building
+Church	Building
+Castle	Building
+Bridge
+Skyscraper	Building
+Factory	Building
+Stadium	Building
+Barn	Building
+Ruins
+Monument
+Statue
+Architecture
+Street	Road
+Road
+City
+Village
+Square
+Market
+Shop
+Restaurant
+Museum
+School
+Hotel
+Airport
+Harbor
+Railway
+Tunnel
+Stairs
+Door
+Window
+Roof
+Wall
+Fence
+Gate
+Terrace
+Balcony
+Garage
+Swimming pool
+Playground
+Cemetery
+Construction site
+Snow
+Ice
+Mountain
+Hill
+Lake	Water
+River	Water
+Sea	Water
+Beach	Sea
+Waterfall	Water
+Island
+Desert
+Forest	Tree
+Tree
+Branch
+Flower
+Grass
+Leaf
+Garden
+Park
+Field
+Vineyard
+Cave
+Rock
+Cliff
+Valley
+Glacier	Mountain
+Landscape
+Water
+Sky
+Cloud	Sky
+Sunset	Sky
+Sunrise	Sky
+Night
+Moon
+Star
+Rainbow	Sky
+Fog
+Rain
+Storm
+Lightning
+Fireworks
+Silhouette
+Reflection
+Shadow
+Car	Vehicle
+Truck	Vehicle
+Bus	Vehicle
+Motorcycle	Vehicle
+Bicycle
+Train	Vehicle
+Tram	Vehicle
+Boat
+Ship	Boat
+Sailboat	Boat
+Airplane
+Helicopter
+Vehicle
+Cable car
+Ski lift
+Tractor	Vehicle
+Scooter	Vehicle
+Ski
+Snowboard	Snow
+Ski resort	Snow	Ski
+Ice skating	Sport
+Football	Sport
+Basketball	Sport
+Tennis	Sport
+Golf	Sport
+Surfing	Sport
+Swimming
+Hiking
+Climbing	Sport
+Running
+Dancing
+Yoga
+Fishing
+Camping
+Tent
+Sport
+Room
+Living room	Room
+Kitchen	Room
+Bedroom	Room
+Bathroom	Room
+Office	Room
+Furniture
+Chair	Furniture
+Rocking chair	Chair	Furniture
+Armchair	Chair	Furniture
+Sofa	Furniture
+Table	Furniture
+Desk	Furniture
+Bed	Furniture
+Lamp
+Carpet
+Floor
+Curtain
+Mirror
+Bookshelf	Furniture
+Cushion
+Fireplace
+Dress
+Shirt
+Sweater
+Jacket
+Hat
+Shoe
+Slippers
+Sock
+Glasses
+Bag
+Umbrella
+Watch
+Jewelry
+Textile
+Wool
+Uniform
+Costume
+Helmet
+Food
+Meal	Food
+Pizza	Food
+Pasta	Food
+Bread	Food
+Cake	Food
+Dessert	Food
+Fruit	Food
+Vegetable	Food
+Salad	Food
+Meat	Food
+Soup	Food
+Coffee	Drink
+Tea	Drink
+Wine	Drink
+Beer	Drink
+Cocktail	Drink
+Bottle
+Glass
+Cup
+Plate
+Barbecue	Food
+Ice cream	Food
+Computer
+Phone
+Television
+Camera
+Keyboard
+Book
+Newspaper
+Document
+Screenshot
+Sign
+Poster
+Map
+Painting
+Drawing
+Toy
+Doll
+Balloon
+Gift
+Candle
+Clock
+Tool
+Machine
+Engine
+Robot
+Musical instrument
+Guitar	Musical instrument
+Piano	Musical instrument
+Wedding
+Birthday party	Party
+Concert
+Party
+Christmas tree
+Festival
+Parade
+Meeting
+Classroom	Room
+Graduation
+Sitting
+Metal
+Wood
+Stone
+Brick
+Concrete
+Plastic

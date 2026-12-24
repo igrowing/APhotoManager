@@ -1370,6 +1370,17 @@ public class FotoSql extends FotoSqlBase {
         }
     }
 
+    /** @return only the conditions of the query, without the visibility that every query of the gallery has */
+    public static QueryParameter getConditions(QueryParameter query) {
+        return new QueryParameter().getWhereFrom(query, false)
+                .removeWhere(getFilterExpressionVisibility(VISIBILITY.DEFAULT));
+    }
+
+    /** true if the query is limited to an area of the map */
+    public static boolean hasArea(QueryParameter query) {
+        return new QueryParameter(query).getWhereParameter(FILTER_EXPR_LAT_MIN, false) != null;
+    }
+
     /** adds visibility to sql of parameters, if not set yet */
     public static QueryParameter setWhereVisibility(QueryParameter parameters, VISIBILITY visibility) {
         if (parameters.toFrom() == null) {

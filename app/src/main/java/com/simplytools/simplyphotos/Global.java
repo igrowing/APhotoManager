@@ -79,6 +79,8 @@ public class Global {
 
     /** if true the app recognizes what is in the photos, so the search finds it */
     public static boolean autoTag = true;
+    /** if true {@link #autoTag} never uses the battery */
+    public static boolean autoTagOnlyCharging = false;
 
     /** space in pixels between two gallery thumbnails; 0 means thumbnails touch */
     public static int gridCellSpacing = 1;

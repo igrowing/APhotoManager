@@ -21,18 +21,27 @@ import android.widget.TextView;
 import com.simplytools.simplyphotos.R;
 
 /**
- * The half-transparent toolbar over the photo: Share, Edit, Info, Delete and Slideshow.
+ * The half-transparent toolbar over the photo: Share, Fav./Tag, Edit, Info, Delete and Slideshow.
  * In portrait it is a bar at the bottom (layout/bar_photo), in landscape a rail on the right
  * (layout-land/bar_photo), so it never covers the histogram.
  *
  * <p>Each button runs the options-menu command of the same meaning. The commands stay in the
  * menu, hidden from the overflow, so their handlers and locked mode (fewer commands) are kept in
  * one place: a button whose command is not in the menu is not shown.</p>
+ *
+ * <p>Fav./Tag is different: a tap switches the favorite, a long press opens the tags.
+ * The command "Tags" stays in the overflow, too: a long press is easy to miss.</p>
  */
 class PhotoToolbar {
     /** runs the menu command with the given id */
     interface CommandRunner {
         void runCommand(int menuItemId);
+
+        /** the star was tapped */
+        void toggleFavorite();
+
+        /** the star was pressed long */
+        void editTags();
     }
 
     /** is told how much room the toolbar takes at the bottom of the screen */
@@ -50,6 +59,7 @@ class PhotoToolbar {
     };
 
     private final View mBar;
+    private final TextView mFavoriteButton;
     private final TextView mSlideshowButton;
     private final boolean mIsRail;
     private int mBottomReserved = -1;
@@ -60,6 +70,7 @@ class PhotoToolbar {
             throw new IllegalStateException("the layout has no photo_bar");
         }
         mSlideshowButton = (TextView) mBar.findViewById(R.id.bar_slideshow);
+        mFavoriteButton = (TextView) mBar.findViewById(R.id.bar_favorite);
         mIsRail = activity.getResources().getBoolean(R.bool.photo_bar_is_rail);
 
         for (final int[] buttonCommand : BUTTON_COMMANDS) {
@@ -70,6 +81,23 @@ class PhotoToolbar {
                 }
             });
         }
+        mFavoriteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                runner.toggleFavorite();
+            }
+        });
+        mFavoriteButton.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                runner.editTags();
+                return true;
+            }
+        });
+    }
+
+    TextView getFavoriteButton() {
+        return mFavoriteButton;
     }
 
     /**
@@ -83,6 +111,7 @@ class PhotoToolbar {
             mBar.findViewById(buttonCommand[0]).setVisibility((item != null) ? View.VISIBLE : View.GONE);
             if (item != null) item.setVisible(false);
         }
+        mFavoriteButton.setVisibility((menu.findItem(R.id.cmd_edit_tags) != null) ? View.VISIBLE : View.GONE);
         for (int i = 0; i < menu.size(); i++) {
             menu.getItem(i).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
         }

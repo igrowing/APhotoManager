@@ -46,11 +46,13 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 29)
 public class PhotoToolbarTest {
     private static final int[] BUTTONS = {
-            R.id.bar_share, R.id.bar_edit, R.id.bar_details, R.id.bar_delete, R.id.bar_slideshow};
+            R.id.bar_share, R.id.bar_favorite, R.id.bar_edit, R.id.bar_details, R.id.bar_delete, R.id.bar_slideshow};
 
     private Activity activity;
     private final List<Integer> commands = new ArrayList<>();
     private PhotoToolbar toolbar;
+    private int favoriteTaps = 0;
+    private int longPresses = 0;
 
     @Before
     public void setUp() {
@@ -60,6 +62,16 @@ public class PhotoToolbarTest {
             @Override
             public void runCommand(int menuItemId) {
                 commands.add(menuItemId);
+            }
+
+            @Override
+            public void toggleFavorite() {
+                favoriteTaps++;
+            }
+
+            @Override
+            public void editTags() {
+                longPresses++;
             }
         });
     }
@@ -74,6 +86,15 @@ public class PhotoToolbarTest {
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i], (int) commands.get(i));
         }
+        assertEquals(1, favoriteTaps);
+    }
+
+    @Test
+    public void star_longPressOpensTheTags() {
+        assertTrue(activity.findViewById(R.id.bar_favorite).performLongClick());
+
+        assertEquals(1, longPresses);
+        assertEquals("not a tap, too", 0, favoriteTaps);
     }
 
     @Test
@@ -101,6 +122,7 @@ public class PhotoToolbarTest {
         }
         assertFalse(menu.findItem(R.id.menu_item_share).isVisible());
         assertFalse(menu.findItem(R.id.cmd_delete).isVisible());
+        assertTrue("a long press is easy to miss", menu.findItem(R.id.cmd_edit_tags).isVisible());
         assertTrue("other commands stay in the overflow", menu.findItem(R.id.menu_item_rename).isVisible());
     }
 
@@ -110,6 +132,7 @@ public class PhotoToolbarTest {
 
         assertEquals(View.VISIBLE, activity.findViewById(R.id.bar_slideshow).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.bar_share).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.bar_favorite).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.bar_edit).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.bar_delete).getVisibility());
     }

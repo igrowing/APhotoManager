@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/*
+ * Copyright (c) 2026 by the SimplyPhoto authors.
+ *
+ * This file is part of SimplyPhoto.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+ -->
+<!-- label over the map: a filter that limits the photos, or "Undo" -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:background="@drawable/map_filter_background"
+    android:drawablePadding="8dp"
+    android:ellipsize="middle"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:maxWidth="260dp"
+    android:minHeight="48dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:singleLine="true"
+    android:textColor="@android:color/white"
+    android:textSize="16sp" />

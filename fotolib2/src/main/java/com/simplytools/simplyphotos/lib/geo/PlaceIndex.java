@@ -20,8 +20,8 @@ import java.util.List;
 
 /**
  * Finds the town next to a position without network. The towns come from a tab separated list
- * "latitude, longitude, country code, name[, name in ascii]", sorted by latitude; lines that
- * start with # are comments.
+ * "latitude, longitude, country code, name[, name in ascii[, more for PlaceSearch]]", sorted by
+ * latitude; lines that start with # are comments.
  */
 public final class PlaceIndex {
     private static final double KM_PER_DEGREE = 111.2;
@@ -59,12 +59,12 @@ public final class PlaceIndex {
         String line;
         while ((line = reader.readLine()) != null) {
             if (line.isEmpty() || line.startsWith("#")) continue;
-            String[] fields = line.split("\t");
+            String[] fields = line.split("\t", 6);
             if (fields.length < 4) throw new IOException("malformed place: " + line);
             Place place;
             try {
                 place = new Place(Double.parseDouble(fields[0]), Double.parseDouble(fields[1]),
-                        fields[2], fields[3], (fields.length > 4) ? fields[4] : null);
+                        fields[2], fields[3], ((fields.length > 4) && !fields[4].isEmpty()) ? fields[4] : null);
             } catch (NumberFormatException ex) {
                 throw new IOException("malformed place: " + line, ex);
             }

@@ -8,6 +8,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.io.ByteArrayInputStream;
@@ -178,6 +179,23 @@ public class AutoTagScannerTest {
         assertEquals(AutoTagScanner.Result.FAILED, result);
         assertEquals("the other photos keep their attempts", 45,
                 AutoTagDb.nextPhotos(db, 46, 100).size());
+    }
+
+    /** a new model recognizes all photos again; until then the search still finds the old labels */
+    @Test
+    public void newModel_recognizesAgain_andKeepsTheOldLabelsMeanwhile() {
+        addPhoto(1, "/p/dog.jpg", 1);
+        AutoTagScanner.scan(db, labeler, goOn);
+        assertEquals(0, AutoTagDb.countPending(db));
+
+        new DatabaseHelper(RuntimeEnvironment.getApplication(), "unused").onUpgrade(db,
+                DatabaseHelper.DATABASE_VERSION_4_AUTO_TAG, DatabaseHelper.DATABASE_VERSION);
+        assertEquals(1, AutoTagDb.countPending(db));
+        assertEquals("Dog, Sky", AutoTagDb.getLabels(db, "/p/dog.jpg"));
+
+        AutoTagScanner.scan(db, labeler, goOn);
+        assertEquals(0, AutoTagDb.countPending(db));
+        assertEquals(2, read.size());
     }
 
     @Test

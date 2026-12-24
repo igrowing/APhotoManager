@@ -27,11 +27,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.simplytools.simplyphotos.AndroFotoFinderApp;
+import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.queries.MediaContent2DBUpdateService;
 import com.simplytools.simplyphotos.queries.MediaDBRepository;
 
 /**
- * Recognizes photos while the phone is charging, also when the app is closed. Android stops a job
+ * Recognizes photos when the app is closed. Android stops a job
  * after some minutes: then the next job continues where this one was.
  */
 @TargetApi(Build.VERSION_CODES.M)
@@ -43,7 +44,7 @@ public class AutoTagJobService extends JobService {
 
     private static final long LOOK_FOR_NEW_MILLIS = 6L * 60 * 60 * 1000;
     private static final long CONTINUE_AFTER_MILLIS = 60L * 1000;
-    private static final long COOL_DOWN_MILLIS = 15L * 60 * 1000;
+    private static final long CONTINUE_LATER_MILLIS = 15L * 60 * 1000;
 
     private static final ExecutorService sWorker = Executors.newSingleThreadExecutor();
 
@@ -57,9 +58,13 @@ public class AutoTagJobService extends JobService {
         if (!AutoTagger.isEnabled(context)) {
             scheduler.cancel(JOB_SCAN);
             scheduler.cancel(JOB_LOOK_FOR_NEW);
-        } else if (!isScheduled(scheduler, JOB_LOOK_FOR_NEW)) {
+            return;
+        }
+        if (!isScheduled(scheduler, JOB_LOOK_FOR_NEW)) {
             schedule(scheduler, newJob(context, JOB_LOOK_FOR_NEW).setPeriodic(LOOK_FOR_NEW_MILLIS));
         }
+        // waits for something else than the setting says now
+        if ((findJob(scheduler, JOB_SCAN) != null) && !isScheduled(scheduler, JOB_SCAN)) continueScan(context, 0);
     }
 
     static void scheduleScan(Context context, long delayMillis) {
@@ -74,9 +79,12 @@ public class AutoTagJobService extends JobService {
     }
 
     private static JobInfo.Builder newJob(Context context, int id) {
-        return new JobInfo.Builder(id, new ComponentName(context, AutoTagJobService.class))
-                .setRequiresCharging(true)
+        JobInfo.Builder job = new JobInfo.Builder(id, new ComponentName(context, AutoTagJobService.class))
+                .setRequiresCharging(Global.autoTagOnlyCharging)
                 .setPersisted(true);
+        // older versions of android: AutoTagger looks at the battery
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) job.setRequiresBatteryNotLow(true);
+        return job;
     }
 
     private static void schedule(JobScheduler scheduler, JobInfo.Builder job) {
@@ -85,11 +93,17 @@ public class AutoTagJobService extends JobService {
         }
     }
 
+    /** true if the job is there and waits for what the setting says: older versions waited for the charger */
     private static boolean isScheduled(JobScheduler scheduler, int id) {
+        JobInfo job = findJob(scheduler, id);
+        return (job != null) && (job.isRequireCharging() == Global.autoTagOnlyCharging);
+    }
+
+    private static JobInfo findJob(JobScheduler scheduler, int id) {
         for (JobInfo job : scheduler.getAllPendingJobs()) {
-            if (job.getId() == id) return true;
+            if (job.getId() == id) return job;
         }
-        return false;
+        return null;
     }
 
     private static JobScheduler getScheduler(Context context) {
@@ -131,7 +145,8 @@ public class AutoTagJobService extends JobService {
                         return !stopped.get();
                     }
                 });
-        return (result == AutoTagScanner.Result.STOPPED) ? COOL_DOWN_MILLIS : -1;
+        // null: the open app is scanning. Look later whether it got to the end
+        return ((result == null) || (result == AutoTagScanner.Result.STOPPED)) ? CONTINUE_LATER_MILLIS : -1;
     }
 
     /** the time of the job is over, or the phone was unplugged */

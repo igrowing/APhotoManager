@@ -101,6 +101,18 @@ public class FavoritesTest {
         assertTrue("" + inFile, (inFile == null) || !inFile.contains("favorite"));
     }
 
+    /** Bug: the Info screen did not show whether the photo is a favorite */
+    @Test
+    public void loadTags_findsThePhotoByItsPath() {
+        File root = folder.getRoot();
+        addToDatabase(10, new File(root, "star.jpg"), ";dog;favorite;");
+        addToDatabase(11, new File(root, "plain.jpg"), null);
+
+        assertTrue(Favorites.isFavorite(Favorites.loadTags(new File(root, "star.jpg").getAbsolutePath())));
+        assertEquals(Collections.emptyList(), Favorites.loadTags(new File(root, "plain.jpg").getAbsolutePath()));
+        assertNull("unknown photo", Favorites.loadTags(new File(root, "unknown.jpg").getAbsolutePath()));
+    }
+
     /** saving a photo gives it a new id: a second tap may come before the gallery knows it */
     @Test
     public void outdatedId_findsThePhotoByItsPath() throws IOException {

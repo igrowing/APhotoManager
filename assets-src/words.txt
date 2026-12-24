@@ -1,0 +1,266 @@
+# The words the image recognition can find. "word" or "word: more general words that are added, too".
+# After a change run make_recognition.py and increase the database version, see AutoTagDb.renewLabels
+dog: animal, pet
+cat: animal, pet
+bird: animal
+horse: animal
+cow: animal
+sheep: animal
+goat: animal
+fish: animal
+insect: animal
+butterfly: insect, animal
+rabbit: animal
+chicken: animal
+duck: animal
+pig: animal
+squirrel: animal
+deer: animal
+lion: animal
+elephant: animal
+monkey: animal
+pet
+person
+woman: person
+man: person
+child: person
+baby: person
+crowd: person
+portrait: person
+selfie: person
+smile
+family: person
+skier: person, ski, snow
+cyclist: person
+hand
+face
+building
+house: building
+tower: building
+church: building
+castle: building
+bridge
+skyscraper: building
+factory: building
+stadium: building
+barn: building
+ruins
+monument
+statue
+architecture
+street: road
+road
+city
+village
+square
+market
+shop
+restaurant
+museum
+school
+hotel
+airport
+harbor
+railway
+tunnel
+stairs
+door
+window
+roof
+wall
+fence
+gate
+terrace
+balcony
+garage
+swimming pool
+playground
+cemetery
+construction site
+snow
+ice
+mountain
+hill
+lake: water
+river: water
+sea: water
+beach: sea
+waterfall: water
+island
+desert
+forest: tree
+tree
+branch
+flower
+grass
+leaf
+garden
+park
+field
+vineyard
+cave
+rock
+cliff
+valley
+glacier: mountain
+landscape
+water
+sky
+cloud: sky
+sunset: sky
+sunrise: sky
+night
+moon
+star
+rainbow: sky
+fog
+rain
+storm
+lightning
+fireworks
+silhouette
+reflection
+shadow
+car: vehicle
+truck: vehicle
+bus: vehicle
+motorcycle: vehicle
+bicycle
+train: vehicle
+tram: vehicle
+boat
+ship: boat
+sailboat: boat
+airplane
+helicopter
+vehicle
+cable car
+ski lift
+tractor: vehicle
+scooter: vehicle
+ski
+snowboard: snow
+ski resort: snow, ski
+ice skating: sport
+football: sport
+basketball: sport
+tennis: sport
+golf: sport
+surfing: sport
+swimming
+hiking
+climbing: sport
+running
+dancing
+yoga
+fishing
+camping
+tent
+sport
+room
+living room: room
+kitchen: room
+bedroom: room
+bathroom: room
+office: room
+furniture
+chair: furniture
+rocking chair: chair, furniture
+armchair: chair, furniture
+sofa: furniture
+table: furniture
+desk: furniture
+bed: furniture
+lamp
+carpet
+floor
+curtain
+mirror
+bookshelf: furniture
+cushion
+fireplace
+dress
+shirt
+sweater
+jacket
+hat
+shoe
+slippers
+sock
+glasses
+bag
+umbrella
+watch
+jewelry
+textile
+wool
+uniform
+costume
+helmet
+food
+meal: food
+pizza: food
+pasta: food
+bread: food
+cake: food
+dessert: food
+fruit: food
+vegetable: food
+salad: food
+meat: food
+soup: food
+coffee: drink
+tea: drink
+wine: drink
+beer: drink
+cocktail: drink
+bottle
+glass
+cup
+plate
+barbecue: food
+ice cream: food
+computer
+phone
+television
+camera
+keyboard
+book
+newspaper
+document
+screenshot
+sign
+poster
+map
+painting
+drawing
+toy
+doll
+balloon
+gift
+candle
+clock
+tool
+machine
+engine
+robot
+musical instrument
+guitar: musical instrument
+piano: musical instrument
+wedding
+birthday party: party
+concert
+party
+christmas tree
+festival
+parade
+meeting
+classroom: room
+graduation
+sitting
+metal
+wood
+stone
+brick
+concrete
+plastic

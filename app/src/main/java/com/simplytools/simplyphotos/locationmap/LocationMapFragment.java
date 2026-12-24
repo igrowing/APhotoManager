@@ -531,8 +531,8 @@ public class LocationMapFragment extends DialogFragment {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
                     mMapView.getController().setZoom(progress + mMinZoomLevel);
+                    Toast.makeText(getActivity(), "" + progress, Toast.LENGTH_SHORT).show();
                 }
-                Toast.makeText(getActivity(), "" + progress, Toast.LENGTH_SHORT).show();
             }
 
             @Override

@@ -331,13 +331,22 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="settings_group_maintenance_title">Maintenance</string>
     <string name="settings_group_auto_tag_title">Auto-tagging</string>
     <string name="settings_auto_tag_title">Recognize photos</string>
-    <string name="settings_auto_tag_summary">Finds things like dog, food or beach in your photos, so Search finds them (in English). Works on the phone only, while it is charging. Your photos and your own tags are not changed.</string>
-    <string name="settings_auto_tag_now_title">Scan now</string>
-    <string name="settings_auto_tag_now_summary">%1$d of %2$d photos scanned</string>
+    <string name="settings_auto_tag_summary">Finds things like dog, food or beach in your photos, so Search finds them (in English). Works on the phone only. Starts when you open the app; with a low battery it waits for the charger. Your photos and your own tags are not changed.</string>
     <string name="auto_tag_progress_title">Recognizing photos</string>
-    <string name="auto_tag_complete">All photos are scanned</string>
-    <string name="auto_tag_stopped">Scan stopped. It continues while the phone is charging.</string>
-    <string name="auto_tag_failed">Photos can not be recognized on this phone</string>
+    <string name="settings_auto_tag_only_charging_title">Auto-tag only when charging</string>
+    <string name="settings_auto_tag_status_title">Progress</string>
+    <!-- followed by one of the auto_tag_xxx sentences below -->
+    <string name="auto_tag_scanned">%1$d of %2$d photos scanned.</string>
+    <string name="auto_tag_complete">Nothing left to do.</string>
+    <string name="auto_tag_scanning">Scanning…</string>
+    <string name="auto_tag_continues_soon">Continues soon.</string>
+    <string name="auto_tag_waits_for_charger">Continues while the phone is charging.</string>
+    <string name="auto_tag_waits_for_cooling">Continues when the phone has cooled down.</string>
+    <string name="auto_tag_blocked">The battery settings of the phone stop the app in the background. Tap here, open Battery and choose Unrestricted.</string>
+    <string name="auto_tag_failed">Photos can not be recognized on this phone.</string>
+    <string name="details_favorite">Favorite</string>
+    <string name="details_favorite_yes">Yes</string>
+    <string name="details_favorite_no">No</string>
     <string name="details_auto_tags">Recognized</string>
     <string name="long_task_channel">Progress of long tasks</string>
     <string name="long_task_move">Moving photos</string>
@@ -357,6 +366,7 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <!-- tiny labels under the icons of the toolbars over the gallery and the photo -->
     <string name="bar_share_label">Share</string>
     <string name="bar_map_label">Map</string>
+    <string name="bar_favorites_label">Favorites</string>
     <string name="bar_search_label">Search</string>
     <!-- search screen -->
     <string name="search_hint">For example: dog beach italy</string>
@@ -369,10 +379,15 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="search_word">%1$s (%2$d)</string>
     <string name="search_own_tag">★ %1$s (%2$d)</string>
     <!-- the star on a thumbnail -->
+    <!-- button of a photo: tap makes it a favorite, long press opens its tags. Keep it short -->
+    <string name="bar_favorite_label">Fav./Tag</string>
     <string name="star_empty">No tags</string>
     <string name="star_lit">Favorite or tagged</string>
     <string name="favorite_added">Added to favorites</string>
     <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorites_none">No favorites here. Tap the star of a photo to add it.</string>
+    <string name="favorites_button_off">Show only favorites</string>
+    <string name="favorites_button_on">Only favorites are shown. Show all photos</string>
     <string name="favorite_failed">The photo could not be changed</string>
     <!-- spoken description of the sort button; %1$s: what the gallery is sorted by -->
     <string name="sort_button_ascending">Sort: %1$s, ascending</string>
@@ -380,6 +395,13 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <!-- map of the photos of the gallery -->
     <string name="photo_map_title">Photos on map</string>
     <string name="photo_map_err_no_query">The map cannot be opened: it got no photos to show</string>
+    <string name="photo_map_search_hint">Town, region or country</string>
+    <string name="photo_map_place_not_found">Place not found: %1$s</string>
+    <string name="photo_map_no_location">None of these photos has a location</string>
+    <!-- labels over the map; %1$s: the filter, for example the name of a folder -->
+    <string name="map_filter_remove">%1$s. Tap to remove this filter from the map</string>
+    <string name="map_filter_undo">Undo: %1$s</string>
+    <string name="map_filter_area">Map area</string>
     <string name="my_location_title">My location</string>
     <string name="my_location_denied">Without location access the map cannot show where you are</string>
     <string name="my_location_turned_off">Location is turned off on this device. Turn it on to see where you are</string>

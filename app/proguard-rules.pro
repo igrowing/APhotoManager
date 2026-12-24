@@ -35,3 +35,6 @@
 -keepnames class ** { *; }
 -keepnames interface ** { *; }
 -keepnames enum ** { *; }
+
+# used from native code by name
+-keep class ai.onnxruntime.** { *; }

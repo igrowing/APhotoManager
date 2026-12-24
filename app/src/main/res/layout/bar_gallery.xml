@@ -11,7 +11,7 @@
  * (at your option) any later version.
  */
  -->
-<!-- toolbar over the gallery: Slideshow, Show on map, Sort. It stays at the bottom in every
+<!-- toolbar over the gallery: Slideshow, Show on map, Favorites, Search, Sort. It stays at the bottom in every
      orientation (there is no histogram over the gallery) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/gallery_bar"
@@ -41,6 +41,17 @@
         android:drawableTop="@drawable/ic_bar_map"
         android:focusable="true"
         android:text="@string/bar_map_label" />
+
+    <!-- icon: lit while only the favorites are shown -->
+    <TextView
+        android:id="@+id/bar_favorites"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_favorites"
+        android:focusable="true"
+        android:text="@string/bar_favorites_label" />
 
     <TextView
         android:id="@+id/bar_search"
