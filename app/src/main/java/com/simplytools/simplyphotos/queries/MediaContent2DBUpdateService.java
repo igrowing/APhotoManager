@@ -38,6 +38,7 @@ import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * #155: takes care that changes from
@@ -62,6 +63,8 @@ public class MediaContent2DBUpdateService {
     private final AtomicBoolean mSyncQueued = new AtomicBoolean(false);
     /** how often a running gps fill refreshes the gallery */
     private static final long GPS_FILL_REFRESH_MILLIS = 5000;
+    /** rebuilds that are waiting or running */
+    private final AtomicInteger mRebuilds = new AtomicInteger();
     private final AtomicBoolean mGpsFillQueued = new AtomicBoolean(false);
     private volatile WeakReference<PhotoChangeNotifyer.PhotoChangedListener> mSyncListener =
             new WeakReference<>(null);
@@ -83,13 +86,21 @@ public class MediaContent2DBUpdateService {
 
     /** Rebuilds the copy in the background, then shows how long it took and runs onDone on the ui thread. */
     public void rebuildInBackground(final Runnable onDone) {
+        mRebuilds.incrementAndGet();
         sWorker.execute(new Runnable() {
             @Override
             public void run() {
-                final String text = rebuildCopy(context, null);
+                final String text;
+                try {
+                    text = rebuildCopy(context, null);
+                } catch (RuntimeException ex) {
+                    mRebuilds.decrementAndGet();
+                    throw ex;
+                }
                 sUiHandler.post(new Runnable() {
                     @Override
                     public void run() {
+                        mRebuilds.decrementAndGet();
                         Toast.makeText(context, text, Toast.LENGTH_LONG).show();
                         // a gallery that resumed while the rebuild ran shows a half filled copy
                         PhotoChangeNotifyer.PhotoChangedListener gallery = mSyncListener.get();
@@ -99,6 +110,24 @@ public class MediaContent2DBUpdateService {
                 });
                 AutoTagger.scanWhileOpen(context);
                 fillGpsInBackground("rebuild");
+            }
+        });
+    }
+
+    /**
+     * @return true until a background rebuild is done. Do not query the media on the ui thread
+     * meanwhile: it waits for the rebuild.
+     */
+    public boolean isRebuilding() {
+        return mRebuilds.get() > 0;
+    }
+
+    /** Runs onDone on the ui thread when the rebuilds that were requested before are done. */
+    public void whenRebuilt(final Runnable onDone) {
+        sWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                sUiHandler.post(onDone);
             }
         });
     }

@@ -37,6 +37,7 @@ public class LockableViewPagerSwipeTest {
     private static final int WIDTH = 1000;
 
     private LockableViewPager pager;
+    private boolean mPageHoldsGesture;
 
     @Before
     public void setUp() {
@@ -56,7 +57,14 @@ public class LockableViewPagerSwipeTest {
             @NonNull
             @Override
             public Object instantiateItem(@NonNull ViewGroup container, int position) {
-                View page = new View(container.getContext());
+                // like the zoomable photo view: it consumes the touch and keeps the gesture to itself
+                View page = new View(container.getContext()) {
+                    @Override
+                    public boolean onTouchEvent(MotionEvent event) {
+                        if (mPageHoldsGesture) getParent().requestDisallowInterceptTouchEvent(true);
+                        return mPageHoldsGesture;
+                    }
+                };
                 container.addView(page);
                 return page;
             }
@@ -86,9 +94,51 @@ public class LockableViewPagerSwipeTest {
     }
 
     private void send(int action, long down, long time, float x) {
-        MotionEvent ev = MotionEvent.obtain(down, time, action, x, WIDTH / 2f, 0);
+        send(action, down, time, x, WIDTH / 2f);
+    }
+
+    private void send(int action, long down, long time, float x, float y) {
+        MotionEvent ev = MotionEvent.obtain(down, time, action, x, y, 0);
         pager.dispatchTouchEvent(ev);
         ev.recycle();
+    }
+
+    /** a flick as a phone reports it: down, one move, up, within 40 ms */
+    private void quickSwipe(float fromX, float toX, float fromY, float toY) {
+        long down = SystemClock.uptimeMillis();
+        send(MotionEvent.ACTION_DOWN, down, down, fromX, fromY);
+        send(MotionEvent.ACTION_MOVE, down, down + 20L, (fromX + toX) / 2, (fromY + toY) / 2);
+        send(MotionEvent.ACTION_UP, down, down + 40L, toX, toY);
+        ShadowLooper.idleMainLooper();
+    }
+
+    /** bug: about half of the fast swipes were ignored, as the photo view held the gesture */
+    @Test
+    public void quickSwipeOverAPageThatHoldsTheGesture_turnsThePage() {
+        mPageHoldsGesture = true;
+        quickSwipe(700f, 400f, 500f, 500f);
+        assertEquals(2, pager.getCurrentItem());
+    }
+
+    @Test
+    public void quickShortSwipe_turnsThePage() {
+        mPageHoldsGesture = true;
+        quickSwipe(500f, 440f, 500f, 510f);
+        assertEquals(2, pager.getCurrentItem());
+    }
+
+    @Test
+    public void verticalSwipe_staysOnThePhoto() {
+        mPageHoldsGesture = true;
+        quickSwipe(700f, 500f, 100f, 600f);
+        assertEquals(1, pager.getCurrentItem());
+    }
+
+    @Test
+    public void tap_staysOnThePhoto() {
+        mPageHoldsGesture = true;
+        quickSwipe(500f, 492f, 500f, 500f);
+        assertEquals(1, pager.getCurrentItem());
     }
 
     @Test

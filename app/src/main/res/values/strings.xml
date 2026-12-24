@@ -368,4 +368,5 @@ To show them again, delete the file .nomedia in this folder."</string>
     <string name="my_location_denied">Without location access the map cannot show where you are</string>
     <string name="my_location_turned_off">Location is turned off on this device. Turn it on to see where you are</string>
     <string name="my_location_waiting">Looking for your location…</string>
+    <string name="loading_photos">Reading your photos…</string>
 </resources>

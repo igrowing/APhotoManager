@@ -11,26 +11,32 @@
 package com.simplytools.simplyphotos.lib.gallery;
 
 /**
- * Decides whether a slow horizontal swipe turns the page. A pager alone needs a fast flick or
- * a drag over more than half the page.
+ * Decides whether a released horizontal swipe turns the page. A pager alone needs a fast, long
+ * enough drag that no child view keeps to itself, so it misses many short or quick swipes.
  */
 public final class PageSwipe {
-    /** share of the page width a released swipe must have travelled to turn the page */
+    /** share of the page width a slow swipe must have travelled to turn the page */
     public static final float SHORT_SWIPE_SHARE = 0.15f;
+    /** a swipe that takes no longer than this is a flick: it may be much shorter */
+    public static final long FLICK_MILLIS = 300;
 
     private PageSwipe() {
     }
 
     /**
-     * @param downX     where the finger touched down
-     * @param upX       where it left the screen
-     * @param pageWidth width of one page, in the same unit
+     * @param movedX    finger position on release minus position on touch down, horizontal
+     * @param movedY    the same, vertical
+     * @param millis    time between touch down and release
+     * @param pageWidth width of one page, in the same unit as the movement
+     * @param minFlick  shortest flick that counts, so that a tap is no swipe
      * @return +1 for the next page, -1 for the previous one, 0 to stay
      */
-    public static int step(float downX, float upX, int pageWidth) {
+    public static int step(float movedX, float movedY, long millis, int pageWidth, int minFlick) {
         if (pageWidth <= 0) return 0;
-        float moved = downX - upX;
-        if (Math.abs(moved) < pageWidth * SHORT_SWIPE_SHARE) return 0;
-        return (moved > 0) ? +1 : -1;
+        float length = Math.abs(movedX);
+        if (length <= Math.abs(movedY)) return 0;
+        boolean flick = (millis <= FLICK_MILLIS) && (length >= minFlick);
+        if (!flick && (length < pageWidth * SHORT_SWIPE_SHARE)) return 0;
+        return (movedX < 0) ? +1 : -1;
     }
 }

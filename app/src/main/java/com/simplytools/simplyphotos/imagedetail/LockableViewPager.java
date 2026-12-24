@@ -55,8 +55,22 @@ import com.simplytools.simplyphotos.lib.gallery.PageSwipe;
 public class LockableViewPager extends ViewPager {
 
     private boolean isLocked;
+    /** a flick shorter than this is a tap */
+    private static final int MIN_FLICK_DP = 24;
+
+    /** Tells which touches belong to the page itself, for example on a zoomed photo. */
+    public interface PageDrag {
+        /** @return true if a horizontal drag starting here must not turn the page */
+        boolean keepsDrag(float rawX, float rawY);
+    }
+
+    private PageDrag mPageDrag = null;
     /** where the current gesture started */
     private float mDownX = 0f;
+    private float mDownY = 0f;
+    private boolean mPageKeepsDrag;
+    private boolean mPagerGotTouch;
+    private boolean mMultiTouch;
 
     public LockableViewPager(Context context) {
         super(context);
@@ -73,6 +87,10 @@ public class LockableViewPager extends ViewPager {
         this.onInterceptTouchListener = onInterceptTouchListener;
     }
 
+    public void setPageDrag(PageDrag pageDrag) {
+        mPageDrag = pageDrag;
+    }
+
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         if (onInterceptTouchListener != null) onInterceptTouchListener.onClick(this);
@@ -87,32 +105,51 @@ public class LockableViewPager extends ViewPager {
         return false;
     }
 
+    /**
+     * Sees every swipe, also one the photo view kept to itself: it does so until it has seen the
+     * finger move, which a quick swipe is too short for. A pager that does get the swipe goes
+     * back to the photo unless it was fast or crossed most of the page. Both cases turn the page
+     * here.
+     */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) mDownX = ev.getX();
-        return super.dispatchTouchEvent(ev);
+        final int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            mDownX = ev.getX();
+            mDownY = ev.getY();
+            mPagerGotTouch = false;
+            mMultiTouch = false;
+            mPageKeepsDrag = (mPageDrag != null) && mPageDrag.keepsDrag(ev.getRawX(), ev.getRawY());
+        } else if (action == MotionEvent.ACTION_POINTER_DOWN) {
+            mMultiTouch = true;
+        }
+        final int before = getCurrentItem();
+        final boolean handled = super.dispatchTouchEvent(ev);
+        // a zoomed photo that reached its edge hands the drag over to the pager
+        if ((action == MotionEvent.ACTION_UP) && !isLocked && !mMultiTouch
+                && (mPagerGotTouch || !mPageKeepsDrag) && (getCurrentItem() == before)) {
+            turnPage(before, ev);
+        }
+        return handled;
     }
 
-    /**
-     * Called only while the pager owns the gesture, not while a zoomed photo pans. On release a
-     * pager goes back to the photo unless the swipe was fast or crossed most of it: a short slow
-     * swipe turns the page too.
-     */
+    private void turnPage(int from, MotionEvent up) {
+        final int minFlick = Math.round(MIN_FLICK_DP * getResources().getDisplayMetrics().density);
+        final int target = from + PageSwipe.step(up.getX() - mDownX, up.getY() - mDownY,
+                up.getEventTime() - up.getDownTime(), getWidth(), minFlick);
+        final PagerAdapter adapter = getAdapter();
+        if ((target != from) && (adapter != null) && (target >= 0) && (target < adapter.getCount())) {
+            setCurrentItem(target, true);
+        }
+    }
+
     @Override
     // a pager turns pages and never clicks: there is no performClick to call
     @SuppressLint("ClickableViewAccessibility")
     public boolean onTouchEvent(MotionEvent event) {
         if (isLocked) return false;
-        final int before = getCurrentItem();
-        final boolean handled = super.onTouchEvent(event);
-        if ((event.getActionMasked() == MotionEvent.ACTION_UP) && (getCurrentItem() == before)) {
-            final int target = before + PageSwipe.step(mDownX, event.getX(), getWidth());
-            final PagerAdapter adapter = getAdapter();
-            if ((target != before) && (adapter != null) && (target >= 0) && (target < adapter.getCount())) {
-                setCurrentItem(target, true);
-            }
-        }
-        return handled;
+        mPagerGotTouch = true;
+        return super.onTouchEvent(event);
     }
 
     public void toggleLock() {

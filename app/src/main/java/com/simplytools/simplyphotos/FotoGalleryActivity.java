@@ -79,8 +79,6 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
     private static final int REQUEST_SEARCH = 7401;
 
     private GalleryToolbar mToolbar = null;
-    /** true if the media db was rebuilt during onCreate, so onResume reloads the grid */
-    private boolean mMediaDbRebuiltInOnCreate = false;
 
     private DirectoryGui mDirGui;
 
@@ -111,11 +109,6 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         // android 6+ needs runtime permissions and android 11+ needs "All files access".
         // Without this the gallery stays empty on android 10 and newer.
         mStorageAccessMissing = StorageAccess.requestIfNeeded(this);
-
-        // access granted (or already was): the startup rebuild was skipped, so fill the db now
-        if (!mStorageAccessMissing) {
-            mMediaDbRebuiltInOnCreate = AndroFotoFinderApp.ensureMediaDbRebuilt(this);
-        }
 
         if (BuildConfig.DEBUG) {
             // not implemented yet
@@ -248,13 +241,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         // Fresh install: the permission dialog is answered *after* onCreate, so the media
         // db could not be filled there. Filling it here (and reloading) is what makes the
         // photos appear without restarting the app, which is what used to be needed.
-        boolean rebuilt = false;
-        if (!mStorageAccessMissing) {
-            rebuilt = AndroFotoFinderApp.ensureMediaDbRebuilt(this);
-        }
-        if (rebuilt || mMediaDbRebuiltInOnCreate) {
-            mMediaDbRebuiltInOnCreate = false;
-            reloadGui("media db rebuilt");
+        if (!mStorageAccessMissing && AndroFotoFinderApp.ensureMediaDbRebuilt(this)) {
+            waitForMediaDb();
         }
         if (!mStorageAccessMissing) {
             // pick up what other apps added, changed or deleted while we were away, then read the
@@ -278,6 +266,21 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
                 reloadGui("storage-permission-granted");
             }
         }
+    }
+
+    /** Shows that the photos are being read, and shows them when done. */
+    private void waitForMediaDb() {
+        final View loading = findViewById(R.id.media_db_loading);
+        if (loading.getVisibility() == View.VISIBLE) return;
+        loading.setVisibility(View.VISIBLE);
+        AndroFotoFinderApp.getMediaContent2DbUpdateService().whenRebuilt(new Runnable() {
+            @Override
+            public void run() {
+                if (isDestroyed()) return;
+                loading.setVisibility(View.GONE);
+                reloadGui("media db rebuilt");
+            }
+        });
     }
 
     @Override

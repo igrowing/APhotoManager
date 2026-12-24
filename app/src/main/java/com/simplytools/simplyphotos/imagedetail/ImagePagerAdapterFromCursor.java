@@ -74,6 +74,8 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
 
     /** the video of the page that is currently shown, null if that page is a photo */
     private VideoPageController mPrimaryVideo = null;
+    /** the page the user sees */
+    private View mPrimaryPage = null;
     private boolean mAutoPlayVideos = false;
     private VideoPageController.Listener mVideoListener = null;
     /** room the photo toolbar takes at the bottom; the controls of paused videos stay above it */
@@ -112,6 +114,15 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
     /** the video of the current page or null */
     public VideoPageController getPrimaryVideo() {
         return mPrimaryVideo;
+    }
+
+    /** true if the current photo is zoomed in, so that dragging it pans */
+    public boolean isPrimaryZoomed() {
+        View image = (mPrimaryPage == null) ? null : mPrimaryPage.findViewById(R.id.image);
+        if (image == null) image = mPrimaryPage;
+        if (!(image instanceof PhotoViewEx)) return false;
+        PhotoViewEx photo = (PhotoViewEx) image;
+        return photo.getScale() > photo.getMinimumScale() * 1.01f;
     }
 
     public ImagePagerAdapterFromCursor(final Activity context, String name) {
@@ -437,6 +448,7 @@ public class ImagePagerAdapterFromCursor extends PagerAdapter implements PhotoCh
      */
     public void setPrimaryItem(ViewGroup container, int position, Object object) {
         super.setPrimaryItem(container, position, object);
+        mPrimaryPage = (View) object;
         this.mActivity.setTitle(this.getPageTitle(position));
         VideoPageController video = (object != null) && (((View) object).getTag() instanceof VideoPageController)
                 ? (VideoPageController) ((View) object).getTag() : null;

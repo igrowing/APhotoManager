@@ -374,6 +374,13 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 }
             });
 
+            mViewPager.setPageDrag(new LockableViewPager.PageDrag() {
+                @Override
+                public boolean keepsDrag(float rawX, float rawY) {
+                    VideoPageController video = mAdapter.getPrimaryVideo();
+                    return mAdapter.isPrimaryZoomed() || ((video != null) && video.isOnControls(rawX, rawY));
+                }
+            });
             mViewPager.setOnInterceptTouchEvent(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

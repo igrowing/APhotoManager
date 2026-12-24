@@ -65,7 +65,7 @@ public abstract class MarkerLoaderTask<MARKER extends ClickableIconOverlay> exte
     // every 500 items the progress indicator is advanced
     private static final int PROGRESS_INCREMENT = 500;
     /** pins closer than this are merged: more than the size of a pin (40 x 50 dp), so that the map stays clear */
-    private static final int PIN_SPACING_DP = 60;
+    private static final int PIN_SPACING_DP = 53;
 
     private final Activity mContext;
     protected final String mDebugPrefix;

@@ -20,6 +20,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
 import android.os.CancellationSignal;
 
 import org.junit.Before;
@@ -27,15 +30,21 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Robolectric;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.queries.FotoSqlBase;
 import com.simplytools.simplyphotos.lib.database.QueryParameter;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -89,8 +98,11 @@ public class FirstLaunchEmptyGalleryTest {
                 0, countPhotos());
 
         // what the app now does once storage access is granted
-        assertTrue("the rebuild must report that it ran, so the gallery can reload",
+        assertTrue("the rebuild must report that it runs, so the gallery can wait for it",
                 AndroFotoFinderApp.ensureMediaDbRebuilt(context));
+        waitForRebuild();
+        // else nothing, not even a progress animation, can be drawn while the photos are read
+        assertNotEquals(Looper.getMainLooper().getThread(), provider.queryThread);
 
         assertEquals("after the rebuild the same query must see every photo",
                 PHOTO_COUNT, countPhotos());
@@ -100,6 +112,38 @@ public class FirstLaunchEmptyGalleryTest {
                 AndroFotoFinderApp.ensureMediaDbRebuilt(context));
     }
 
+    /** Feature: while the photos are read for the first time, the gallery says so. */
+    @Test
+    public void firstLaunch_galleryShowsThatItReadsThePhotos() {
+        provider.answer = new CountDownLatch(1);
+        ActivityController<FotoGalleryActivity> gallery = Robolectric.buildActivity(FotoGalleryActivity.class);
+        View loading = gallery.setup().get().findViewById(R.id.media_db_loading);
+        assertEquals(View.VISIBLE, loading.getVisibility());
+
+        provider.answer.countDown();
+        waitForRebuild();
+        assertEquals(View.GONE, loading.getVisibility());
+        assertEquals(PHOTO_COUNT, countPhotos());
+        gallery.pause().stop().destroy();
+    }
+
+    /** runs what the background work posts to the ui thread until the copy is filled */
+    private static void waitForRebuild() {
+        final CountDownLatch done = new CountDownLatch(1);
+        AndroFotoFinderApp.getMediaContent2DbUpdateService().whenRebuilt(new Runnable() {
+            @Override
+            public void run() {
+                done.countDown();
+            }
+        });
+        final long end = System.currentTimeMillis() + 10000;
+        while ((done.getCount() > 0) && (System.currentTimeMillis() < end)) {
+            SystemClock.sleep(10);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertEquals("the photos were not read in time", 0, done.getCount());
+    }
+
     private long countPhotos() {
         return FotoSql.getCount(new QueryParameter().addWhere("1 = 1"));
     }
@@ -107,6 +151,10 @@ public class FirstLaunchEmptyGalleryTest {
     /** Minimal MediaStore stand-in: a real sqlite table holding {@link #PHOTO_COUNT} rows. */
     static class FakeMediaStore extends ContentProvider {
         private SQLiteDatabase db;
+        /** the thread of the last query */
+        volatile Thread queryThread;
+        /** background queries wait until this is open, null: they do not wait */
+        volatile CountDownLatch answer;
 
         FakeMediaStore(Context context) {
             SQLiteOpenHelper helper = new SQLiteOpenHelper(context, null, null, 1) {
@@ -116,7 +164,7 @@ public class FirstLaunchEmptyGalleryTest {
                             + " _size INTEGER, media_type INTEGER, datetaken INTEGER, date_added INTEGER,"
                             + " date_modified INTEGER, latitude REAL, longitude REAL, width INTEGER,"
                             + " height INTEGER, orientation INTEGER, duration INTEGER, bookmark INTEGER,"
-                            + " title TEXT, description TEXT, mime_type TEXT, tags TEXT)");
+                            + " title TEXT, description TEXT, mime_type TEXT, tags TEXT, volume TEXT)");
                     // the copy skips entries of files that are gone, so the photos must exist
                     java.io.File camera = new java.io.File(System.getProperty("java.io.tmpdir"), "fake-camera");
                     camera.mkdirs();
@@ -145,6 +193,14 @@ public class FirstLaunchEmptyGalleryTest {
         @Override
         public Cursor query(Uri uri, String[] projection, String selection, String[] args,
                             String sortOrder, CancellationSignal signal) {
+            queryThread = Thread.currentThread();
+            if ((answer != null) && (queryThread != Looper.getMainLooper().getThread())) {
+                try {
+                    answer.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException ex) {
+                    throw new IllegalStateException(ex);
+                }
+            }
             StringBuilder sql = new StringBuilder("SELECT ");
             sql.append((projection == null) ? "*" : android.text.TextUtils.join(",", projection));
             sql.append(" FROM files");
