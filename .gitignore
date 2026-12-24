@@ -46,3 +46,6 @@ ship_apk.bat
 .env*
 keystore.properties
 dev.md
+
+# private photos for local tests
+/testimages/

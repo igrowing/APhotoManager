@@ -33,6 +33,7 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Bug: sorted by place, the fast-scroll label said "No location" for photos whose details show
@@ -165,11 +166,12 @@ public class MediaCopyGpsFillerTest {
                 progress[0] > 1);
     }
 
-    /** the real reader on the camera photos in testimages/ */
+    /** the real reader on the camera photos in testimages/, a private folder that is not in git */
     @Test
     public void exifReader_readsCameraPhotos() throws IOException {
         File images = new File(System.getProperty("user.dir")).getParentFile();
         images = new File(images, "testimages");
+        assumeTrue("no testimages on this computer", images.isDirectory());
         for (String name : new String[]{"IMG_20261210_131435.jpg", "IMG_20261210_135516.jpg",
                 "IMG_20261213_081214.jpg"}) {
             double[] position = MediaCopyGpsFiller.EXIF_READER.read(new File(images, name).getPath());
