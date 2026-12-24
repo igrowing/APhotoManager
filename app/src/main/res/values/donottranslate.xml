@@ -95,6 +95,8 @@ this program. If not, see <http://www.gnu.org/licenses/>
   <br />
   <hr />$about$
   <br />
+  <hr />Place names: <a href='https://www.geonames.org'>GeoNames</a>, CC BY 4.0
+  <br />
   <hr />$translate$
   <hr />
   <p>Minimal requirements: Android 4.0 (API 14), Internet/WiFi connection to download geodata and a SD card to cache geodata and to

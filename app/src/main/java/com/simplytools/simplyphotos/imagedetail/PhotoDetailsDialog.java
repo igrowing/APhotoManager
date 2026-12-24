@@ -30,10 +30,12 @@ import android.widget.Toast;
 
 import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.R;
+import com.simplytools.simplyphotos.autotag.AutoTagDb;
 import com.simplytools.simplyphotos.gallery.cursor.FastScrollLabel;
 import com.simplytools.simplyphotos.lib.io.DateUtil;
 import com.simplytools.simplyphotos.lib.media.MediaDetailFormat;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
+import com.simplytools.simplyphotos.queries.DatabaseHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -106,6 +108,8 @@ public class PhotoDetailsDialog {
                     Log.w(LOG_TAG, "can not read the details of " + mPath, ex);
                     rows.add(new Row(mActivity.getString(R.string.details_menu_title), String.valueOf(ex)));
                 }
+                rows.add(new Row(mActivity.getString(R.string.details_auto_tags),
+                        AutoTagDb.getLabels(DatabaseHelper.getWritableDatabase(mActivity), mPath)));
                 post(rows);
 
                 if (latLon != null) {

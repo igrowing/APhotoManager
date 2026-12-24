@@ -23,7 +23,7 @@ import com.simplytools.simplyphotos.queries.FotoSql;
 
 /**
  * The half-transparent toolbar at the bottom of the gallery (layout/bar_gallery): Slideshow,
- * Show on map and Sort. The sort button shows what the gallery is sorted by (label) and in
+ * Show on map, Search and Sort. The sort button shows what the gallery is sorted by (label) and in
  * which direction (icon); tapping it lists the sorts, the current one checked.
  */
 class GalleryToolbar {
@@ -31,11 +31,13 @@ class GalleryToolbar {
     enum Mode {
         /** photos are selected: the app bar has the commands for the selection */
         HIDDEN,
-        /** another app picks a photo: only sorting */
+        /** another app picks a photo: only searching and sorting */
         PICK,
-        /** the app is pinned: no map, which would leave the pinned gallery */
+        /** another app picks a photo while the app is pinned: only sorting */
+        PICK_LOCKED,
+        /** the app is pinned: no map and no search, which would leave the pinned gallery */
         LOCKED,
-        /** Slideshow, Show on map and Sort */
+        /** Slideshow, Show on map, Search and Sort */
         FULL
     }
 
@@ -43,6 +45,8 @@ class GalleryToolbar {
         void onSlideshow();
 
         void onShowMap();
+
+        void onSearch();
 
         /** one of the items of menu_sort.xml */
         void onSortChosen(MenuItem sortItem);
@@ -58,6 +62,7 @@ class GalleryToolbar {
     private final View mBar;
     private final View mSlideshowButton;
     private final View mMapButton;
+    private final View mSearchButton;
     private final TextView mSortButton;
     private int mSortId = FotoSql.SORT_BY_DEFAULT;
     private BottomReservedListener mBottomReservedListener = null;
@@ -72,6 +77,7 @@ class GalleryToolbar {
         }
         mSlideshowButton = mBar.findViewById(R.id.bar_slideshow);
         mMapButton = mBar.findViewById(R.id.bar_map);
+        mSearchButton = mBar.findViewById(R.id.bar_search);
         mSortButton = (TextView) mBar.findViewById(R.id.bar_sort);
 
         mSlideshowButton.setOnClickListener(new View.OnClickListener() {
@@ -86,6 +92,12 @@ class GalleryToolbar {
                 mActions.onShowMap();
             }
         });
+        mSearchButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mActions.onSearch();
+            }
+        });
         mSortButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -96,8 +108,11 @@ class GalleryToolbar {
 
     void setMode(Mode mode) {
         mBar.setVisibility((mode == Mode.HIDDEN) ? View.GONE : View.VISIBLE);
-        mSlideshowButton.setVisibility((mode == Mode.PICK) ? View.GONE : View.VISIBLE);
-        mMapButton.setVisibility(((mode == Mode.PICK) || (mode == Mode.LOCKED)) ? View.GONE : View.VISIBLE);
+        boolean pick = (mode == Mode.PICK) || (mode == Mode.PICK_LOCKED);
+        boolean locked = (mode == Mode.LOCKED) || (mode == Mode.PICK_LOCKED);
+        mSlideshowButton.setVisibility(pick ? View.GONE : View.VISIBLE);
+        mMapButton.setVisibility((pick || locked) ? View.GONE : View.VISIBLE);
+        mSearchButton.setVisibility(locked ? View.GONE : View.VISIBLE);
         // a bar that is gone is not laid out: tell the listener here that it takes no room
         notifyBottomReserved();
     }

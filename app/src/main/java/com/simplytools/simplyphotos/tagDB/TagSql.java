@@ -21,11 +21,13 @@ package com.simplytools.simplyphotos.tagDB;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -81,9 +83,21 @@ public class TagSql extends FotoSql {
     protected static final String FILTER_EXPR_TAG_NONE_OR_EXCLUDED = "(" + FILTER_EXPR_TAGS_NONE
             + " OR " + FILTER_EXPR_TAG_EXCLUDED + ")";
 
-    protected static final String FILTER_EXPR_ANY_LIKE = "((" + SQL_COL_PATH + " like ?) OR  (" + SQL_COL_EXT_DESCRIPTION
+    public static final String FILTER_EXPR_ANY_LIKE = "((" + SQL_COL_PATH + " like ?) OR  (" + SQL_COL_EXT_DESCRIPTION
             + " like ?) OR " + FILTER_EXPR_TAGS_INCLUDED + " OR  (" + SQL_COL_EXT_TITLE + " like ?))";
 
+
+    /** newer versions of android do not give the tags; there the local copy of the media database has them */
+    public static boolean canReadTags(int sdkInt, boolean hasMediaCopy) {
+        return hasMediaCopy || (sdkInt < Build.VERSION_CODES.Q);
+    }
+
+    /** lets a query for photos return their tags, too; a query for groups of photos is not changed */
+    public static void includeTagsColumn(QueryParameter query) {
+        String[] columns = query.toColumns();
+        if ((query.toGroupBy() != null) || (columns == null)) return;
+        if (!Arrays.asList(columns).contains(SQL_COL_EXT_TAGS)) query.addColumn(SQL_COL_EXT_TAGS);
+    }
 
     /** translates a query back to filter */
     public static IGalleryFilter parseQueryEx(QueryParameter query, boolean remove) {

@@ -27,6 +27,7 @@
     <color name="histogram_background">#80000000</color>
     <!-- half transparent backdrop of the toolbars over the gallery and the photo -->
     <color name="bar_background">#80000000</color>
+    <color name="star_lit">#ffc107</color>
     <!-- histogram checkbox labels, matching the line colours of HistogramView -->
     <color name="histogram_red">#ff4646</color>
     <color name="histogram_green">#46eb46</color>

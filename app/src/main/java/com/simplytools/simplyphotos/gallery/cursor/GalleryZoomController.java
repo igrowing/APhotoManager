@@ -14,6 +14,8 @@ package com.simplytools.simplyphotos.gallery.cursor;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Point;
+import android.graphics.Rect;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
@@ -46,6 +48,8 @@ class GalleryZoomController {
     private final ScaleGestureDetector mDetector;
     /** the grid reports a new column count only after its next layout: a fast pinch must not wait */
     private int mColumns = 0;
+    /** where the last touch of the grid started, or null */
+    private Point mTouchStart = null;
 
     GalleryZoomController(GridView grid, Listener listener) {
         mGrid = grid;
@@ -96,7 +100,23 @@ class GalleryZoomController {
         });
     }
 
+    /**
+     * Tells if the tap or long press that the grid just reported hit a part of a cell. Each touch
+     * is reported once, so a click by keyboard is not taken for the touch before it.
+     */
+    boolean takeTouchOn(View partOfCell) {
+        Point start = mTouchStart;
+        mTouchStart = null;
+        if ((start == null) || (partOfCell.getVisibility() != View.VISIBLE)) return false;
+        Rect bounds = new Rect(0, 0, partOfCell.getWidth(), partOfCell.getHeight());
+        mGrid.offsetDescendantRectToMyCoords(partOfCell, bounds);
+        return bounds.contains(start.x, start.y);
+    }
+
     private boolean onGridTouch(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            mTouchStart = new Point(Math.round(event.getX()), Math.round(event.getY()));
+        }
         boolean wasScaling = mDetector.isInProgress();
         mDetector.onTouchEvent(event);
         boolean scaling = mDetector.isInProgress();

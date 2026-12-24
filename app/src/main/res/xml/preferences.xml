@@ -87,6 +87,21 @@ this program. If not, see <http://www.gnu.org/licenses/>
 
     </PreferenceCategory>
 
+    <!-- removed in code where the image recognition is not supported -->
+    <PreferenceCategory
+        android:key="pref_category_auto_tag"
+        android:title="@string/settings_group_auto_tag_title">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="autoTag"
+            android:summary="@string/settings_auto_tag_summary"
+            android:title="@string/settings_auto_tag_title" />
+        <Preference
+            android:dependency="autoTag"
+            android:key="autoTagNow"
+            android:title="@string/settings_auto_tag_now_title" />
+    </PreferenceCategory>
+
     <!-- removed in code where the gallery reads MediaStore directly (android 9 and older) -->
     <PreferenceCategory
         android:key="pref_category_maintenance"

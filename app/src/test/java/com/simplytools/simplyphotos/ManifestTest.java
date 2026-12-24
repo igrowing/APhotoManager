@@ -20,6 +20,7 @@ import android.app.Application;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -50,6 +51,15 @@ public class ManifestTest {
         String[] permissions = packageInfo().requestedPermissions;
         assertNotNull("no permissions in the merged manifest", permissions);
         return Arrays.asList(permissions);
+    }
+
+    @Test
+    public void mlKit_canNotSendUsageStatistics() throws Exception {
+        ServiceInfo[] services = app().getPackageManager()
+                .getPackageInfo(app().getPackageName(), PackageManager.GET_SERVICES).services;
+        for (ServiceInfo service : services) {
+            assertFalse(service.name, service.name.endsWith("TransportBackendDiscovery"));
+        }
     }
 
     @Test

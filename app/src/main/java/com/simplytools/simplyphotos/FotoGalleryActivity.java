@@ -76,6 +76,8 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
 
     private Queryable mGalleryGui;
     /** Slideshow, Show on map and Sort at the bottom */
+    private static final int REQUEST_SEARCH = 7401;
+
     private GalleryToolbar mToolbar = null;
     /** true if the media db was rebuilt during onCreate, so onResume reloads the grid */
     private boolean mMediaDbRebuiltInOnCreate = false;
@@ -173,6 +175,11 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
             }
 
             @Override
+            public void onSearch() {
+                SearchActivity.showActivity(FotoGalleryActivity.this, getSearchText(), REQUEST_SEARCH);
+            }
+
+            @Override
             public void onSortChosen(MenuItem sortItem) {
                 onOptionsItemSelected(sortItem);
                 updateToolbar();
@@ -197,7 +204,7 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         GalleryCursorFragment gallery = getGalleryFragment();
         GalleryToolbar.Mode mode;
         if (isPickIntent()) {
-            mode = GalleryToolbar.Mode.PICK;
+            mode = LockScreen.isLocked(this) ? GalleryToolbar.Mode.PICK_LOCKED : GalleryToolbar.Mode.PICK;
         } else if ((gallery != null) && gallery.isMultiSelectionActive()) {
             mode = GalleryToolbar.Mode.HIDDEN;
         } else if (LockScreen.isLocked(this)) {
@@ -334,6 +341,9 @@ public class FotoGalleryActivity extends BaseQueryActivity implements
         }
 
         switch (requestCode) {
+            case REQUEST_SEARCH:
+                if (resultCode == RESULT_OK) search(SearchActivity.getSearchText(intent));
+                break;
             case ImageDetailActivityViewPager.ACTIVITY_ID:
                 if (resultCode == ImageDetailActivityViewPager.RESULT_CHANGE) {
                     invalidateDirectories(mDebugPrefix + "#onActivityResult from ImageDetailActivityViewPager");

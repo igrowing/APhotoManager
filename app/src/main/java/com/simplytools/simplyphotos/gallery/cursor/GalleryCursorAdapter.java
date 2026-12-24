@@ -35,6 +35,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import com.simplytools.simplyphotos.AffUtils;
 import com.simplytools.simplyphotos.Global;
@@ -50,6 +53,8 @@ import com.simplytools.simplyphotos.lib.gallery.GridZoom;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedFiles;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedItems;
 import com.simplytools.simplyphotos.lib.media.PhotoPropertiesUtil;
+import com.simplytools.simplyphotos.lib.tagDB.TagConverter;
+import com.simplytools.simplyphotos.tagDB.TagSql;
 
 /**
  * CursorAdapter that queries MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -120,6 +125,9 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
     protected final Activity mContext;
     protected final SelectedItems mSelectedItems;
 
+    /** by image id: tags that changed after the cursor was loaded */
+    private final Map<Long, List<String>> mChangedTags = new HashMap<>();
+
     // for debugging
     private static int id = 1;
     protected final String mDebugPrefix;
@@ -168,6 +176,24 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         return iView;
     }
 
+    @Override
+    public Cursor swapCursor(Cursor newCursor) {
+        mChangedTags.clear();
+        return super.swapCursor(newCursor);
+    }
+
+    /** shows the tags of a photo without loading the whole gallery again */
+    public void setTags(long imageID, List<String> tags) {
+        mChangedTags.put(imageID, tags);
+        notifyDataSetChanged();
+    }
+
+    private List<String> getTags(Cursor cursor, long imageID) {
+        List<String> changed = mChangedTags.get(imageID);
+        if (changed != null) return changed;
+        return TagConverter.fromString(DBUtils.getString(cursor, TagSql.SQL_COL_EXT_TAGS, null));
+    }
+
     /** load data from cursor-position into gridview cell */
     @Override
     public void bindView(View view, Context context, Cursor cursor) {
@@ -197,6 +223,10 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
 
         holder.icon.setVisibility(((mSelectedItems != null) && (mSelectedItems.contains(imageID))) ? View.VISIBLE : View.GONE);
         holder.imageID = imageID;
+        holder.path = uri;
+        // only photos have a star, not the groups (albums/dates/places)
+        holder.star.setVisibility((count > 0) ? View.GONE : View.VISIBLE);
+        holder.showTags(getTags(cursor, imageID));
 
         if (uri != null) {
 
@@ -290,6 +320,7 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         final public ImageView image;
         final public ImageView icon;
         final public ImageView videoBadge;
+        final public ImageView star;
         final public TextView description;
 
         /** onClick add this as sql-where-filter */
@@ -301,6 +332,12 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
         /** for delay loading */
         public String url = null;
 
+        /** full path of the photo */
+        public String path = null;
+
+        /** the user's tags of the photo, or null */
+        public List<String> tags = null;
+
         GridCellViewHolder(View parent) {
             lastInstanceNo++;
             debugPrefix = "Holder@" + lastInstanceNo + "#";
@@ -309,6 +346,15 @@ public class GalleryCursorAdapter extends CursorAdapter implements PhotoChangeNo
             this.image = (ImageView) parent.findViewById(R.id.image);
             this.icon = (ImageView) parent.findViewById(R.id.icon);
             this.videoBadge = (ImageView) parent.findViewById(R.id.video_badge);
+            this.star = (ImageView) parent.findViewById(R.id.star);
+        }
+
+        /** the star is lit when the photo is a favorite or has any other tag of the user */
+        void showTags(List<String> tags) {
+            this.tags = tags;
+            boolean lit = (tags != null) && !tags.isEmpty();
+            star.setImageResource(lit ? R.drawable.ic_star_lit : R.drawable.ic_star_empty);
+            star.setContentDescription(star.getContext().getString(lit ? R.string.star_lit : R.string.star_empty));
         }
 
         @Override

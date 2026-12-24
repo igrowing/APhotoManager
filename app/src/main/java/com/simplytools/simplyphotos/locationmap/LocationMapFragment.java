@@ -284,6 +284,8 @@ public class LocationMapFragment extends DialogFragment {
         View view = inflater.inflate(R.layout.fragment_location_map, container, false);
 
         mMapView = (MapView) view.findViewById(R.id.mapview);
+        // the tiles are drawn for old screens: unscaled, their text is unreadable on a sharp one
+        mMapView.setTilesScaledToDpi(true);
 
         if ((Global.mapsForgeDir == null) || (!Global.mapsForgeDir.exists()) || (!Global.mapsForgeDir.isDirectory())) {
             Global.mapsForgeEnabled = false;

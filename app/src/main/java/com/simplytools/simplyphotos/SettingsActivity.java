@@ -28,6 +28,8 @@ import android.content.SharedPreferences;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
@@ -39,8 +41,12 @@ import android.widget.Toast;
 
 import java.io.File;
 
+import com.simplytools.simplyphotos.autotag.AutoTagDb;
+import com.simplytools.simplyphotos.autotag.AutoTagJobService;
+import com.simplytools.simplyphotos.autotag.AutoTagger;
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.imagedetail.HugeImageLoader;
+import com.simplytools.simplyphotos.android.util.LongTaskService;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScanner;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerExifInterface;
 import com.simplytools.simplyphotos.android.util.PhotoPropertiesMediaFilesScannerImageMetaReader;
@@ -55,6 +61,11 @@ import uk.co.senab.photoview.PhotoViewAttacher;
 import uk.co.senab.photoview.log.LogManager;
 
 public class SettingsActivity extends PreferenceActivity {
+    private static final long AUTO_TAG_PROGRESS_MILLIS = 2000;
+
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private boolean mResumed = false;
+
     private static final String PREF_KEY_USE_MEDIA_IMAGE_DB_REPLACEMENT = "useMediaImageDbReplacement";
     private static Boolean sOldEnableNonStandardIptcMediaScanner = null;
     private SharedPreferences prefsInstance = null;
@@ -93,6 +104,7 @@ public class SettingsActivity extends PreferenceActivity {
 
         prefs.putBoolean("clearSelectionAfterCommand", Global.clearSelectionAfterCommand);
         prefs.putBoolean("showVideos", Global.showVideos);
+        prefs.putBoolean("autoTag", Global.autoTag);
         prefs.putBoolean("xmp_file_schema_long", LibGlobal.preferLongXmpFormat);
 
         prefs.putBoolean("mapsForgeEnabled", Global.mapsForgeEnabled);
@@ -171,6 +183,7 @@ public class SettingsActivity extends PreferenceActivity {
 
         Global.clearSelectionAfterCommand       = getPref(prefs, "clearSelectionAfterCommand", Global.clearSelectionAfterCommand);
         Global.showVideos                       = getPref(prefs, "showVideos", Global.showVideos);
+        Global.autoTag                          = getPref(prefs, "autoTag", Global.autoTag);
         LibGlobal.preferLongXmpFormat       = getPref(prefs, "xmp_file_schema_long", LibGlobal.preferLongXmpFormat);
 
         Global.mapsForgeEnabled                 = getPref(prefs, "mapsForgeEnabled", Global.mapsForgeEnabled);
@@ -180,6 +193,7 @@ public class SettingsActivity extends PreferenceActivity {
             useAo10MediaImageDbReplacement = getPref(prefs, PREF_KEY_USE_MEDIA_IMAGE_DB_REPLACEMENT, Global.useAo10MediaImageDbReplacement);
         }
         AndroFotoFinderApp.setMediaImageDbReplacement(context.getApplicationContext(), useAo10MediaImageDbReplacement);
+        AutoTagJobService.update(context.getApplicationContext());
 
         Global.imageDetailThumbnailIfBiggerThan = getPref(prefs, "imageDetailThumbnailIfBiggerThan"     , Global.imageDetailThumbnailIfBiggerThan);
 
@@ -242,6 +256,7 @@ public class SettingsActivity extends PreferenceActivity {
         this.addPreferencesFromResource(R.xml.preferences);
 
         initRebuildMediaDb();
+        initAutoTag();
         prefsInstance = PreferenceManager
                 .getDefaultSharedPreferences(this);
         global2Prefs(this.getApplication());
@@ -274,6 +289,8 @@ public class SettingsActivity extends PreferenceActivity {
 
     @Override
     public void onPause() {
+        mResumed = false;
+        mHandler.removeCallbacks(mShowAutoTagProgress);
         prefs2Global(this);
         super.onPause();
     }
@@ -419,6 +436,50 @@ public class SettingsActivity extends PreferenceActivity {
         listPreference.setSummary(summary);
         return ((oldSummary != null) && (oldSummary.length() > 0)
                 && (summary != null) && !summary.contentEquals(oldSummary));
+    }
+
+    private void initAutoTag() {
+        if (!AutoTagger.isSupported()) {
+            PreferenceCategory autoTag = (PreferenceCategory) findPreference("pref_category_auto_tag");
+            if (autoTag != null) getPreferenceScreen().removePreference(autoTag);
+            return;
+        }
+        Preference scanNow = findPreference("autoTagNow");
+        if (scanNow != null) {
+            scanNow.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    LongTaskService.askForNotifications(SettingsActivity.this);
+                    AutoTagger.scanNow(getApplicationContext());
+                    return true;
+                }
+            });
+        }
+    }
+
+    /** shows how far the scan is, as long as the settings are visible */
+    private final Runnable mShowAutoTagProgress = new Runnable() {
+        @Override
+        public void run() {
+            final Preference scanNow = findPreference("autoTagNow");
+            if (scanNow == null) return;
+            AutoTagger.loadProgress(getApplicationContext(), new AutoTagger.ProgressListener() {
+                @Override
+                public void onProgressLoaded(AutoTagDb.Progress progress) {
+                    if (!mResumed) return;
+                    scanNow.setSummary(getString(R.string.settings_auto_tag_now_summary,
+                            progress.photos - progress.pending, progress.photos));
+                    mHandler.postDelayed(mShowAutoTagProgress, AUTO_TAG_PROGRESS_MILLIS);
+                }
+            });
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mResumed = true;
+        mShowAutoTagProgress.run();
     }
 
     private void initRebuildMediaDb() {

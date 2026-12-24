@@ -97,6 +97,29 @@ public class FileCommandTests {
         verify(sut).osFileMoveOrCopy(true, new File(X_FAKE_OUTPUT_DIR, "a.jpg.xmp"), createTestFile(X_FAKE_INPUT_DIR, "a.jpg.xmp"));
     }
 
+    /** Bug: the progress of move, copy and delete always stayed at 0 */
+    @Test
+    public void shouldReportProgress() {
+        registerFakeFiles(sut);
+        String[] names = new String[25];
+        for (int i = 0; i < names.length; i++) names[i] = i + ".jpg";
+        final StringBuilder progress = new StringBuilder();
+        IProgessListener listener = new IProgessListener() {
+            @Override
+            public boolean onProgress(int itemcount, int size, String message) {
+                progress.append(itemcount).append("/").append(size).append(" ");
+                return true;
+            }
+        };
+
+        sut.moveOrCopyFilesTo(true, createTestSelectedFiles(X_FAKE_INPUT_DIR, names), X_FAKE_OUTPUT_DIR, listener);
+        Assert.assertEquals("0/25 10/25 20/25 ", progress.toString());
+
+        progress.setLength(0);
+        sut.deleteFiles(createTestSelectedFiles(X_FAKE_INPUT_DIR, names), listener);
+        Assert.assertEquals("0/25 10/25 20/25 25/25 ", progress.toString());
+    }
+
     @Test
     public void shouldDeleteExistingWithXmp() {
         registerFakeFiles(sut, "a.jpg", "a.xmp", "a.jpg.xmp");

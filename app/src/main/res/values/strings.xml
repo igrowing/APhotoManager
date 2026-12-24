@@ -82,6 +82,7 @@
     <string name="folder_err_load_failed_format">Loading folder %1$s failed</string>
     <string name="folder_menu_title">Folder Filter</string>
     <string name="gallery_title">Photos</string>
+    <string name="gallery_root_title">root</string>
     <string name="geo_show_menu_title">Show in map</string>
     <string name="geo_show_as_menu_title">View in external geo app</string>
 
@@ -328,6 +329,23 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="histogram_blue_description">Blue</string>
     <string name="histogram_luminance_description">Brightness</string>
     <string name="settings_group_maintenance_title">Maintenance</string>
+    <string name="settings_group_auto_tag_title">Auto-tagging</string>
+    <string name="settings_auto_tag_title">Recognize photos</string>
+    <string name="settings_auto_tag_summary">Finds things like dog, food or beach in your photos, so Search finds them (in English). Works on the phone only, while it is charging. Your photos and your own tags are not changed.</string>
+    <string name="settings_auto_tag_now_title">Scan now</string>
+    <string name="settings_auto_tag_now_summary">%1$d of %2$d photos scanned</string>
+    <string name="auto_tag_progress_title">Recognizing photos</string>
+    <string name="auto_tag_complete">All photos are scanned</string>
+    <string name="auto_tag_stopped">Scan stopped. It continues while the phone is charging.</string>
+    <string name="auto_tag_failed">Photos can not be recognized on this phone</string>
+    <string name="details_auto_tags">Recognized</string>
+    <string name="long_task_channel">Progress of long tasks</string>
+    <string name="long_task_move">Moving photos</string>
+    <string name="long_task_copy">Copying photos</string>
+    <string name="long_task_delete">Deleting photos</string>
+    <string name="long_task_update">Changing photos</string>
+    <string name="backup_done">Backup is complete</string>
+    <string name="backup_failed">Backup failed or was cancelled</string>
     <string name="settings_rebuild_media_db_title">Rebuild media database</string>
     <string name="settings_rebuild_media_db_summary">Only needed if photos are missing or wrong. The gallery keeps itself up to date.</string>
     <string name="settings_rebuild_media_db_warning">The gallery updates itself, so a rebuild is rarely needed.\n\nRebuilding reads all photos and videos again from Android. Tags, ratings, descriptions and locations that only this app keeps may be erased.\n\nRebuild now?</string>
@@ -339,6 +357,23 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <!-- tiny labels under the icons of the toolbars over the gallery and the photo -->
     <string name="bar_share_label">Share</string>
     <string name="bar_map_label">Map</string>
+    <string name="bar_search_label">Search</string>
+    <!-- search screen -->
+    <string name="search_hint">For example: dog beach italy</string>
+    <string name="search_explanation">Finds photos that match all words. Searched are your tags, what was recognized in the picture, places, and the names of folders and files.\n\nTap a word in the list to add it. ★ marks your own tags; the number shows how many photos have the word.</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_history">Previous searches</string>
+    <string name="search_words_loading">Reading the words of your photos…</string>
+    <string name="search_words_none">No matching word in the list. You can still search for it.</string>
+    <!-- %1$s: word, %2$d: number of photos that have it -->
+    <string name="search_word">%1$s (%2$d)</string>
+    <string name="search_own_tag">★ %1$s (%2$d)</string>
+    <!-- the star on a thumbnail -->
+    <string name="star_empty">No tags</string>
+    <string name="star_lit">Favorite or tagged</string>
+    <string name="favorite_added">Added to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorite_failed">The photo could not be changed</string>
     <!-- spoken description of the sort button; %1$s: what the gallery is sorted by -->
     <string name="sort_button_ascending">Sort: %1$s, ascending</string>
     <string name="sort_button_descending">Sort: %1$s, descending</string>

@@ -19,14 +19,17 @@
 package com.simplytools.simplyphotos.android.widget;
 
 import android.app.Activity;
+import android.content.Context;
 import android.util.Log;
 
 import java.io.File;
 
 import com.simplytools.simplyphotos.Global;
+import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.queries.IMediaRepositoryApi;
 import com.simplytools.simplyphotos.android.util.AndroidFileCommands;
+import com.simplytools.simplyphotos.android.util.LongTaskService;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
 import com.simplytools.simplyphotos.lib.io.PhotoAutoprocessingDto;
 import com.simplytools.simplyphotos.lib.io.collections.SelectedFiles;
@@ -43,6 +46,9 @@ public class UpdateTask extends AsyncTaskWithProgressDialog<SelectedFiles> imple
     private boolean move;
     private File destDirFolder;
     private PhotoAutoprocessingDto autoProccessData;
+    private final Context mAppContext;
+    /** keeps the app alive while the files are changed */
+    private LongTaskService.Task mLongTask;
 
     public UpdateTask(int resIdDlgTitle, Activity ctx, AndroidFileCommands cmd,
                       PhotoPropertiesDiffCopy exifChanges) {
@@ -60,6 +66,7 @@ public class UpdateTask extends AsyncTaskWithProgressDialog<SelectedFiles> imple
                        boolean move, File destDirFolder,
                        PhotoAutoprocessingDto autoProccessData) {
         super(ctx, resIdDlgTitle);
+        this.mAppContext = ctx.getApplicationContext();
         this.exifChanges = exifChanges;
         this.cmd = cmd;
         this.move = move;
@@ -70,9 +77,16 @@ public class UpdateTask extends AsyncTaskWithProgressDialog<SelectedFiles> imple
     @Override
     protected Integer doInBackground(SelectedFiles... params) {
         publishProgress("...");
+        mLongTask = LongTaskService.begin(mAppContext, R.string.long_task_update);
+        try {
+            return update(params[0]);
+        } finally {
+            mLongTask.end();
+        }
+    }
 
+    private int update(SelectedFiles items) {
         int result = 0;
-        SelectedFiles items = params[0];
         if (exifChanges != null) {
 
             if (true) {
@@ -128,7 +142,8 @@ public class UpdateTask extends AsyncTaskWithProgressDialog<SelectedFiles> imple
     @Override
     public boolean onProgress(int itemcount, int total, String message) {
         publishProgress(itemcount, total, message);
-        return !isCancelled();
+        mLongTask.setProgress(itemcount, total);
+        return !isCancelled() && !mLongTask.isCancelled();
     }
 }
 

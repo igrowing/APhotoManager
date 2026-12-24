@@ -267,6 +267,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
 
         private static final String STATE_SUB_FILTR_MODE = "currentSubFilterMode";
 
+        private static final String STATE_MODE_BEFORE_SEARCH = "subFilterModeBeforeSearch";
+
         /**
          * mCurrentSubFilterMode = SUB_FILTER_MODE_XXX: which filter addon is currently active
          */
@@ -285,6 +287,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
          * Filter = basefilter + mCurrentSubFilterMode
          */
         private int mCurrentSubFilterMode = SUB_FILTER_MODE_NONE;
+        /** what the gallery showed before the search, and shows again afterwards */
+        private int mSubFilterModeBeforeSearch = SUB_FILTER_MODE_NONE;
         private String mAlbumName = null;
 
         /**
@@ -514,6 +518,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
                             savedInstanceState.getInt(STATE_SortID, this.mCurrentSortID),
                             savedInstanceState.getBoolean(STATE_SortAscending, this.mCurrentSortAscending),
                             savedInstanceState.getInt(STATE_SUB_FILTR_MODE, this.mCurrentSubFilterMode));
+                this.mSubFilterModeBeforeSearch =
+                        savedInstanceState.getInt(STATE_MODE_BEFORE_SEARCH, SUB_FILTER_MODE_NONE);
             }
 
             // all parameters loaded: either album, filter or path
@@ -567,6 +573,7 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             savedInstanceState.putInt(STATE_SortID, this.mCurrentSortID);
             savedInstanceState.putBoolean(STATE_SortAscending, this.mCurrentSortAscending);
             savedInstanceState.putInt(STATE_SUB_FILTR_MODE, this.mCurrentSubFilterMode);
+            savedInstanceState.putInt(STATE_MODE_BEFORE_SEARCH, this.mSubFilterModeBeforeSearch);
 
             if ((mGalleryQueryParameter != null) && (mGalleryQueryParameter.mGalleryContentBaseQuery != null)) {
                 savedInstanceState.putString(EXTRA_QUERY, mGalleryQueryParameter.mGalleryContentBaseQuery.toReParseableString());
@@ -647,8 +654,12 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         private  CharSequence getValueAsTitle(boolean longName, String prefix, int stringResourceId, String value) {
             StringBuilder result = new StringBuilder();
             if (longName && (stringResourceId != 0)) result.append(getString(stringResourceId)).append(": ");
-            if (!StringUtils.isNullOrEmpty(value)) result.append(prefix);
-            result.append(value);
+            if (StringUtils.isNullOrEmpty(value)) {
+                // an empty filter shows everything
+                result.append(getString(R.string.gallery_root_title));
+            } else {
+                result.append(prefix).append(value);
+            }
             return result;
         }
     }
@@ -1269,6 +1280,42 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
         }
     }
 
+    /** @return the text the gallery is searched for, or null */
+    protected String getSearchText() {
+        if (mGalleryQueryParameter.mCurrentSubFilterMode != GalleryQueryParameter.SUB_FILTER_MODE_SEARCH_BAR) {
+            return null;
+        }
+        String text = mGalleryQueryParameter.getCurrentSubFilterSettings().getInAnyField();
+        return StringUtils.isNullOrEmpty(text) ? null : text;
+    }
+
+    /** the search screen was closed; null or an empty text ends the search */
+    protected void search(String text) {
+        if (StringUtils.isNullOrEmpty(text)) {
+            clearSearch();
+            return;
+        }
+        if (getSearchText() == null) {
+            mGalleryQueryParameter.mSubFilterModeBeforeSearch = mGalleryQueryParameter.mCurrentSubFilterMode;
+        }
+        showSearchbarResult(text, "search screen");
+        setTitle();
+    }
+
+    /**
+     * Shows what the gallery showed before the search.
+     *
+     * @return false if there was no search
+     */
+    private boolean clearSearch() {
+        if (getSearchText() == null) return false;
+        mGalleryQueryParameter.getCurrentSubFilterSettings().setInAnyField(null);
+        mGalleryQueryParameter.mCurrentSubFilterMode = mGalleryQueryParameter.mSubFilterModeBeforeSearch;
+        reloadGui("search cleared");
+        setTitle();
+        return true;
+    }
+
     // char(s) typing in filter is active
     private static final int HANDLER_FILTER_TEXT_CHANGED = 0;
     private static final int HANDLER_FILTER_TEXT_DELAY = 500;
@@ -1308,7 +1355,8 @@ public abstract class BaseQueryActivity  extends ActivityWithAutoCloseDialogs im
             searchView.closeSearch();
 
             // ??bug?? : with back-key on my android-4.2 the soft keyboard does not close
-        } else {
+        } else if ((searchView != null) || !clearSearch()) {
+            // without a search bar in the menu there is a search screen: back leaves its result first
             super.onBackPressed();
         }
     }

@@ -51,6 +51,8 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.simplytools.simplyphotos.lib.io.FileUtils;
+
 /**
  * This is a class for reading and writing Exif tags in a JPEG file.
  * It is based on ExifInterface of android-6 version.
@@ -1492,41 +1494,35 @@ public class ExifInterface {
 
         // Keep the thumbnail in memory
         mThumbnailBytes = getThumbnail(inFile);
-        File renamedInFile = inFile;
-
+        // The original must stay the same file: android takes a replaced one for a new photo.
+        // It is only overwritten after everything else has worked.
         boolean overwriteOriginal = inFile.equals(outFile);
+        File writtenFile = overwriteOriginal ? new File(outFile.getAbsolutePath() + ".tmp") : outFile;
+        boolean written = false;
+        try (FileInputStream in = new FileInputStream(inFile);
+             FileOutputStream out = new FileOutputStream(writtenFile)) {
+            saveJpegAttributes(in, out, mThumbnailBytes);
+            written = true;
+        } finally {
+            if (!written && overwriteOriginal) deleteFile(writtenFile);
+        }
 
         if (overwriteOriginal) {
-            // Move the original file to temporary file.
-            renamedInFile = new File(inFile.getAbsolutePath() + ".tmp");
-            File originalInFile = inFile;
-            if (!originalInFile.renameTo(renamedInFile)) {
-                throw new IOException("Could'nt rename sourcefile from " + inFile +
-                        " to " + renamedInFile.getAbsolutePath());
+            // if this fails the temporary file is kept: it has the complete photo
+            try (FileInputStream in = new FileInputStream(writtenFile);
+                 FileOutputStream out = new FileOutputStream(outFile)) {
+                FileUtils.copy(in, out);
             }
-        }
-        FileInputStream in = null;
-        FileOutputStream out = null;
-        try {
-            // Save the new file.
-            in = new FileInputStream(renamedInFile);
-            out = new FileOutputStream(outFile);
-
-            saveJpegAttributes(in, out, mThumbnailBytes);
-        } finally {
-            closeQuietly(in);
-            closeQuietly(out);
-
-            if (deleteInFileOnFinish || overwriteOriginal) {
-                deleteFile(renamedInFile);
-            }
+            deleteFile(writtenFile);
+        } else if (deleteInFileOnFinish) {
+            deleteFile(inFile);
         }
         // Discard the thumbnail in memory
         mThumbnailBytes = null;
     }
 
-    protected boolean deleteFile(File renamedInFile) {
-        return renamedInFile.delete();
+    protected boolean deleteFile(File file) {
+        return file.delete();
     }
 
     /** repairs wrong/missing attributes */

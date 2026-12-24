@@ -26,6 +26,7 @@ import android.app.Fragment;
 import android.app.LoaderManager;
 import android.content.ClipData;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.content.Loader;
 import android.database.Cursor;
@@ -40,6 +41,8 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.widget.AbsListView;
+import com.simplytools.simplyphotos.AndroFotoFinderApp;
+import com.simplytools.simplyphotos.android.util.LongTaskService;
 import com.simplytools.simplyphotos.android.widget.FastScrollOverlay;
 import android.view.View;
 import android.view.ViewGroup;
@@ -55,6 +58,7 @@ import org.osmdroid.api.IGeoPoint;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.simplytools.simplyphotos.lib.LibGlobal;
@@ -80,6 +84,7 @@ import com.simplytools.simplyphotos.queries.FotoSql;
 import com.simplytools.simplyphotos.queries.FotoViewerParameter;
 import com.simplytools.simplyphotos.queries.Queryable;
 import com.simplytools.simplyphotos.queries.SqlJobTaskBase;
+import com.simplytools.simplyphotos.tagDB.Favorites;
 import com.simplytools.simplyphotos.tagDB.TagSql;
 import com.simplytools.simplyphotos.tagDB.TagTask;
 import com.simplytools.simplyphotos.tagDB.TagWorflow;
@@ -130,7 +135,6 @@ import com.simplytools.simplyphotos.lib.tagDB.Tag;
  */
 public class GalleryCursorFragment extends Fragment implements Queryable, DirectoryGui, Common,
         TagsPickerFragment.ITagsPicker, PhotoChangeNotifyer.PhotoChangedListener {
-    private static final String INSTANCE_STATE_LAST_VISIBLE_POSITION = "lastVisiblePosition";
     private static final String INSTANCE_STATE_SELECTED_ITEM_IDS = "selectedItems";
     private static final String INSTANCE_STATE_OLD_TITLE = "oldTitle";
     private static final String INSTANCE_STATE_LOADER_ID = "loaderID";
@@ -156,6 +160,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private String mDebugPrefix;
 
     private GridView mGalleryView;
+    private GalleryZoomController mZoomController;
 
     private ShareActionProvider mShareActionProvider;
     long mUpdateId = FotoSql.getMediaDBApi().getCurrentUpdateId();
@@ -169,7 +174,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     private QueryParameter mGalleryContentQuery;
 
     private DirectoryPickerFragment.OnDirectoryInteractionListener mDirectoryListener;
-    private int mLastVisiblePosition = -1;
 
     private TagUpdateTask mTagWorflow = null;
 
@@ -288,7 +292,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         setHasOptionsMenu(true);
         this.mShareActionProvider = new ShareActionProvider(this.getActivity());
         if (savedInstanceState != null) {
-            this.mLastVisiblePosition = savedInstanceState.getInt(INSTANCE_STATE_LAST_VISIBLE_POSITION, this.mLastVisiblePosition);
             this.loaderID = savedInstanceState.getInt(INSTANCE_STATE_LOADER_ID, this.loaderID);
             String old = mSelectedItems.toString();
             mSelectedItems.clear();
@@ -311,8 +314,6 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     @Override
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        mLastVisiblePosition = mGalleryView.getLastVisiblePosition();
-        outState.putInt(INSTANCE_STATE_LAST_VISIBLE_POSITION, mLastVisiblePosition);
         outState.putInt(INSTANCE_STATE_LOADER_ID, loaderID);
         outState.putString(INSTANCE_STATE_SELECTED_ITEM_IDS, this.mSelectedItems.toString());
         outState.putString(INSTANCE_STATE_OLD_TITLE, this.mOldTitle);
@@ -338,7 +339,7 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         mGalleryView = (GridView) result.findViewById(R.id.gridView);
         applyPhotoSpacing(mGalleryView, Global.gridCellSpacing);
         // pinch to show bigger or smaller photos; it lives as long as the grid that holds it
-        new GalleryZoomController(mGalleryView, new GalleryZoomController.Listener() {
+        mZoomController = new GalleryZoomController(mGalleryView, new GalleryZoomController.Listener() {
             @Override
             public void onCellWidthChanged(int cellWidthPx) {
                 if (mAdapter != null) mAdapter.setCellWidth(cellWidthPx);
@@ -683,6 +684,15 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         return selFilter;
     }
 
+    /** saved queries and albums do not ask for the tags that the stars show */
+    private QueryParameter getQueryWithTags(QueryParameter rootQuery) {
+        QueryParameter query = getCurrentQuery(rootQuery);
+        if (TagSql.canReadTags(Build.VERSION.SDK_INT, AndroFotoFinderApp.getMediaContent2DbUpdateService() != null)) {
+            TagSql.includeTagsColumn(query);
+        }
+        return query;
+    }
+
     @Override
     public String toString() {
         return mDebugPrefix + this.mAdapter;
@@ -691,6 +701,10 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
     /* --********************** local helper ****************************************** - */
     /** an Image in the FotoGallery was clicked */
     private void onGalleryImageClick(final GalleryCursorAdapter.GridCellViewHolder holder, int position) {
+        if (isStarTouched(holder)) {
+            toggleFavorite(holder);
+            return;
+        }
         if ((!multiSelectionHandleClick(holder)) && (mGalleryListener != null)) {
             if (holder.filter != null) {
                 QueryParameter subGalleryQuery = new QueryParameter(FotoSql.queryDetail);
@@ -702,6 +716,33 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
             long imageID = holder.imageID;
             mGalleryListener.onGalleryImageClick(imageID, getUri(imageID), position);
         }
+    }
+
+    /** while photos are selected or picked, and in the pinned app, the star is a part of the photo */
+    private boolean isStarTouched(GalleryCursorAdapter.GridCellViewHolder holder) {
+        return mZoomController.takeTouchOn(holder.star) && (holder.path != null)
+                && !isMultiSelectionActive() && !LockScreen.isLocked(this.getActivity());
+    }
+
+    private void toggleFavorite(GalleryCursorAdapter.GridCellViewHolder holder) {
+        final Context context = getActivity().getApplicationContext();
+        final long imageID = holder.imageID;
+        final List<String> oldTags = (holder.tags != null) ? holder.tags : Collections.<String>emptyList();
+        // shown at once; writing into the photo takes a moment
+        mAdapter.setTags(imageID, Favorites.toggled(oldTags));
+        Favorites.toggle(getActivity(), imageID, holder.path, oldTags, new Favorites.Listener() {
+            @Override
+            public void onSaved(List<String> tags) {
+                Toast.makeText(context, Favorites.isFavorite(tags)
+                        ? R.string.favorite_added : R.string.favorite_removed, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onFailed() {
+                if (mAdapter != null) mAdapter.setTags(imageID, oldTags);
+                Toast.makeText(context, R.string.favorite_failed, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private Uri getUri(long imageID) {
@@ -828,6 +869,10 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
 
     /** starts mutliselection */
     private boolean onGalleryLongImageClick(final GalleryCursorAdapter.GridCellViewHolder holder, int position) {
+        if (isStarTouched(holder)) {
+            return tagsShowEditDialog(new SelectedFiles(
+                    new String[]{holder.path}, new Long[]{holder.imageID}, null));
+        }
         if (!LockScreen.isLocked(this.getActivity())) {
             if (!isMultiSelectionActive()) {
                 startMultiSelectionMode();
@@ -1146,6 +1191,9 @@ public class GalleryCursorFragment extends Fragment implements Queryable, Direct
         @Override
         protected void onDirectoryPick(IDirectory selection) {
             // super.onDirectoryPick(selection);
+            if (getSrcFotos().size() >= AndroidFileCommands.MANY_FILES) {
+                LongTaskService.askForNotifications(getActivity());
+            }
             sFileCommands.onMoveOrCopyDirectoryPick(getMove(), getSrcFotos(), selection);
             dismiss();
         }
@@ -1465,13 +1513,11 @@ showActivity(String debugContext, Activity context,
     protected class LocalFileCommands extends AndroidFileCommands {
 
         @Override
-        protected void onPostProcess(String what, int opCode, SelectedFiles selectedFiles, int modifyCount, int itemCount, String[] oldPathNames, String[] newPathNames) {
+        protected void onFilesProcessed(String what, int opCode, String[] oldPathNames, String[] newPathNames) {
             if (Global.clearSelectionAfterCommand || (opCode == OP_DELETE) || (opCode == OP_MOVE)) {
                 multiSelectionCancel();
                 requery(what + "-selection cleared");
             }
-
-            super.onPostProcess(what, opCode, selectedFiles, modifyCount, itemCount, oldPathNames, newPathNames);
 
             if ((mAdapter.isInArrayMode()) && ((opCode == OP_RENAME) || (opCode == OP_MOVE) || (opCode == OP_DELETE))) {
                 mAdapter.refreshLocal();
@@ -1491,7 +1537,7 @@ showActivity(String debugContext, Activity context,
         @Override
         public Loader<Cursor> onCreateLoader(int aLoaderID, Bundle bundle) {
             if (loaderID == aLoaderID) {
-                QueryParameter query = getCurrentQuery();
+                QueryParameter query = getQueryWithTags(mGalleryContentQuery);
                 mRequeryInstanceCount++;
                 if (Global.debugEnabledSql) {
                     Log.i(Global.LOG_CONTEXT, mDebugPrefix + " onCreateLoader"
@@ -1510,8 +1556,6 @@ showActivity(String debugContext, Activity context,
          */
         @Override
         public void onLoadFinished(Loader<Cursor> _loader, Cursor data) {
-            mLastVisiblePosition = mGalleryView.getLastVisiblePosition();
-
             final Activity context = getActivity();
             if (data == null) {
                 CursorLoaderWithException loader = (CursorLoaderWithException) _loader;
@@ -1520,7 +1564,8 @@ showActivity(String debugContext, Activity context,
                     String title;
                     String message = context.getString(R.string.global_err_sql_message_format,
                             loader.getException().getMessage(), loader.getQuery().toSqlString());
-                    if (0 != loader.getQuery().toSqlString().compareTo(getCurrentQuery(FotoSql.queryDetail).toSqlString())) {
+                    if (0 != loader.getQuery().toSqlString().compareTo(
+                            getQueryWithTags(FotoSql.queryDetail).toSqlString())) {
                         // query is not default query. revert to default query
                         mGalleryContentQuery = FotoSql.queryDetail;
                         requery("requery after query-errror");
@@ -1538,11 +1583,6 @@ showActivity(String debugContext, Activity context,
             // do change the data
             mAdapter.swapCursor(data);
 
-            if (mLastVisiblePosition > 0) {
-                mGalleryView.smoothScrollToPosition(mLastVisiblePosition);
-                mLastVisiblePosition = -1;
-            }
-
             final int resultCount = (data == null) ? 0 : data.getCount();
             if (Global.debugEnabled) {
                 Log.i(Global.LOG_CONTEXT, mDebugPrefix + " onLoadFinished"
@@ -1552,11 +1592,6 @@ showActivity(String debugContext, Activity context,
 
             // do change the data
             notifyPhotoChanged();
-
-            if (mLastVisiblePosition > 0) {
-                mGalleryView.smoothScrollToPosition(mLastVisiblePosition);
-                mLastVisiblePosition = -1;
-            }
 
             // show the changes
 
@@ -1574,9 +1609,6 @@ showActivity(String debugContext, Activity context,
             if (Global.debugEnabled) {
                 Log.i(Global.LOG_CONTEXT, mDebugPrefix + " onLoaderReset" + getDebugContext());
             }
-            // rember position where we have to scroll to after refreshLocal is finished.
-            mLastVisiblePosition = mGalleryView.getLastVisiblePosition();
-
             mAdapter.swapCursor(null);
             mFastScrollLabels.clear();
             notifyPhotoChanged();
@@ -1585,7 +1617,6 @@ showActivity(String debugContext, Activity context,
         @NonNull
         protected String getDebugContext() {
             return "(@" + loaderID + ", #" + mRequeryInstanceCount +
-                    ", LastVisiblePosition=" + mLastVisiblePosition +
 //                    ",  Path='" + mInitialFilePath +
                     "')";
         }
@@ -1650,6 +1681,8 @@ showActivity(String debugContext, Activity context,
         protected void onPostExecute(Integer itemCount) {
             super.onPostExecute(itemCount);
             onNotifyPhotoChanged();
+            // the stars show the new tags
+            if (mAdapter != null) requeryIfDataHasChanged();
         }
 
     }

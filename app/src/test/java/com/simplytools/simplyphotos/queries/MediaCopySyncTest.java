@@ -115,6 +115,48 @@ public class MediaCopySyncTest {
                 MediaDBRepository.Impl.syncMediaCopy(context, copy).hasChanges());
     }
 
+    /**
+     * Bug: tags, rating and description disappeared from the gallery after a photo was edited.
+     * Saving replaces the file, and MediaStore gives the new file a new id.
+     */
+    @Test
+    public void savedPhotoWithNewId_keepsTagsRatingAndDescription() {
+        copy.execSQL("UPDATE files SET tags = ';favorite;', bookmark = 4, description = 'zoo' WHERE _id = 2");
+        mediaStore.execSQL("UPDATE files SET _id = 12 WHERE _id = 2");
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertFalse(exists(2));
+        assertEquals(";favorite;", value(12, "tags"));
+        assertEquals("4", value(12, "bookmark"));
+        assertEquals("zoo", value(12, "description"));
+    }
+
+    @Test
+    public void savedPhotoThatIsGoneForOneSync_keepsItsTags() throws IOException {
+        File photo = new File(value(2, "_data"));
+        copy.execSQL("UPDATE files SET tags = ';favorite;' WHERE _id = 2");
+        mediaStore.execSQL("DELETE FROM files WHERE _id = 2");
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertFalse(exists(2));
+
+        addToMediaStore(12, photo);
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertEquals(";favorite;", value(12, "tags"));
+    }
+
+    @Test
+    public void newPhotoInPlaceOfADeletedOne_doesNotGetItsTags() throws IOException {
+        File photo = new File(value(2, "_data"));
+        copy.execSQL("UPDATE files SET tags = ';favorite;' WHERE _id = 2");
+        mediaStore.execSQL("DELETE FROM files WHERE _id = 2");
+        assertTrue(photo.delete());
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+
+        assertTrue(photo.createNewFile());
+        addToMediaStore(12, photo);
+        MediaDBRepository.Impl.syncMediaCopy(context, copy);
+        assertNull(value(12, "tags"));
+    }
+
     @Test
     public void emptyMediaStore_isNotTakenAsEverythingDeleted() {
         mediaStore.execSQL("DELETE FROM files");

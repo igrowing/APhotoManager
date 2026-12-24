@@ -28,6 +28,8 @@ import android.widget.Toast;
 
 import com.simplytools.simplyphotos.android.util.PhotoChangeNotifyer;
 import com.simplytools.simplyphotos.android.util.StorageAccess;
+import com.simplytools.simplyphotos.autotag.AutoTagger;
+import com.simplytools.simplyphotos.autotag.PlaceTagger;
 import com.simplytools.simplyphotos.lib.io.IProgessListener;
 
 import java.lang.ref.WeakReference;
@@ -126,6 +128,18 @@ public class MediaContent2DBUpdateService {
         });
     }
 
+    /** Same as {@link #syncInBackground}, on the calling thread: for a job while the app is closed. */
+    public void sync(String why) {
+        if (!StorageAccess.isGranted(context)) return;
+        MediaDBRepository.SyncResult result;
+        synchronized (COPY_LOCK) {
+            result = MediaDBRepository.Impl.syncMediaCopy(context, writableDatabase);
+        }
+        MediaCopyGpsFiller.fill(writableDatabase, COPY_LOCK, null);
+        PlaceTagger.fill(context, writableDatabase);
+        Log.i(MediaDBRepository.LOG_TAG, "media db sync (" + why + "): " + result);
+    }
+
     /**
      * MediaStore gives no positions on android 10+: reads them from the EXIF of photos that have
      * none yet. Requests that arrive while one is waiting are merged into it.
@@ -153,13 +167,14 @@ public class MediaContent2DBUpdateService {
                         notifyGallery();
                     }
                 });
-                if (found == 0) return;
-
-                Log.i(MediaDBRepository.LOG_TAG, "gps fill (" + why + "): " + found + " photos got a position");
-                if (unshown[0]) {
-                    MediaDBRepository.markChanged("gps fill");
-                    notifyGallery();
+                if (found > 0) {
+                    Log.i(MediaDBRepository.LOG_TAG, "gps fill (" + why + "): " + found + " photos got a position");
+                    if (unshown[0]) {
+                        MediaDBRepository.markChanged("gps fill");
+                        notifyGallery();
+                    }
                 }
+                AutoTagger.onMediaCopyChanged(context);
             }
         });
     }

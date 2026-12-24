@@ -19,24 +19,12 @@
  * this program. If not, see <http://www.gnu.org/licenses/>
  */
  -->
-<!-- menue of gallery activity/fragment if gallery is NOT in multiselection mode (in picker and in gallery mode) when searchbar is hidden
-
-Note menu_gallery_non_multiselect-seachbar and menu_gallery_non_multiselect are nearly idenitcal
-
-* menu_gallery_non_multiselect-seachbar has seachbar and minimal "IFROOM"
--->
+<!-- menue of gallery activity/fragment if gallery is NOT in multiselection mode (in picker and in gallery mode)-->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" tools:context=".GalleryActivity">
     <!-- everything in the overflow: the app bar shows only the folder and the menu button.
-         Slideshow, Show on map and Sort are on the toolbar at the bottom (bar_gallery) -->
+         Slideshow, Show on map, Search and Sort are on the toolbar at the bottom (bar_gallery) -->
 
-    <item android:id="@+id/cmd_searchbar"
-        android:icon="@android:drawable/ic_menu_search"
-        android:orderInCategory="0"
-        android:title="@android:string/search_go"
-        android:showAsAction="never|collapseActionView"
-        android:actionViewClass="com.simplytools.simplyphotos.android.widget.SearchViewWithHistory"
-        />
     <item android:id="@+id/cmd_filter"
         android:title="@string/filter_menu_title"
         android:icon="@drawable/ic_menu_find_holo_dark"

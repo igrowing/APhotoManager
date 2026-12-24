@@ -10,6 +10,8 @@ This app will never transfer local photos or content of android-s local media da
 
 Other Android Apps like "goolge photos" might transfer the photos with personal informations to other computer/server.
 
+The app recognizes what is in your photos (i.e. "dog", "beach") and the name of the place where they were taken, so you can search for them. This happens on your device only: neither the photos nor the results are sent anywhere. You can switch the recognition off in the settings.
+
 This app does not collect any other personal informoation.
 
 If you use the geographic map then map data may be fetched from OpenStreetMap servers so OpenStreetMap servers may be logging your ip address, date/time and the geographic area you are currently looking at.

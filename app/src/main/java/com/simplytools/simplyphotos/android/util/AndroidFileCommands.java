@@ -28,6 +28,8 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import android.util.Log;
@@ -36,6 +38,8 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import com.simplytools.simplyphotos.AndroidTransactionLogger;
 import com.simplytools.simplyphotos.Global;
@@ -70,7 +74,15 @@ import com.simplytools.simplyphotos.lib.transactionlog.TransactionLoggerBase;
 public class AndroidFileCommands extends FileCommands {
     private static final String SETTINGS_KEY_LAST_COPY_TO_PATH = "last_copy_to_path";
     private static final String mDebugPrefix = "AndroidFileCommands.";
+    /** from that many files on it is worth to ask for the permission to show the progress */
+    public static final int MANY_FILES = 20;
+
+    /** file operations run one after the other */
+    private static final ExecutorService sWorker = Executors.newSingleThreadExecutor();
+    private static final Handler sUiHandler = new Handler(Looper.getMainLooper());
+
     private boolean isInBackground = false;
+    private FilesProcessedListener mFilesProcessedListener = null;
     protected Context mContext;
     private AlertDialog mActiveAlert = null;
     private boolean mHasNoMedia = false;
@@ -137,6 +149,97 @@ public class AndroidFileCommands extends FileCommands {
         if (!isInBackground) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show();
         }
+        if (mFilesProcessedListener != null) {
+            mFilesProcessedListener.onFilesProcessed(what, opCode, message, oldPathNames, newPathNames);
+        } else {
+            onFilesProcessed(what, opCode, oldPathNames, newPathNames);
+        }
+    }
+
+    /**
+     * Files were moved, copied, renamed or deleted: the place to update the gui, always on the
+     * thread that owns this object.
+     */
+    protected void onFilesProcessed(String what, int opCode, String[] oldPathNames, String[] newPathNames) {
+    }
+
+    /** a slow operation with files */
+    private interface FileOperation {
+        void run(AndroidFileCommands commands, IProgessListener progress);
+    }
+
+    /** result of a {@link FileOperation}, called in the background */
+    private interface FilesProcessedListener {
+        void onFilesProcessed(String what, int opCode, String message, String[] oldPathNames, String[] newPathNames);
+    }
+
+    /**
+     * Runs the operation off the ui thread and keeps the app alive until it is done. The operation
+     * gets commands of its own, so it survives the screen that started it.
+     *
+     * @param photoChangedListener told on the ui thread when the operation is done, or null
+     */
+    private void runInBackground(int titleId, final FileOperation operation,
+                                 final PhotoChangeNotifyer.PhotoChangedListener photoChangedListener) {
+        // shows the reason if files can not be changed now
+        if (!canProcessFile(mContext, isInBackground)) return;
+
+        final Context context = mContext;
+        final AndroidFileCommands commands = new AndroidFileCommands();
+        commands.mContext = context;
+        commands.mScanner = mScanner;
+        commands.isInBackground = true;
+        commands.setLogFilePath(commands.getDefaultLogFile());
+        commands.mFilesProcessedListener = new FilesProcessedListener() {
+            @Override
+            public void onFilesProcessed(final String what, final int opCode, final String message,
+                                         final String[] oldPathNames, final String[] newPathNames) {
+                sUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+                        // null: the screen that started the operation is gone
+                        if (mContext == null) return;
+                        AndroidFileCommands.this.onFilesProcessed(what, opCode, oldPathNames, newPathNames);
+                    }
+                });
+            }
+        };
+
+        final LongTaskService.Task task = LongTaskService.begin(context, titleId);
+        sWorker.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    operation.run(commands, new IProgessListener() {
+                        @Override
+                        public boolean onProgress(int itemcount, int size, String message) {
+                            task.setProgress(itemcount, size);
+                            return !task.isCancelled();
+                        }
+                    });
+                } catch (final RuntimeException ex) {
+                    Log.e(Global.LOG_CONTEXT, mDebugPrefix + "file operation failed", ex);
+                    sUiHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                } finally {
+                    commands.closeLogFile();
+                    task.end();
+                }
+                if (photoChangedListener != null) {
+                    sUiHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (mContext != null) photoChangedListener.onNotifyPhotoChanged();
+                        }
+                    });
+                }
+            }
+        });
     }
 
     public static String getModifyMessage(Context context, int opCode, int modifyCount, int itemCount) {
@@ -241,16 +344,19 @@ public class AndroidFileCommands extends FileCommands {
     }
 
     /** implement copy/move called after dest-dir-pick  */
-    public void onMoveOrCopyDirectoryPick(boolean move, SelectedFiles selectedFiles, IDirectory destFolder) {
+    public void onMoveOrCopyDirectoryPick(final boolean move, final SelectedFiles selectedFiles, IDirectory destFolder) {
         if (destFolder != null) {
             String copyToPath = destFolder.getAbsolute();
-            File destDirFolder = new File(copyToPath);
+            final File destDirFolder = new File(copyToPath);
 
             setLastCopyToPath(copyToPath);
 
-            //     public int moveOrCopyFilesTo(boolean move, SelectedFiles selectedFiles, File destDirFolder, IProgessListener progessListener) {
-
-            moveOrCopyFilesTo(move, selectedFiles, destDirFolder, null);
+            runInBackground(move ? R.string.long_task_move : R.string.long_task_copy, new FileOperation() {
+                @Override
+                public void run(AndroidFileCommands commands, IProgessListener progress) {
+                    commands.moveOrCopyFilesTo(move, selectedFiles, destDirFolder, progress);
+                }
+            }, null);
         }
     }
 
@@ -276,7 +382,7 @@ public class AndroidFileCommands extends FileCommands {
         edit.apply();
     }
 
-    public boolean cmdDeleteFileWithQuestion(Activity activity, final SelectedFiles fotos,
+    public boolean cmdDeleteFileWithQuestion(final Activity activity, final SelectedFiles fotos,
                                              final PhotoChangeNotifyer.PhotoChangedListener photoChangedListener) {
         String[] pathNames = fotos.getFileNames();
         String errorMessage = checkWriteProtected(R.string.delete_menu_title, SelectedFiles.getFiles(pathNames));
@@ -307,10 +413,13 @@ public class AndroidFileCommands extends FileCommands {
                                         final DialogInterface dialog,
                                         final int id) {
                                     mActiveAlert = null;
-                                    deleteFiles(fotos, null);
-                                    if (photoChangedListener != null) {
-                                        photoChangedListener.onNotifyPhotoChanged();
-                                    }
+                                    if (fotos.size() >= MANY_FILES) LongTaskService.askForNotifications(activity);
+                                    runInBackground(R.string.long_task_delete, new FileOperation() {
+                                        @Override
+                                        public void run(AndroidFileCommands commands, IProgessListener progress) {
+                                            commands.deleteFiles(fotos, progress);
+                                        }
+                                    }, photoChangedListener);
                                 }
                             }
                     )

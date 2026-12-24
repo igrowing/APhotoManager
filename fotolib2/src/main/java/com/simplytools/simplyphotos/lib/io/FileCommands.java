@@ -87,7 +87,6 @@ public class FileCommands extends FileProcessor implements  Cloneable, IProgessL
                 long now = new Date().getTime();
 
                 int itemsPerProgress = LibGlobal.itemsPerProgress;
-                int itemcount = 0;
                 int countdown = 0;
                 int maxCount = fotos.size();
 
@@ -98,7 +97,7 @@ public class FileCommands extends FileProcessor implements  Cloneable, IProgessL
                     countdown--;
                     if (countdown <= 0) {
                         countdown = itemsPerProgress;
-                        if (!onProgress(itemcount, maxCount, (file == null) ? null : file.getAbsolutePath())) break;
+                        if (!onProgress(i, maxCount, (file == null) ? null : file.getAbsolutePath())) break;
                     }
 
                     if ((file != null) && deleteFileWithSidecar(file)) {
@@ -114,7 +113,7 @@ public class FileCommands extends FileProcessor implements  Cloneable, IProgessL
                             + ", msecs:" + (dbgLoadEndTimestamp - startTimestamp));
                 }
 
-                onProgress(itemcount, maxCount, null);
+                onProgress(maxCount, maxCount, null);
             } finally {
                 closeLogFile();
                 this.progessListener = progessListenerOld;
@@ -263,7 +262,6 @@ public class FileCommands extends FileProcessor implements  Cloneable, IProgessL
                 mModifiedDestFiles = new ArrayList<String>();
 
                 int itemsPerProgress = LibGlobal.itemsPerProgress;
-                int itemcount = 0;
                 int countdown = 0;
                 int maxCount = fotos.size();
 
@@ -285,7 +283,7 @@ public class FileCommands extends FileProcessor implements  Cloneable, IProgessL
                     countdown--;
                     if (countdown <= 0) {
                         countdown = itemsPerProgress;
-                        if (!onProgress(itemcount, maxCount, (sourceFile == null) ? null : sourceFile.toString())) break;
+                        if (!onProgress(pos, maxCount, (sourceFile == null) ? null : sourceFile.toString())) break;
                     }
 
                     File destRenamed;

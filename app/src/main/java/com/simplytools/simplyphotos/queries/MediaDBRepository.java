@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.simplytools.simplyphotos.autotag.AutoTagDb;
 import com.simplytools.simplyphotos.lib.LibGlobal;
 import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.android.util.StorageAccess;
@@ -121,7 +122,8 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                                         String having, String sqlSortOrder,
                                         CancellationSignal cancellationSignal, final String... sqlSelectColums) {
         Cursor query = null;
-        sqlWhereStatement = FotoSql.includeVideos(sqlWhereStatement, Global.showVideos);
+        sqlWhereStatement = AutoTagDb.includeAutoTags(
+                FotoSql.includeVideos(sqlWhereStatement, Global.showVideos));
 
         Exception excpetion = null;
         try {
@@ -797,7 +799,9 @@ public class MediaDBRepository implements IMediaRepositoryApi {
             db.beginTransaction();
             try {
                 for (List<Long> chunk : chunks(removed)) {
-                    db.delete(table, SQL_COL_PK + " in (" + ListUtils.toString(",", chunk) + ")", null);
+                    String whereIds = SQL_COL_PK + " in (" + ListUtils.toString(",", chunk) + ")";
+                    AppOwnedColumns.remember(db, whereIds);
+                    db.delete(table, whereIds, null);
                 }
                 for (List<Long> chunk : chunks(added)) {
                     addedCount += copyRows(context, db, chunk, false);
@@ -925,6 +929,7 @@ public class MediaDBRepository implements IMediaRepositoryApi {
                 sql.close();
                 c.close();
             }
+            if (!update) AppOwnedColumns.restore(db, whereIds);
             return copied;
         }
 

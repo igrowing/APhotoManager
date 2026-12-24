@@ -1433,7 +1433,7 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
 
     class LocalFileCommands extends AndroidFileCommands {
         @Override
-        protected void onPostProcess(String what, int opCode, SelectedFiles selectedFiles, int modifyCount, int itemCount, String[] oldPathNames, String[] newPathNames) {
+        protected void onFilesProcessed(String what, int opCode, String[] oldPathNames, String[] newPathNames) {
             mInitialFilePath = null;
             switch (opCode) {
                 case OP_MOVE:
@@ -1452,8 +1452,6 @@ public class ImageDetailActivityViewPager extends ActivityWithAutoCloseDialogs i
                 default:
                     break;
             }
-
-            super.onPostProcess(what, opCode, selectedFiles, modifyCount, itemCount, oldPathNames, newPathNames);
 
             if ((opCode == OP_RENAME) || (opCode == OP_MOVE) || (opCode == OP_DELETE) || (opCode == OP_RENAME)) {
                 reloadIfDataHasChanged();

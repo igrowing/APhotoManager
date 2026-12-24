@@ -79,6 +79,15 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- long tasks (move, copy, delete, backup, scan) go on while the screen is off or another app
+         is used, and show their progress in a notification: LongTaskService -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- the jobs of AutoTagJobService survive a restart of the phone -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- after app crash the logcat is written to /mnt/sdcard/copy/log/androFotofinder.logcat*.txt
             on old android versions this allows to read logcat -->
     <uses-permission android:name="android.permission.READ_LOGS"
@@ -140,6 +149,25 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <service
+            android:name=".android.util.LongTaskService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".autotag.AutoTagJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- MlKitLabeler initializes ML Kit when it is needed, not at every app start -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
+        <!-- without it ML Kit can not send usage statistics to google -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
 
         <activity android:name=".FotoGalleryActivity"
             android:exported="true"
@@ -351,6 +379,11 @@
         <activity android:name=".locationmap.PhotoMapActivity"
             android:exported="false"
             android:label="@string/photo_map_title" />
+        <!-- opened only by the gallery toolbar -->
+        <activity android:name=".SearchActivity"
+            android:exported="false"
+            android:label="@string/bar_search_label"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".locationmap.MapGeoPickerActivity"
             android:exported="true"
             android:icon="@drawable/ic_foto_map"

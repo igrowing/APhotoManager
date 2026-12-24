@@ -42,6 +42,16 @@
         android:focusable="true"
         android:text="@string/bar_map_label" />
 
+    <TextView
+        android:id="@+id/bar_search"
+        style="@style/BarButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_bar_search"
+        android:focusable="true"
+        android:text="@string/bar_search_label" />
+
     <!-- icon: sort direction, label: what the gallery is sorted by -->
     <TextView
         android:id="@+id/bar_sort"

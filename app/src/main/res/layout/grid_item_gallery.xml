@@ -35,9 +35,18 @@
         android:id="@+id/video_badge"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:layout_gravity="bottom|start"
+        android:layout_gravity="bottom|end"
         android:background="@color/image_label_background"
         android:src="@android:drawable/ic_media_play"
+        android:visibility="gone" />
+
+    <!-- not clickable: GalleryCursorFragment finds out if a tap on the cell hit the star, so
+         scrolling and pinching can start on it -->
+    <com.simplytools.simplyphotos.android.widget.CornerIconView
+        android:id="@+id/star"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
         android:visibility="gone" />
 
     <ImageView

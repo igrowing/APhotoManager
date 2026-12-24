@@ -26,6 +26,7 @@ import android.util.Log;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.simplytools.simplyphotos.autotag.AutoTagDb;
 import com.simplytools.simplyphotos.transactionlog.TransactionLogSql;
 import com.simplytools.simplyphotos.android.util.DatabaseContext;
 
@@ -43,7 +44,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /** table {@link MediaCopyGpsFiller#TABLE}: which photos' EXIF was read for a position */
     public static final int DATABASE_VERSION_3_GPS_SCAN = 3;
 
-    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_3_GPS_SCAN;
+    /** tables of {@link AutoTagDb}: what was recognized in the photos and the names of the places */
+    public static final int DATABASE_VERSION_4_AUTO_TAG = 4;
+
+    public static final int DATABASE_VERSION = DatabaseHelper.DATABASE_VERSION_4_AUTO_TAG;
 
     private static DatabaseHelper instance = null;
 
@@ -97,6 +101,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(TransactionLogSql.CREATE_TABLE);
 
         this.version2Upgrade_RecreateMediDbCopy(db);
+        version4Upgrade_CreateAutoTag(db);
     }
 
     @Override
@@ -108,6 +113,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             this.version2Upgrade_RecreateMediDbCopy(db);
         } else if (oldVersion < DatabaseHelper.DATABASE_VERSION_3_GPS_SCAN) {
             version3Upgrade_RecreateGpsScan(db);
+        }
+        if (oldVersion < DatabaseHelper.DATABASE_VERSION_4_AUTO_TAG) {
+            version4Upgrade_CreateAutoTag(db);
+        }
+    }
+
+    /** not part of the media copy: a rebuild of the copy keeps these tables */
+    @VisibleForTesting
+    public static void version4Upgrade_CreateAutoTag(final SQLiteDatabase db) {
+        for (String sql : AutoTagDb.DDL) {
+            db.execSQL(sql);
         }
     }
 }

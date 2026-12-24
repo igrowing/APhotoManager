@@ -39,6 +39,7 @@ import java.util.Date;
 import com.simplytools.simplyphotos.Global;
 import com.simplytools.simplyphotos.R;
 import com.simplytools.simplyphotos.android.util.IntentUtil;
+import com.simplytools.simplyphotos.android.util.LongTaskService;
 import com.simplytools.simplyphotos.android.widget.ProgressActivity;
 import com.simplytools.simplyphotos.android.widget.ProgressableAsyncTask;
 import com.simplytools.simplyphotos.lib.zip.IZipConfig;
@@ -144,6 +145,7 @@ public class BackupProgressActivity extends ProgressActivity<IZipConfig> {
         Global.debugMemory(mDebugPrefix, "onCreate");
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_backup_progress);
+        LongTaskService.askForNotifications(this);
 
         Intent intent = getIntent();
 
