@@ -12,9 +12,14 @@ package com.simplytools.simplyphotos.lib.search;
 
 import org.junit.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 public class SearchWordsTest {
     private final SearchWordCollector collector = new SearchWordCollector();
@@ -43,6 +48,31 @@ public class SearchWordsTest {
     public void namesGiveWordsAndFoldersAlsoYears() {
         collector.addPhoto("/storage/emulated/0/2019 Sommer in Köln/geburtstag_2020-dsc0815_ab.jpg", null, null, null);
         assertEquals("[2019 (1), geburtstag (1), Köln (1), Sommer (1)]", words());
+    }
+
+    @Test
+    public void storedWordsAreReadBack() throws IOException {
+        collector.addPhoto("/storage/emulated/0/東京/a.jpg", ";cat;", ";Dog;", ";Verbània;");
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        SearchWordStore.write(file, collector.getWords());
+        assertEquals(collector.getWords(), SearchWordStore.read(new ByteArrayInputStream(file.toByteArray())));
+    }
+
+    @Test
+    public void damagedStoreIsAnError() throws IOException {
+        collector.addPhoto(null, ";cat;", null, null);
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        SearchWordStore.write(file, collector.getWords());
+        byte[] cut = Arrays.copyOf(file.toByteArray(), file.size() - 1);
+        assertThrows(IOException.class, () -> SearchWordStore.read(new ByteArrayInputStream(cut)));
+        assertThrows(IOException.class, () -> SearchWordStore.read(new ByteArrayInputStream(new byte[20])));
+    }
+
+    @Test
+    public void separatorsAndLooseAccents() {
+        collector.addPhoto("/storage/emulated/0/x.jpg", null, null, null);
+        collector.addPhoto("--Cafe\u0301  (old+town)__.jpg", null, null, null);
+        assertEquals("[Cafe\u0301 (1), old (1), town (1)]", words());
     }
 
     @Test

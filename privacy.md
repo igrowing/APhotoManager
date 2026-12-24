@@ -1,27 +1,48 @@
 # Privacy Policy
 
-This app "A Photo Manager" is an absolutely Open Source app. All services the software provides comes at no cost and is intended for use as is.
+**Your photos. Your phone. Nobody else.**
 
-## Data collection and Usage
+SimplyPhoto is a free, open source photo gallery. It has no account, no ads, no usage
+statistics and no server of its own. The developer never receives your photos or any
+information about you.
 
-You can use this app to add personal informations (geo data and comments) to your local photos which will also been transfered into android-s local media database for faster search and that will also become visible to other android apps.
+## What stays on your phone
 
-This app will never transfer local photos or content of android-s local media database to any other computer/server. 
+* **Your photos and videos.** The app shows and organizes them where they are. It never
+  uploads them.
+* **What the app learns about them.** To let you search, the app recognizes what is in your
+  photos (for example "dog" or "beach") and looks up the name of the place where they were
+  taken. Both happen offline, on your phone, and the results are kept there. You can switch the
+  recognition off in the settings.
+* **Your tags, searches, albums and settings.**
+* **Your location.** The app asks for it only when you tap "My location" on the map. It is used
+  to move the map there and is not saved or sent by the app.
+* **Crash reports.** If the app crashes, it may save a report to the folder `copy/log` on your
+  phone. The report is not sent anywhere. You decide whether to share it.
 
-Other Android Apps like "goolge photos" might transfer the photos with personal informations to other computer/server.
+## What goes over the internet
 
-The app recognizes what is in your photos (i.e. "dog", "beach") and the name of the place where they were taken, so you can search for them. This happens on your device only: neither the photos nor the results are sent anywhere. You can switch the recognition off in the settings.
+Only one thing: **map images**. When you open a map, the app loads the images of the area you
+are looking at from the servers of [OpenStreetMap](https://www.openstreetmap.org). As with any
+website, these servers can see your IP address, the time, the name of the app and which part of
+the map was loaded. Loaded images are kept on your phone for a while, so they need not be loaded
+each time. The [privacy policy of the OpenStreetMap Foundation](https://osmfoundation.org/wiki/Privacy_Policy)
+applies there. If you don't open a map, nothing is loaded.
 
-This app does not collect any other personal informoation.
+## What you share yourself
 
-If you use the geographic map then map data may be fetched from OpenStreetMap servers so OpenStreetMap servers may be logging your ip address, date/time and the geographic area you are currently looking at.
+* The date, title, description, tags, rating and position you edit are saved with the photo. If you
+  share the photo, **the receiver may see them, including where it was taken**.
+* Other apps on your phone that may read your photos can read these details, too, and may upload
+  them. That is up to those apps.
+* Marking a photo as private hides it from other gallery apps. It does not encrypt the photo: an app
+  with access to all files can still find it.
 
-Each mapdata piece is only loaded once and then locally stored.
+## Changes
 
-## Changes to This Privacy Policy
+If this policy changes, the new version appears on this page. The history of the page shows what
+was changed and when.
 
-This privacy policy may be updated from time to time. Thus, it is advisable to review this document periodically for any changes. . These changes are effective immediately after the privacy policy document is updated
+## Questions
 
-## Contact Us
-
-If you have any questions or suggestions about this Privacy Policy, do not hesitate to contact the developer via [github](https://github.com/k3b/APhotoManager)
+Please contact the developer on [GitHub](https://github.com/igrowing/APhotoManager).

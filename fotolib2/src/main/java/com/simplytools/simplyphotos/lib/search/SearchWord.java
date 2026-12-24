@@ -32,6 +32,18 @@ public final class SearchWord {
     }
 
     @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof SearchWord)) return false;
+        SearchWord word = (SearchWord) other;
+        return (photos == word.photos) && (origin == word.origin) && text.equals(word.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * text.hashCode() + photos;
+    }
+
+    @Override
     public String toString() {
         return text + " (" + photos + ")";
     }

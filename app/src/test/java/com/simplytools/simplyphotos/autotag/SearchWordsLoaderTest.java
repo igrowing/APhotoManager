@@ -20,10 +20,43 @@ import org.robolectric.annotation.Config;
 import com.simplytools.simplyphotos.queries.DatabaseHelper;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 29)
 public class SearchWordsLoaderTest {
+    /** as after a restart of the app */
+    public static void forgetWords() throws Exception {
+        SearchWordsLoader.forgetForTests();
+    }
+
+    @Test
+    public void allPhotosAreRead_alsoWhenThereAreMany() {
+        try (SQLiteDatabase db = SQLiteDatabase.create(null)) {
+            DatabaseHelper.version2Upgrade_RecreateMediDbCopy(db);
+            DatabaseHelper.version4Upgrade_CreateAutoTag(db);
+            db.execSQL("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2500)"
+                    + " INSERT INTO files (_id, _data, media_type)"
+                    + " SELECT i, '/sdcard/Beach/' || i || '.jpg', 1 FROM n");
+            assertEquals("[Beach (2500)]", SearchWordsLoader.loadWords(db).toString());
+        }
+    }
+
+    @Test
+    public void stateChangesOnlyWhenSomethingIsWritten() {
+        try (SQLiteDatabase db = SQLiteDatabase.create(null)) {
+            DatabaseHelper.version2Upgrade_RecreateMediDbCopy(db);
+            DatabaseHelper.version4Upgrade_CreateAutoTag(db);
+            db.execSQL("INSERT INTO auto_tag (_id, labels, attempts) VALUES (1, ';Dog;', 1)");
+            String state = SearchWordsLoader.getState(db);
+            SearchWordsLoader.loadWords(db);
+            assertEquals(state, SearchWordsLoader.getState(db));
+
+            db.execSQL("UPDATE auto_tag SET labels = ';Cat;'");
+            assertNotEquals(state, SearchWordsLoader.getState(db));
+        }
+    }
+
     @Test
     public void wordsComeFromTagsRecognitionPlacesAndNames_butNotFromPrivatePhotos() {
         try (SQLiteDatabase db = SQLiteDatabase.create(null)) {

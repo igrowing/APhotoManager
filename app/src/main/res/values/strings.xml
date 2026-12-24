@@ -370,7 +370,7 @@ You can undo hiding by calling the mediascanner from gallery-menu."</string>
     <string name="bar_search_label">Search</string>
     <!-- search screen -->
     <string name="search_hint">For example: dog beach italy</string>
-    <string name="search_explanation">Finds photos that match all words. Searched are your tags, what was recognized in the picture, places, and the names of folders and files.\n\nTap a word in the list to add it. ★ marks your own tags; the number shows how many photos have the word.</string>
+    <string name="search_all_words">Search all words</string>
     <string name="search_clear">Clear</string>
     <string name="search_history">Previous searches</string>
     <string name="search_words_loading">Reading the words of your photos…</string>

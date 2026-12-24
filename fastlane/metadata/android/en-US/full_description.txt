@@ -1,27 +1,41 @@
-Features:
+Your photos. Your phone. Nobody else.
 
-* Fast find photos by tags(keywords), (sub-)folder, date, geo , title, ...
-* Display result in gallery or geographic map from openstreetmap.
-* Filemanagement: copy, move, rename, delete, send, Incremental Photo Backup, ... .
-* Support for Virtual Albums.
-* Edit exif metadata: date, title, description, tags(keywords), geo, rating, ....
-* AutoProcessing:  on-move automatically rename photo-files and/or add metadata,
-* Can handle big image collections (20000+ images in 1000+ folders).
-* Small memory footprint (1.5 MB), Works on old low-memory android 4.0 devices
-* Uses Android's image content-provider. No initial image scan neccessary.
-* Extended photo media scanner for Exif, IPTC, XMP
+SimplyPhoto brings back the joy of your photo collection. Find any moment in seconds, relive your trips on a map and keep tens of thousands of photos in order. No account, no ads, no tracking, no cloud.
 
-Privacy:
+Find it in a word:
 
-* Can hide photos from other gallery-apps/image-pickers.
-* Vault mode: If enabled unwanted photos cannot be seen and dangerous operations (i.e. delete) are prohibited. This way you can safely hand over your device to someone else.
-* Photos are kept on local device. No upload to third party.
-* No adds, no usertracking, free open source, available on f-droid
+* Search for dog beach italy and see the photos that match all words: your tags, things in the picture, places, folder and file names.
+* Auto-tagging recognizes what is in your photos, right on your phone (Android 7 or newer).
+* Favorites: tap the star. Hold it to give the photo your own tags.
+* Filter by folder, date, tag, rating or area and save the result as a virtual album.
 
-Required Android Permissions:
+See it your way:
 
-* INTERNET: to download map data from Open Streetmap Server
-* ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE: to find out if wifi/internet is online to start downloaded geodata
-* WRITE_EXTERNAL_STORAGE to cache downloaded map data in local file system and to do file operations with the photos
-* READ_LOGS to read and save potential crash-logs to a textfile.
-.
+* Gallery: pinch to go from one big photo to ten in a row, and fly through the years with the scroll bar.
+* Map: see where your photos were taken, tap a pin to open them and jump to a town, region or country by name.
+* Full screen: swipe, zoom, start a slideshow, play videos or check the histogram.
+* Light or dark: choose a theme, or let the app follow your phone.
+
+Keep it in order:
+
+* Copy, move, rename, delete and share, one photo or hundreds at once.
+* Edit date, title, description, tags, rating and position. They are saved with the photo, so other apps can read them, too.
+* Folder rules name and tag photos for you when you copy or move them into a folder.
+* Backup to zip saves your photos with all their details, and next time only what is new.
+
+Private by design:
+
+* Your photos, and everything the app learns about them, stay on your phone.
+* The app goes online only to load map images from OpenStreetMap.
+* Mark photos as private to hide them from other gallery apps.
+* Handing over your phone? Pin the app in Android, and editing, deleting and settings are out of reach.
+
+Why the app asks for permissions:
+
+* Files, photos and videos: to show and organize your collection.
+* Location: only for the My location button on the map. The app works without it.
+* Notifications and running in the background: to finish the auto-tagging and show its progress.
+* Internet and network state: to load map images.
+* Logs: to save a report on your phone if the app crashes.
+
+SimplyPhoto is free and open source (GPL v3 or later), based on A Photo Manager by k3b.

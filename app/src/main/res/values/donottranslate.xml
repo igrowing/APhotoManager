@@ -38,40 +38,6 @@ this program. If not, see <http://www.gnu.org/licenses/>
 
 	<string name="settings_debug_view_item_title" translatable="false">LogCat gridview/listview</string>
 
-	<!-- added to all language specific about boxes as $translate$ -->
-	<string name="about_translate" translatable="false"><![CDATA["
-	App and internet homepage available in these languages:<ul>
-	<li>
-		<a href="https://github.com/k3b/APhotoManager/wiki/ar-home">ar</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/de-home">de</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/home">en</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/es-home">es</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/fr-home">fr</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/id-home">id</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/it-home">it</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/ja-home">ja</a>,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/nl-Home">nl</a>,&nbsp;pl,&nbsp;
-		<a href="https://github.com/k3b/APhotoManager/wiki/pt-home">pt</a>
-		<a href="https://github.com/k3b/APhotoManager/wiki/ro-home">ro</a>
-		,&nbsp;ru,
-		&nbsp;<a href="https://github.com/k3b/APhotoManager/wiki/tr-home">tr</a>,
-		&nbsp;<a href="https://github.com/k3b/APhotoManager/wiki/uk-home">uk</a>,
-		&nbsp;<a href="https://github.com/k3b/APhotoManager/wiki/zh-CN-home">zh-CN</a>,
-		&nbsp;<a href="https://github.com/k3b/APhotoManager/wiki/zh-TW-home">zh-TW</a>
-	</li>
-	<li>
-		<b>Help us to translate this app into other languages:</b>
-		<ul>
-			<li>On a pc with keyboard and internet access through the
-				<a href="https://github.com/k3b/APhotoManager/issues/21">crowdin.com website.</a>
-			</li>
-			<li>On android through the "A Photo Manager" menu <b>Settings/Translate</b> using the stringlate app.
-			</li>
-		</ul>
-	</li>
-</ul>
-	"]]></string>
-
 	<!-- #70: header for new generated properties file .../sqldir/ImageExtraDetailSqlDef.properties -->
 	<string name="image_context_properties_header" translatable="false"><![CDATA["#
 # Generated with \'%1$s\' Version %2$s.
@@ -87,139 +53,81 @@ this program. If not, see <http://www.gnu.org/licenses/>
 #
   "]]></string>
 
-	<!-- version_postfix="" for fdroid-release and version_postfix=" (dev)" for development branch-->
-	<string name="about_content" translatable="false"><![CDATA["  <a href="https://github.com/igrowing/APhotoManager">
-    <b>SimplyPhoto</b>
-  </a>
-  <br />Version $versionName$
-  <br />
-  <hr />$about$
-  <br />
-  <hr />Place names: <a href='https://www.geonames.org'>GeoNames</a>, CC BY 4.0
-  <br />Image recognition: <a href='https://github.com/microsoft/Cream/tree/main/TinyCLIP'>TinyCLIP</a> and
-  <a href='https://onnxruntime.ai'>ONNX Runtime</a>, MIT license, Copyright (c) Microsoft Corporation
-  <br />
-  <hr />$translate$
-  <hr />
-  <p>Minimal requirements: Android 4.0 (API 14), Internet/WiFi connection to download geodata and a SD card to cache geodata and to
-  store photos
-  <br />
-  <br />Licence: 
-  <a href="http://www.gnu.org/licenses/gpl-3.0">GPLv3</a>
-  <br />
-  <br />Required permissions:</p>
-  <ul>
-    <li>INTERNET: to download map data from Open Street Map Server</li>
-    <li>ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE: to find out if WiFi/Internet is online to start downloading geodata if
-    necessary</li>
-    <li>WRITE_EXTERNAL_STORAGE to cache downloaded map data in local file system and to do file operations.</li>
-    <li>READ_LOGS after app crash the logcat is written to /mnt/sdcard/copy/log/androFotofinder.logcat*.txt .</li>
-  </ul>
-  <p>The code uses</p>
-  <ul>
-    <li>
-    App icons desigend by Md Nazmul Hasan (cc) 2018 Creative Commons Attribution 4.0 International License.</li>
-    <li>
-    <a href="https://github.com/osmdroid/osmdroid">osmdroid library</a> to display online maps from
-    <a href="http://www.openstreetmap.org">Open Street Map</a></li>
-    <li>
-    <a href="https://github.com/LonamiWebs/Stringlate/">Android Stringlate app</a> to allow the app
-    user to thranslate this app to other gui-languages</li>
-    <li>
-    <a href="https://github.com/mapsforge/mapsforge">mapsforge library</a> to display offline maps</li>
-    <li>
-    <a href="https://github.com/chrisbanes/PhotoView">chris bane&#39;s PhotoView</a> that implemnts the zoomable image view.
-    <a href="https://github.com/k3b/PhotoView">Using k3b-s extended version with "reload on zoom" and "hugeimage-support")</a> that has not been merged into the original yet</li>
-    <li>
-    <a href="https://github.com/nostra13/Android-Universal-Image-Loader">Sergey Tarasevich's  Android-Universal-Image-Loader</a> for
-    manageing miniatur image previews(thumbnails)</li>
-    <li>
-    <a href="https://github.com/k3b/k3b-geoHelper">k3b-geoHelper</a> for handling geo-uri-s</li>
-    <li>
-    <a href="https://github.com/drewnoakes/metadata-extractor/wiki/GettingStarted">drew noakes metadata-extractor</a> to display
-    extended exif info</li>
-    <li>
-    <a href="http://www.slf4j.org/">slf4j logging for java</a> with the 
-    <a href="http://github.com/lp0/slf4j-android">https://github.com/lp0/slf4j-android</a> driver</li>
-    <li>
-    <a href="http://junit.org/">junit testing support</a> with 
-    <a href="https://github.com/mockito/mockito">Mockito</a></li>
-  </ul>
-  <hr />
-  <h2>History</h2>
-  See <a href="https://github.com/k3b/APhotoManager/wiki/History">History</a>.
-  <br />
-  <hr />
-  <h2>Links</h2>
-  <ul>
-    <li>Source code of current version of &quot;a Photo Manager&quot; (A(ndro)FotoFinder) at git repository@github.com
-    <br />
-    <a href="http://github.com/k3b/APhotoManager/">https://github.com/k3b/APhotoManager/</a></li>
-    <li>
-      <a href="https://github.com/k3b/APhotoManager/wiki/History">APhotoManager Changelog</a>
-    </li>
-    <li>Source code of osmdroid library at git repository@github.com
-    <br />
-    <a href="https://github.com/osmdroid/osmdroid">https://github.com/osmdroid/osmdroid</a></li>
-    <li>slf4j logging for java org.slf4j:slf4j-api
-    <br />
-    <a href="http://www.slf4j.org/">http://www.slf4j.org/</a></li>
-    <li>slf4j logging driver for android eu.lp0.slf4j:slf4j-android
-    <br />
-    <a href="http://github.com/lp0/slf4j-android">https://github.com/lp0/slf4j-android</a></li>
-    <li>junit testing support junit:junit
-    <br />
-    <a href="http://junit.org/">http://junit.org/</a></li>
-    <li>Mockito testing support
-    <br />
-    <a href="https://github.com/mockito/mockito">https://github.com/mockito/mockito</a></li>
-    <li>Geographic data comes from Open Street Map
-    <br />
-    <a href="http://www.openstreetmap.org">http://www.openstreetmap.org</a></li>
-    <li>The GPLv3 license is available at
-    <br />
-    <a href="http://www.gnu.org/licenses/gpl-3.0">http://www.gnu.org/licenses/gpl-3.0</a></li>
-  </ul>
-  <br />
-  <hr />
-  <h2>Legal stuff</h2>
-  <b>SimplyPhoto</b> by SimplyTools
-  <br />Based on A Photo Manager (A(ndro)FotoFinder) by k3b
-  <br />
-  <br />Copyright (c) 2015-2018 by k3b
-  <br />Licensed under GPL, Verion 3.0 or later.
-  <br />
-  <hr />Translations supported 
-  <a href="http://crowdin.com">crowdin.com</a>
-  <ul>
-  	<li>ar Arabic by Vitality, medowill</li>
-  	<li>nl Dutch by ookikgavertalen, keunes</li>
-    <li>en English by k3b, v133, keunes and mary-kate</li>
-    <li>fr French by Poussinou, tuuux</li>
-    <li>de German by k3b and v133</li>
-    <li>in Indonesian by isaideureka</li>
-    <li>it Italian by .Rogue.,random_r</li>
-    <li>ja Japanese by naofum</li>
-    <li>pl Polish by Maselkowicz</li>
-    <li>pt-rBR Portugeese by thiagonkami, Nana13</li>
-    <li>ro Romanian by mironeasav</li>
-    <li>es Spanish by Andreaevangelina, Dani Certad (daniconejito)
-    <li>ru Russian by Dmitry Zhgun (trupizzza), ku ku(2ku), divizdev, Sergey (LegionAnon)</li>
-    <li>tr Turkish by Boyut, srkns, erdenerr</li>
-    <li>uk Ukrainian by Sergey (LegionAnon)</li>
-	<li>zh-rCN Chinese (China) by Forbidden (cptbl00dra1n), Liu Feng (pitumaomao)</li>
-	<li>zh-rTW Chinese (Taiwan) by Liu Feng (pitumaomao), rosatravels</li>
-  </ul>
-  <br />Android is a trademark of Google Inc. Use of this trademark is subject to Google Permissions.
-  <br />
-  <hr />
-  <br />
-  <br />
-  <hr />
-  <br />
-  <br />
-  <hr />
-  <br />
-  "]]></string>
+    <!-- the "About" screen. $features$ is R.string.about_features -->
+    <string name="about_content" translatable="false"><![CDATA["
+<style>
+body{font-family:sans-serif;line-height:1.45;margin:16px}
+h1{margin:0}
+h2{font-weight:300;line-height:1.25}
+h3{margin:28px 0 4px}
+ul{margin:0;padding-left:20px}
+li{margin:8px 0}
+.small{font-size:85%;opacity:.8}
+hr{border:0;border-top:1px solid;opacity:.25;margin:28px 0}
+</style>
+<h1>SimplyPhoto</h1>
+<div class='small'>Version $versionName$ by SimplyTools</div>
+$features$
+<hr />
+<h3>Why the app asks for permissions</h3>
+<ul>
+<li><b>Files, photos and videos</b>: to show and organize your collection.</li>
+<li><b>Location</b>: only for the \u201cMy location\u201d button on the map. The app works without it.</li>
+<li><b>Notifications</b>: to show the progress of the auto-tagging.</li>
+<li><b>Internet and network state</b>: to load map images.</li>
+<li><b>Running in the background</b>: to finish the auto-tagging, also after a restart of the phone.</li>
+<li><b>Logs</b>: to save a report on your phone if the app crashes.</li>
+</ul>
+
+<h3>Free and open source</h3>
+<p>The source code is on <a href='https://github.com/igrowing/APhotoManager'>GitHub</a>, under the
+<a href='https://www.gnu.org/licenses/gpl-3.0'>GNU General Public License</a>, version 3 or later.</p>
+<p>SimplyPhoto is based on <a href='https://github.com/k3b/APhotoManager'>A Photo Manager</a>.
+Copyright (c) 2015-2022 by k3b and contributors. Thank you!</p>
+
+<div class='small'>
+<h3>Made with</h3>
+<ul>
+<li>Map: <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, shown with
+<a href='https://github.com/osmdroid/osmdroid'>osmdroid</a> and
+<a href='https://github.com/mapsforge/mapsforge'>mapsforge</a></li>
+<li>Place names: <a href='https://www.geonames.org'>GeoNames</a>, CC BY 4.0</li>
+<li>Image recognition: <a href='https://github.com/microsoft/Cream/tree/main/TinyCLIP'>TinyCLIP</a> and
+<a href='https://onnxruntime.ai'>ONNX Runtime</a>, MIT license, Copyright (c) Microsoft Corporation</li>
+<li>Photo details: <a href='https://github.com/drewnoakes/metadata-extractor'>metadata-extractor</a> by Drew Noakes
+and Adobe XMP Core</li>
+<li>Zoomable photos: <a href='https://github.com/chrisbanes/PhotoView'>PhotoView</a> by Chris Banes,
+<a href='https://github.com/k3b/PhotoView'>extended by k3b</a></li>
+<li>Thumbnails: <a href='https://github.com/nostra13/Android-Universal-Image-Loader'>Universal Image Loader</a>
+by Sergey Tarasevich</li>
+<li>Also by k3b: <a href='https://github.com/k3b/k3b-geoHelper'>k3b-geoHelper</a> and
+<a href='https://github.com/k3b/ToGoZip'>ToGoZip</a></li>
+<li>Logging: <a href='https://www.slf4j.org'>SLF4J</a></li>
+<li>App icons by Md Nazmul Hasan, CC BY 4.0</li>
+</ul>
+
+<h3>Translated by</h3>
+<ul>
+<li>Arabic: Vitality, medowill</li>
+<li>Chinese (China): Forbidden (cptbl00dra1n), Liu Feng (pitumaomao)</li>
+<li>Chinese (Taiwan): Liu Feng (pitumaomao), rosatravels</li>
+<li>Dutch: ookikgavertalen, keunes</li>
+<li>English: k3b, v133, keunes, mary-kate</li>
+<li>French: Poussinou, tuuux</li>
+<li>German: k3b, v133</li>
+<li>Indonesian: isaideureka</li>
+<li>Italian: .Rogue., random_r</li>
+<li>Japanese: naofum</li>
+<li>Polish: Maselkowicz</li>
+<li>Portuguese (Brazil): thiagonkami, Nana13</li>
+<li>Romanian: mironeasav</li>
+<li>Russian: Dmitry Zhgun (trupizzza), ku ku (2ku), divizdev, Sergey (LegionAnon)</li>
+<li>Spanish: Andreaevangelina, Dani Certad (daniconejito)</li>
+<li>Turkish: Boyut, srkns, erdenerr</li>
+<li>Ukrainian: Sergey (LegionAnon)</li>
+</ul>
+<p>Android is a trademark of Google LLC.</p>
+</div>
+"]]></string>
 
 </resources>

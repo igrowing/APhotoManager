@@ -1,54 +1,75 @@
 # SimplyPhoto
 
-A privacy-aware, offline photo gallery for Android 5–15. Browse, filter, tag,
-geotag, reorganise and back up the photos on your device: no account, no ads,
-no tracking, and nothing ever leaves the phone except map tiles.
+**Your photos. Your phone. Nobody else.**
 
-SimplyPhoto is a fork of **[A Photo Manager (APhotoManager / AndroFotoFinder)](https://github.com/k3b/APhotoManager)**
-by k3b, which stopped at Android 9. This fork modernizes it for Android 10–15
-(scoped storage, runtime permissions, AndroidX, current toolchain) and keeps
-developing the UI. See [ANDROID-10-MIGRATION.md](ANDROID-10-MIGRATION.md) for
-what had to change.
+SimplyPhoto brings back the joy of your photo collection. Find any moment in seconds, relive
+your trips on a map and keep tens of thousands of photos in order. It runs entirely on your
+Android phone: no account, no ads, no tracking, no cloud.
 
 | | |
 | --- | --- |
+| Android | 5 to 15 (min API 21, target API 34); auto-tagging needs Android 7 or newer |
 | Application id | `com.simplytools.simplyphotos` (debug builds: `.debug` suffix) |
-| Android | min API 21 (5.0), target API 34, compile API 35 |
-| License | [GPL v3 or later](LICENSE), same as upstream |
+| License | [GPL v3 or later](LICENSE) |
 
-## Features
+## What you can do
 
-* **Gallery**: square thumbnail grid with adjustable spacing, fast-scroll bar that shows
-  the date, folder or name you are scrolling through (depending on the sort order),
-  full-screen swipe view with pinch-zoom and slideshow.
-* **Find photos** by folder, date taken, date modified, tags, rating, text, or a
-  geographic area on the map. Save any filter as a **virtual album** (`.album`
-  file), independent of the folder structure.
-* **Edit metadata**: date, title, description, tags (keywords), rating and GPS position,
-  written to EXIF and to `.xmp` sidecar files.
-* **File management**: copy, move, rename, delete and share photos, with optional
-  automatic renaming and default metadata per folder (`.apm` rules).
-* **Incremental backup** of photos and their metadata to zip files.
-* **Map**: OpenStreetMap online tiles or offline mapsforge maps.
-* **Privacy**: hide photos from other gallery apps, a lock mode that keeps hidden
-  photos out of view, and no network access except map tiles.
-* Themes: light, dark, follow system, force dark.
-* Inherited translations into many languages (from upstream's Crowdin project).
+### Find it in a word
 
-User documentation for these features is in the upstream
-[wiki](https://github.com/k3b/APhotoManager/wiki). Most of it still applies.
+* **Search** for "dog beach italy" and see the photos that match all words: your tags, things
+  in the picture, places, folder and file names. The search screen lists the words your
+  photos have, so you can simply tap them.
+* **Auto-tagging** recognizes what is in your photos and names the place where they were
+  taken. It works offline, right on the phone, and carries on in the background.
+* **Favorites**: tap the star on a photo. Hold it to give the photo your own tags. One button
+  in the gallery shows only your favorites.
+* **Filter** by folder, date, tag, rating, text or an area on the map. Save the result as a
+  **virtual album** that is independent of your folders.
+
+### See it your way
+
+* **Gallery**: pinch to go from one big photo to ten in a row, and fly through the years with
+  a scroll bar that shows the date, folder or name you are passing.
+* **Map**: see where your photos were taken. Pins show how many photos they hold; tap one to
+  open them. Jump to a town, region or country by name, even offline. Labels show which
+  filters are active and take them off with a tap.
+* **Full screen**: swipe, zoom, start a slideshow, play videos or check the histogram.
+* **Light, dark or like the system**: the theme is your choice.
+
+### Keep it in order
+
+* **Organize**: copy, move, rename, delete and share, one photo or hundreds at once. Hold a
+  second photo to select everything in between.
+* **Edit the details**: date, title, description, tags, rating and GPS position. They are
+  saved in the photo (EXIF) and its `.xmp` sidecar file, so other apps can read them, too.
+* **Folder rules** (`.apm`) name and tag photos for you when you copy or move them into a
+  folder.
+* **Backup to zip** saves your photos with all their details, and next time only what is new.
+
+### Private by design
+
+* Your photos, and everything the app learns about them, stay on your phone. The app goes
+  online only to load map images from OpenStreetMap.
+* Mark photos as private to hide them from other gallery apps.
+* Handing over your phone? Pin the app in Android, and editing, deleting and settings are out
+  of reach.
+
+Many menus are available in 17 other languages, thanks to the translators of the original
+project. The newest screens are in English for now.
 
 ## Permissions
 
 | Permission | Why |
 | --- | --- |
-| `MANAGE_EXTERNAL_STORAGE` (Android 11+), `READ/WRITE_EXTERNAL_STORAGE` (≤ 10) | Read photos and rename, move, copy, delete them and write EXIF/XMP. Without "All files access" the app can only show what MediaStore exposes. |
-| `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED` (Android 13+) | Media access through MediaStore |
-| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Download OpenStreetMap tiles only |
-| `READ_LOGS` | Save the app's own crash log to a file, if enabled in settings |
+| All files access (Android 11+), storage (up to Android 10) | Show your photos, organize them and save their details |
+| Photos and videos (Android 13+) | Show your collection |
+| Location | Only for the "My location" button on the map. The app works without it |
+| Notifications, foreground service, wake lock, start after reboot | Finish the auto-tagging in the background and show its progress |
+| Internet, network and Wi-Fi state | Load map images from OpenStreetMap, nothing else |
+| `READ_LOGS` | Save a report on your phone if the app crashes |
 
-On first start, Android 11+ shows an explanation and opens the system
-"All files access" screen. Enable it for SimplyPhoto, then return to the app.
+On first start, Android 11+ shows an explanation and opens the system "All files access"
+screen. Switch it on for SimplyPhoto and return to the app.
 
 ## Build
 
@@ -105,7 +126,16 @@ is merged. An emulator smoke test (API 29 and 34) can be started manually.
 
 ## Credits
 
-Based on [APhotoManager](https://github.com/k3b/APhotoManager) by k3b and its
-contributors and translators. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright)
-contributors. If you want to support the work this app builds on, the original author
-asks for donations to [OpenStreetMap](https://wiki.openstreetmap.org/wiki/Donations).
+SimplyPhoto grew out of
+[A Photo Manager (APhotoManager)](https://github.com/k3b/APhotoManager) by k3b, its
+contributors and translators. Thank you! That project stopped at Android 9; this one brings
+it to today's Android and keeps developing it. See
+[ANDROID-10-MIGRATION.md](ANDROID-10-MIGRATION.md) for what had to change. The original
+[wiki](https://github.com/k3b/APhotoManager/wiki) still explains folder rules, virtual albums
+and backup.
+
+* Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The
+  original author asks for [donations to OpenStreetMap](https://wiki.openstreetmap.org/wiki/Donations).
+* Place names: [GeoNames](https://www.geonames.org), CC BY 4.0.
+* Image recognition: [TinyCLIP](https://github.com/microsoft/Cream/tree/main/TinyCLIP) and
+  [ONNX Runtime](https://onnxruntime.ai), MIT license, © Microsoft Corporation.

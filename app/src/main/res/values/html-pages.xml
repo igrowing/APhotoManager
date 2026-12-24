@@ -20,61 +20,46 @@
  */
  -->
 <resources>
-	<string name="about_content_about"><![CDATA["
-<h1>SimplyPhoto</h1>by SimplyTools, based on &#39;A Photo Manager&#39; by k3b
-  <br />
-<!-- this will also become translation 'short_description.txt' in fdroid -->
-<h2>
-Manage local photos: Find/Copy/Edit-Exif and show in Gallery or Map.
-</h2>
+    <!-- the upper part of the "About" screen -->
+    <string name="about_features"><![CDATA["
+<h2>Your photos. Your phone. Nobody else.</h2>
+<p>SimplyPhoto brings back the joy of your photo collection: find any moment in seconds, relive your
+trips on a map and keep everything in order. No account, no ads, no tracking.</p>
 
-<!-- this (without the links) will also become translation 'full_description.txt' in fdroid and part of github-wiki -->
-Features:
-
+<h3>Find it in a word</h3>
 <ul>
-     <li>Fast <a href='https://github.com/k3b/APhotoManager/wiki/Filter-View'>
-		find photos</a> by
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		tags(keywords)</a>,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Folder-Picker'>
-		(sub-)folder</a>, date,
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		geographic map</a>, title, rating, ...
-</li><li>Display result in
-		<a href='https://github.com/k3b/APhotoManager/wiki/Gallery-View'>
-		gallery</a> or
-		<a href='https://github.com/k3b/APhotoManager/wiki/geographic-map'>
-		geographic map</a> from openstreetmap.
-</li><li><a href='https://github.com/k3b/APhotoManager/wiki/Image-View'>
-		Detail view</a> features zooming, swiping for next/previous image.
-</li><li>Buildin file manager for photos: find, sort, view, copy,
-		delete, send, ... .
-</li><li><a href='https://github.com/k3b/AndroFotoFinder/wiki/Exif-Edit'>
-		Edit exif metadata</a>: date, title, description,
-		<a href='https://github.com/k3b/APhotoManager/wiki/Tags'>
-		tags(keywords)</a>, geo, rating, ....
-</li><li>Optional Folder-Rule based <a href='https://github.com/k3b/AndroFotoFinder/wiki/AutoProcessing'>autoprocessing</a>:
-		Photos are automatically renamed and get tags, geo, title, ... when you copy/move them.
-</li><li>Mark images as "PRIVATE" to hide them from other Gallery-Apps and image pickers.
-</li><li>In <a href='https://github.com/k3b/APhotoManager/wiki/AppPinning'>Protected/Pinned Mode</a>
-		potetially dangerous app-commands like edit/copy/delete/share/settings/"change image selection"
-		are disabled so you can savley hand over your phone to someone else.
-</li><li>Can handle big image collections (20000+ images in 1000+ folders).
-</li><li>Uses Android's image content-provider. No initial image scan
-		neccessary.
-</li><li>Extended photo media scanner for Exif, IPTC, XMP
-</li></ul>
+<li><b>Search</b> for \u201cdog beach italy\u201d and see the photos that match all words: your tags, things in the
+picture, places, folder and file names.</li>
+<li><b>Auto-tagging</b> recognizes what is in your photos, right on your phone (Android 7 or newer).</li>
+<li><b>Favorites</b>: tap the star. Hold it to give the photo your own tags.</li>
+<li><b>Filter</b> by folder, date, tag, rating or area and save the result as a virtual album.</li>
+</ul>
 
-Required Android Permissions:
-
+<h3>See it your way</h3>
 <ul>
-     <li>INTERNET: to download map data from Open Streetmap Server
-</li><li>ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE: to find out if
-		wifi/internet is online to start downloaded geodata
-</li><li>WRITE_EXTERNAL_STORAGE to cache downloaded map data
-		in local file system and to do file operations with the photos
-</li><li>READ_LOGS to read and save potential crash-logs to a textfile.
-</li></ul>
-  <br />
+<li><b>Gallery</b>: pinch to go from one big photo to ten in a row, and fly through the years with the
+scroll bar.</li>
+<li><b>Map</b>: see where your photos were taken, tap a pin to open them and jump to any town, region or
+country by name.</li>
+<li><b>Full screen</b>: swipe, zoom, start a slideshow, play videos or check the histogram.</li>
+<li><b>Light or dark</b>: choose a theme, or let the app follow your phone.</li>
+</ul>
+
+<h3>Keep it in order</h3>
+<ul>
+<li><b>Organize</b>: copy, move, rename, delete and share, one photo or hundreds at once.</li>
+<li><b>Edit the details</b>: date, title, description, tags, rating and position. They are saved with the
+photo, so other apps can read them, too.</li>
+<li><b>Folder rules</b> name and tag photos for you when you copy or move them into a folder.</li>
+<li><b>Backup to zip</b> saves your photos with all their details, and next time only what is new.</li>
+</ul>
+
+<h3>Private by design</h3>
+<ul>
+<li>Your photos, and everything the app learns about them, stay on your phone. The app goes online only to
+load map images from OpenStreetMap.</li>
+<li>Mark photos as private to hide them from other gallery apps.</li>
+<li>Handing over your phone? Pin the app in Android, and editing, deleting and settings are out of reach.</li>
+</ul>
 "]]></string>
 </resources>

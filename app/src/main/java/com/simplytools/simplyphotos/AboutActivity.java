@@ -79,9 +79,7 @@ public class AboutActivity extends LocalizedActivity {
         if (versionName != null) {
             html = html.replace("$versionName$", versionName);
         }
-        html = html.replace("$translate$", getText(R.string.about_translate));
-        html = html.replace("$about$", getText(R.string.about_content_about));
-        return html;
+        return html.replace("$features$", getText(R.string.about_features));
     }
 
     /** the app database details that the "Details" menu item used to show */

@@ -18,44 +18,18 @@
  */
 package com.simplytools.simplyphotos.android.widget;
 
-import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
-import android.preference.DialogPreference;
-import androidx.annotation.NonNull;
-import android.util.AttributeSet;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
 
-import com.simplytools.simplyphotos.android.GuiUtil;
 import com.simplytools.simplyphotos.R;
 
 /**
- * html/Webview about preference entry showing
- * R.string.about_content with placeholders
- * $versionName$ and
- * $about$ (R.string.about_content_about)<br/>
+ * The menu item "About".
  * Created by k3b on 11.11.2014.
  */
-public class AboutDialogPreference extends DialogPreference {
-    private Context context;
-
-    public AboutDialogPreference(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        setDialogIcon(R.drawable.foto_gallery);
-        setDialogTitle(getAboutTitle(context));
-        setDialogLayoutResource(R.layout.dialog_about);
-        this.context = context;
-
-    }
-
-    @NonNull
-    public static String getAboutTitle(Context context) {
-        return context.getString(R.string.about_summary,context.getString(R.string.version_postfix));
+public final class AboutDialogPreference {
+    private AboutDialogPreference() {
     }
 
     public static void onPrepareOptionsMenu(Context context, Menu menu) {
@@ -65,68 +39,4 @@ public class AboutDialogPreference extends DialogPreference {
             item.setTitle(R.string.about_menu_title);
         }
     }
-
-
-    @Override
-    protected void onBindDialogView(View view) {
-        super.onBindDialogView(view);
-
-        setAboutText(this.context, (WebView) view.findViewById(R.id.content));
-    }
-
-    private static WebView setAboutText(Context context, WebView wv) {
-        final WebSettings settings = wv.getSettings();
-
-        // Fix for "Wrong charset in serbian translations" https://github.com/k3b/LocationMapViewer/issues/5
-        // (for android 2.2) see http://stackoverflow.com/questions/4933069/android-webview-with-garbled-utf-8-characters
-        settings.setDefaultTextEncodingName("utf-8");
-        settings.setBuiltInZoomControls(true);
-
-        String html = context.getResources().getString(R.string.about_content); // "<html><body>some <b>html</b> here</body></html>";
-
-        final String versionName = GuiUtil.getAppVersionName(context);
-        if (versionName != null) {
-            html = html.replace("$versionName$", versionName);
-        }
-
-        html = html.replace("$translate$",
-                context.getText(R.string.about_translate));
-        html = html.replace("$about$",
-                context.getText(R.string.about_content_about));
-
-        // Fix for "Wrong charset in serbian translations" https://github.com/k3b/LocationMapViewer/issues/5
-        // (for android 4.x) see http://stackoverflow.com/questions/4933069/android-webview-with-garbled-utf-8-characters
-        // loadData() would cut the page at the first "#" (e.g. in &#39;): it is read as a url fragment
-        wv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
-        wv.setVerticalScrollBarEnabled(true);
-
-        wv.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
-        wv.setScrollbarFadingEnabled(false);
-        return wv;
-    }
-
-    public static Dialog createAboutDialog(Context context) {
-        final AlertDialog.Builder alert = new AlertDialog.Builder(context);
-        alert.setTitle(getAboutTitle(context));
-        alert.setIcon(R.drawable.foto_gallery);
-        alert.setNeutralButton(android.R.string.cancel,
-                new DialogInterface.OnClickListener() {
-
-                    @Override
-                    public void onClick(
-                            final DialogInterface paramDialogInterface,
-                            final int paramInt) {
-                        paramDialogInterface.cancel();
-
-                    }
-                }
-        );
-
-        final WebView wv =  setAboutText(context, new WebView(context));
-        alert.setView(wv);
-
-        return alert.create();
-    }
-
-
 }

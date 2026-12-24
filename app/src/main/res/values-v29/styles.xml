@@ -5,11 +5,11 @@
   themes opt out and the Appearance setting is what you actually get.
 -->
 <resources>
-    <style name="AppTheme.Light" parent="android:Theme.Holo.Light.DarkActionBar">
+    <style name="AppTheme.Light" parent="AppBase.Light">
         <item name="android:forceDarkAllowed">false</item>
     </style>
 
-    <style name="AppTheme.Dark" parent="android:Theme.Holo">
+    <style name="AppTheme.Dark" parent="AppBase.Dark">
         <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

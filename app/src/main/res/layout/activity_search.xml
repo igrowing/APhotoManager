@@ -5,11 +5,10 @@
     android:baselineAligned="false"
     android:orientation="vertical">
 
-    <!-- upper half: what to search for -->
+    <!-- what to search for -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -54,18 +53,11 @@
                 android:id="@+id/search_go"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/bar_search_label" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/search_explanation"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
+                android:text="@string/search_all_words" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- lower half: the words the photos can be found by -->
+    <!-- the rest of the screen: the words the photos can be found by -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -21,14 +21,30 @@
  -->
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme.Light" parent="android:Theme.Holo.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
-
+    <!-- Base application theme: what values-v29 also needs goes into AppBase -->
+    <style name="AppBase.Light" parent="android:Theme.Holo.Light.DarkActionBar">
+        <item name="android:actionBarWidgetTheme">@style/AppBarWidgets</item>
+        <item name="android:actionOverflowButtonStyle">@style/MenuButton</item>
     </style>
 
-    <style name="AppTheme.Dark" parent="android:Theme.Holo">
+    <style name="AppBase.Dark" parent="android:Theme.Holo">
+        <item name="android:actionBarWidgetTheme">@style/AppBarWidgets</item>
+        <item name="android:actionOverflowButtonStyle">@style/MenuButton</item>
+    </style>
 
+    <style name="AppTheme.Light" parent="AppBase.Light" />
+
+    <style name="AppTheme.Dark" parent="AppBase.Dark" />
+
+    <!-- the app bar is dark in both themes. Depending on the android version it takes the menu
+         button from here or from the app theme -->
+    <style name="AppBarWidgets" parent="android:Theme.Holo">
+        <item name="android:actionOverflowButtonStyle">@style/MenuButton</item>
+    </style>
+
+    <!-- opens the menu: round dots as in the folder picker, not the small squares of Holo -->
+    <style name="MenuButton" parent="android:Widget.Holo.ActionButton.Overflow">
+        <item name="android:src">@drawable/ic_menu_dots</item>
     </style>
     <style name="MSV_ImageButton">
         <item name="android:layout_width">wrap_content</item>

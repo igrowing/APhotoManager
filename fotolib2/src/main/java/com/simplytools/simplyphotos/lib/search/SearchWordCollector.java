@@ -52,6 +52,7 @@ public final class SearchWordCollector {
     /** by the word in lower case */
     private final Map<String, Entry> mEntries = new HashMap<>();
     private final Map<String, List<String>> mWordsOfFolder = new HashMap<>();
+    private final Map<String, List<String>> mNamesOfPlace = new HashMap<>();
     /** the words of the current photo, in lower case */
     private final Set<String> mSeen = new HashSet<>();
 
@@ -67,21 +68,20 @@ public final class SearchWordCollector {
         mSeen.clear();
         for (String tag : split(ownTags)) add(tag, SearchWord.Origin.OWN_TAG);
         for (String label : split(labels)) add(label, SearchWord.Origin.FOUND);
-        addPlace(placeNames);
+        for (String name : namesOfPlace(placeNames)) add(name, SearchWord.Origin.FOUND);
         if (path == null) return;
 
-        String local = STORAGE_ROOT.matcher(path).replaceFirst("");
-        int nameStart = local.lastIndexOf('/') + 1;
-        String folder = local.substring(0, nameStart);
+        int nameStart = path.lastIndexOf('/') + 1;
+        String folder = path.substring(0, nameStart);
         List<String> folderWords = mWordsOfFolder.get(folder);
         if (folderWords == null) {
-            folderWords = wordsOfFolder(folder);
+            folderWords = wordsOfFolder(STORAGE_ROOT.matcher(folder).replaceFirst(""));
             mWordsOfFolder.put(folder, folderWords);
         }
         for (String word : folderWords) add(word, SearchWord.Origin.FOUND);
 
-        int nameEnd = local.lastIndexOf('.');
-        String name = local.substring(nameStart, (nameEnd > nameStart) ? nameEnd : local.length());
+        int nameEnd = path.lastIndexOf('.');
+        String name = path.substring(nameStart, (nameEnd > nameStart) ? nameEnd : path.length());
         for (String word : wordsOfFile(name)) add(word, SearchWord.Origin.FOUND);
     }
 
@@ -101,12 +101,18 @@ public final class SearchWordCollector {
     }
 
     /** a town is listed with and without its accents: one of them is enough here */
-    private void addPlace(String placeNames) {
-        Set<String> plainNames = new HashSet<>();
-        for (String name : split(placeNames)) {
-            String plain = ACCENTS.matcher(Normalizer.normalize(name, Normalizer.Form.NFD)).replaceAll("");
-            if (plainNames.add(plain.toLowerCase(Locale.ROOT))) add(name, SearchWord.Origin.FOUND);
+    private List<String> namesOfPlace(String placeNames) {
+        List<String> names = mNamesOfPlace.get(placeNames);
+        if (names == null) {
+            names = new ArrayList<>();
+            Set<String> plainNames = new HashSet<>();
+            for (String name : split(placeNames)) {
+                String plain = ACCENTS.matcher(Normalizer.normalize(name, Normalizer.Form.NFD)).replaceAll("");
+                if (plainNames.add(plain.toLowerCase(Locale.ROOT))) names.add(name);
+            }
+            mNamesOfPlace.put(placeNames, names);
         }
+        return names;
     }
 
     private void add(String word, SearchWord.Origin origin) {
@@ -151,12 +157,32 @@ public final class SearchWordCollector {
         return words;
     }
 
-    private static String[] partsOf(String name) {
-        return name.split("[^\\p{L}\\p{M}\\p{N}]+");
+    /** Splits at everything that is no letter or digit. Without a regex: they are slow on android. */
+    private static List<String> partsOf(String name) {
+        List<String> parts = new ArrayList<>();
+        int start = 0;
+        int next;
+        for (int i = 0; i < name.length(); i = next) {
+            int character = name.codePointAt(i);
+            next = i + Character.charCount(character);
+            if (!isLetterOrDigit(character)) {
+                if (i > start) parts.add(name.substring(start, i));
+                start = next;
+            }
+        }
+        if (start < name.length()) parts.add(name.substring(start));
+        return parts;
+    }
+
+    /** accents may be characters of their own */
+    private static boolean isLetterOrDigit(int character) {
+        if (Character.isLetterOrDigit(character)) return true;
+        int type = Character.getType(character);
+        return (type == Character.NON_SPACING_MARK) || (type == Character.COMBINING_SPACING_MARK)
+                || (type == Character.ENCLOSING_MARK);
     }
 
     private static boolean isWord(String part) {
-        if (part.isEmpty()) return false;
         for (int i = 0; i < part.length(); i++) {
             if (Character.isDigit(part.charAt(i))) return false;
         }
